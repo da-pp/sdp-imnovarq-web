@@ -285,6 +285,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/usuarios/transferir-arquitecta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Transfiere el rol de Arquitecta a otro usuario interno activo; la anterior queda bloqueada o de baja (CA-6.5)
+         * @description Requiere el permiso `cuentas-usuario` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["UsuariosController_transferirArquitecta"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/usuarios/{id}/resetear-2fa": {
         parameters: {
             query?: never;
@@ -707,6 +727,10 @@ export interface components {
             /** @description Las obligatorias no se desactivan (CA-7.4) */
             obligatoria: boolean;
         }[];
+        TransferenciaArquitecta: {
+            anterior: components["schemas"]["Usuario"];
+            nueva: components["schemas"]["Usuario"];
+        };
         EdicionPerfil: {
             nombre?: string;
             apellido?: string;
@@ -1888,6 +1912,98 @@ export interface operations {
                 };
             };
             /** @description `CONTRATISTA_CON_TAREAS`: El contratista tiene tareas abiertas (incluye `tareas`: `[{ id, titulo, estado }]`). `TRANSICION_INVALIDA`: Transición de estado no permitida. `ULTIMA_ARQUITECTA`: Debe quedar una Arquitecta activa */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    UsuariosController_transferirArquitecta: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    nuevaId: string;
+                    /** @enum {string} */
+                    saliente: "BLOQUEADA" | "BAJA";
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferenciaArquitecta"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `TRANSICION_INVALIDA`: Transición de estado no permitida. `ULTIMA_ARQUITECTA`: Debe quedar una Arquitecta activa */
             409: {
                 headers: {
                     [name: string]: unknown;

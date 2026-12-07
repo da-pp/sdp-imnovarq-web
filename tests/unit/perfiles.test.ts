@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { camposEditables, destinoSeguro, destinoTrasIngreso, inicioPorPerfil } from "@/lib/perfiles";
+import {
+  camposEditables,
+  destinoSeguro,
+  destinoTrasIngreso,
+  inicioPorPerfil,
+  puedeRecibirRolArquitecta,
+} from "@/lib/perfiles";
 import { cambiosPendientes, clavePermiso } from "@/lib/permisos";
 import type { FilaPermiso } from "@/lib/api/tipos";
 
@@ -59,5 +65,20 @@ describe("destinoTrasIngreso (CA-3.5, T045)", () => {
     expect(destinoTrasIngreso({ perfil: "CLIENTE", datosPendientes: ["telefono"] }, "//malo.com")).toBe(
       "/completar-datos?siguiente=%2Fperfil",
     );
+  });
+});
+
+describe("puedeRecibirRolArquitecta (CA-6.5, T047)", () => {
+  it.each(["DISENADOR", "ADMINISTRACION"] as const)("%s activo sí", (perfil) => {
+    expect(puedeRecibirRolArquitecta({ perfil, estado: "ACTIVA" })).toBe(true);
+  });
+  it.each([
+    ["CLIENTE", "ACTIVA"],
+    ["CONTRATISTA", "ACTIVA"],
+    ["ARQUITECTA", "ACTIVA"],
+    ["DISENADOR", "INVITADA"],
+    ["ADMINISTRACION", "BLOQUEADA"],
+  ] as const)("%s %s no", (perfil, estado) => {
+    expect(puedeRecibirRolArquitecta({ perfil, estado })).toBe(false);
   });
 });

@@ -7,6 +7,7 @@ import { Campo, Selector } from "@/components/ui/campo";
 import { ErrorApi, erroresPorCampo, mensajeDeError, pedir } from "@/lib/api/errores";
 import type { EstadoUsuario, Pagina, Perfil, TareaAbierta, Usuario } from "@/lib/api/tipos";
 import { useSesion } from "@/lib/sesion/sesion";
+import { puedeRecibirRolArquitecta } from "@/lib/perfiles";
 import { NOMBRE_ESTADO, NOMBRE_PERFIL } from "@/lib/textos";
 
 const PERFILES_ALTA: Perfil[] = ["ARQUITECTA", "ADMINISTRACION", "DISENADOR", "CONTRATISTA"];
@@ -40,6 +41,7 @@ export function Usuarios() {
   const [aviso, setAviso] = useState<string | null>(null);
   const [tareas, setTareas] = useState<TareaAbierta[] | null>(null);
   const [formularioAbierto, setFormularioAbierto] = useState(false);
+  const [receptora, setReceptora] = useState<Usuario | null>(null);
 
   const cargar = useCallback(
     async (desde?: string) => {
@@ -90,6 +92,21 @@ export function Usuarios() {
     }
   }
 
+  async function transferir(nueva: Usuario, saliente: "BLOQUEADA" | "BAJA") {
+    setError(null);
+    setAviso(null);
+    try {
+      const r = await pedir<{ anterior: Usuario; nueva: Usuario }>(
+        api.POST("/usuarios/transferir-arquitecta", { body: { nuevaId: nueva.id, saliente } }),
+      );
+      setItems((lista) => lista?.map((x) => (x.id === r.nueva.id ? r.nueva : x.id === r.anterior.id ? r.anterior : x)) ?? null);
+      setReceptora(null);
+      setAviso(`${nueva.nombre} ${nueva.apellido} ahora es la Arquitecta. Les avisamos a las dos por email.`);
+    } catch (e) {
+      setError(mensajeDeError(e));
+    }
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
@@ -114,6 +131,14 @@ export function Usuarios() {
             setAviso(`Creamos la cuenta de ${u.email} y le enviamos el link de activación (vence en 72 horas).`);
           }}
           alCancelar={() => setFormularioAbierto(false)}
+        />
+      ) : null}
+
+      {receptora ? (
+        <TransferirArquitecta
+          receptora={receptora}
+          alConfirmar={(saliente) => void transferir(receptora, saliente)}
+          alCancelar={() => setReceptora(null)}
         />
       ) : null}
 
@@ -184,6 +209,17 @@ export function Usuarios() {
                           {a.texto}
                         </Boton>
                       ))}
+                      {puedeRecibirRolArquitecta(u) ? (
+                        <Boton
+                          variante="texto"
+                          onClick={() => {
+                            setAviso(null);
+                            setReceptora(u);
+                          }}
+                        >
+                          Pasar a Arquitecta
+                        </Boton>
+                      ) : null}
                     </div>
                   </td>
                 ) : null}
@@ -200,6 +236,45 @@ export function Usuarios() {
         </Boton>
       ) : null}
     </div>
+  );
+}
+
+/** CA-6.5: confirma la transferencia y qué pasa con la Arquitecta actual. */
+function TransferirArquitecta({
+  receptora,
+  alConfirmar,
+  alCancelar,
+}: {
+  receptora: Usuario;
+  alConfirmar: (saliente: "BLOQUEADA" | "BAJA") => void;
+  alCancelar: () => void;
+}) {
+  const [saliente, setSaliente] = useState<"BLOQUEADA" | "BAJA">("BLOQUEADA");
+  return (
+    <section aria-labelledby="titulo-transferir" className="flex flex-col gap-4 border border-tinta/15 p-6">
+      <h2 id="titulo-transferir" className="text-2xl">
+        Transferir rol de Arquitecta
+      </h2>
+      <p className="text-sm text-tinta/70">
+        {receptora.nombre} {receptora.apellido} pasa a ser la Arquitecta. Se cierran las sesiones de las dos y la nueva
+        configura el doble factor al entrar.
+      </p>
+      <Selector
+        etiqueta="La Arquitecta actual queda"
+        value={saliente}
+        onChange={(e) => setSaliente(e.target.value as "BLOQUEADA" | "BAJA")}
+        opciones={[
+          { valor: "BLOQUEADA", texto: "Bloqueada (se puede desbloquear)" },
+          { valor: "BAJA", texto: "De baja (definitivo)" },
+        ]}
+      />
+      <div className="flex flex-wrap gap-4">
+        <Boton onClick={() => alConfirmar(saliente)}>Transferir</Boton>
+        <Boton variante="secundario" onClick={alCancelar}>
+          Cancelar
+        </Boton>
+      </div>
+    </section>
   );
 }
 

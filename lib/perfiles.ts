@@ -43,3 +43,8 @@ export function destinoTrasIngreso(
   if (usuario.datosPendientes.length === 0) return destino;
   return `${RUTA_COMPLETAR_DATOS}?siguiente=${encodeURIComponent(destino)}`;
 }
+
+/** CA-6.5: quién puede recibir el rol de Arquitecta (espejo de la regla del backend). */
+export function puedeRecibirRolArquitecta(u: { perfil: Perfil; estado: string }): boolean {
+  return (u.perfil === "DISENADOR" || u.perfil === "ADMINISTRACION") && u.estado === "ACTIVA";
+}
