@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+/*
+ * Design system Innovarq — Constitución X, docs/plan-tecnico/design-system.md y D-014
+ * (valores tomados del sitio innovarq-frontend). Las opacidades se usan con la sintaxis
+ * de Tailwind: `border-tinta/10`, `text-tinta/60`, `text-marfil/50`, `bg-salvia/20`.
+ */
+@theme {
+  --color-*: initial;
+  --color-tinta: #111110;
+  --color-salvia: #82866f;
+  --color-salvia-hover: #a0a48c;
+  --color-marfil: #f1ede4;
+  --color-blanco: #ffffff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --radius-base: 0;
+
+  --tracking-etiqueta: 0.25em;
+  --tracking-etiqueta-amplio: 0.35em;
+}
+
+/* Las fuentes las carga next/font en app/layout.tsx. */
+@theme inline {
+  --font-serif: var(--fuente-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--fuente-inter), "Inter", system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-tinta/10;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-blanco text-tinta font-sans font-light;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-serif font-light;
+  }
+
+  :focus-visible {
+    @apply outline outline-1 outline-offset-2 outline-salvia;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    @apply text-tinta/35 font-light;
+  }
+
+  ::selection {
+    @apply bg-salvia/30 text-tinta;
+  }
+}
+
+@layer components {
+  /* Etiquetas: 0.55–0.7rem, mayúsculas, tracking amplio. */
+  .etiqueta {
+    @apply font-sans text-[0.65rem] font-normal uppercase tracking-etiqueta;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-tinta);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-salvia);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-salvia-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
