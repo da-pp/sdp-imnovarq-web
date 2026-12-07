@@ -1,16 +1,17 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { type ChangeEvent, type FormEvent, useCallback, useEffect, useState } from "react";
 import { Aviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
 import { Campo } from "@/components/ui/campo";
 import { mensajeDeError, pedir } from "@/lib/api/errores";
+import { type FiltrosAuditoria, filtrosDeUrl } from "@/lib/auditoria/filtros";
 import type { Pagina, RegistroAuditoria } from "@/lib/api/tipos";
 import { useSesion } from "@/lib/sesion/sesion";
 import { fechaHora } from "@/lib/textos";
 
-type Filtros = { accion: string; usuarioId: string; obraId: string; desde: string; hasta: string };
-const VACIOS: Filtros = { accion: "", usuarioId: "", obraId: "", desde: "", hasta: "" };
+type Filtros = FiltrosAuditoria;
 
 /** "2026-12-07" del input date → inicio o fin del día local, en ISO. */
 const isoDelDia = (fecha: string, fin: boolean) =>
@@ -20,8 +21,9 @@ const isoDelDia = (fecha: string, fin: boolean) =>
 export function Auditoria() {
   const { api, usuario } = useSesion();
   const esArquitecta = usuario?.perfil === "ARQUITECTA";
-  const [filtros, setFiltros] = useState<Filtros>(VACIOS);
-  const [aplicados, setAplicados] = useState<Filtros>(VACIOS);
+  const params = useSearchParams();
+  const [filtros, setFiltros] = useState<Filtros>(() => filtrosDeUrl(params));
+  const [aplicados, setAplicados] = useState<Filtros>(() => filtrosDeUrl(params));
   const [items, setItems] = useState<RegistroAuditoria[] | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
