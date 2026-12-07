@@ -680,7 +680,7 @@ export interface components {
                 id: string;
                 nombre: string;
                 apellido: string;
-                /** Format: email */
+                /** @description Para Sis, el de clientes y contactos viene enmascarado (CA-1.5) */
                 email: string;
             };
         };
@@ -698,10 +698,11 @@ export interface components {
         Usuario: {
             /** Format: uuid */
             id: string;
-            /** Format: email */
+            /** @description Para Sis, el de clientes y contactos viene enmascarado (CA-1.5), por ejemplo j***@gmail.com */
             email: string;
             nombre: string;
             apellido: string;
+            /** @description Para Sis, el de clientes y contactos viene enmascarado (***4521) */
             telefono: string | null;
             perfil: components["schemas"]["Perfil"];
             estado: components["schemas"]["EstadoUsuario"];
