@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { camposEditables, destinoSeguro, inicioPorPerfil } from "@/lib/perfiles";
+import { camposEditables, destinoSeguro, destinoTrasIngreso, inicioPorPerfil } from "@/lib/perfiles";
 import { cambiosPendientes, clavePermiso } from "@/lib/permisos";
 import type { FilaPermiso } from "@/lib/api/tipos";
 
@@ -42,5 +42,22 @@ describe("cambiosPendientes (CA-9.1, CA-9.2)", () => {
     expect(cambiosPendientes(matriz, pendientes)).toEqual([
       { perfil: "ADMINISTRACION", recurso: "reportes", accion: "EDITAR", permitido: false },
     ]);
+  });
+});
+
+describe("destinoTrasIngreso (CA-3.5, T045)", () => {
+  it("sin datos pendientes va al destino pedido o al inicio del perfil", () => {
+    expect(destinoTrasIngreso({ perfil: "CLIENTE", datosPendientes: [] })).toBe("/perfil");
+    expect(destinoTrasIngreso({ perfil: "CLIENTE", datosPendientes: [] }, "/soporte/1")).toBe("/soporte/1");
+  });
+  it("con datos pendientes pasa primero por Completar datos", () => {
+    expect(destinoTrasIngreso({ perfil: "CLIENTE", datosPendientes: ["telefono"] }, "/soporte/1")).toBe(
+      "/completar-datos?siguiente=%2Fsoporte%2F1",
+    );
+  });
+  it("no deja colar un destino externo", () => {
+    expect(destinoTrasIngreso({ perfil: "CLIENTE", datosPendientes: ["telefono"] }, "//malo.com")).toBe(
+      "/completar-datos?siguiente=%2Fperfil",
+    );
   });
 });

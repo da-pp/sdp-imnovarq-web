@@ -591,6 +591,8 @@ export interface components {
                 apellido: string;
                 perfil: components["schemas"]["Perfil"];
                 dosfaConfigurado: boolean;
+                /** @description Datos obligatorios que faltan: la web los pide en "Completar datos" antes de seguir (CA-3.5) */
+                datosPendientes: "telefono"[];
             };
         };
         ConfiguracionTotp: {

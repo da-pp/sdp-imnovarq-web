@@ -9,7 +9,7 @@ import { Boton } from "@/components/ui/boton";
 import { Campo, Selector } from "@/components/ui/campo";
 import { ErrorApi, erroresPorCampo, mensajeDeError, pedir } from "@/lib/api/errores";
 import type { SesionApi } from "@/lib/api/tipos";
-import { inicioPorPerfil } from "@/lib/perfiles";
+import { destinoTrasIngreso } from "@/lib/perfiles";
 import { useSesion } from "@/lib/sesion/sesion";
 import { Encabezado } from "../_componentes/encabezado";
 
@@ -39,7 +39,7 @@ export function FormularioRegistro() {
 
   function entrar(s: SesionApi) {
     iniciar(s);
-    router.replace(inicioPorPerfil(s.usuario.perfil));
+    router.replace(destinoTrasIngreso(s.usuario));
   }
 
   async function enviar(ev: FormEvent) {

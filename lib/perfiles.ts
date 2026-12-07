@@ -1,4 +1,4 @@
-import type { Perfil } from "./api/tipos";
+import type { Perfil, UsuarioDeSesion } from "./api/tipos";
 
 /** Perfiles con 2FA obligatorio (CA-4.1). */
 export const DOSFA_OBLIGATORIO: readonly Perfil[] = ["ARQUITECTA", "ADMINISTRACION", "SISTEMA"];
@@ -27,4 +27,19 @@ export function destinoSeguro(siguiente: string | null | undefined, porDefecto: 
     return porDefecto;
   }
   return siguiente;
+}
+
+export const RUTA_COMPLETAR_DATOS = "/completar-datos";
+
+/**
+ * A dónde ir después de iniciar sesión: si faltan datos obligatorios (CA-3.5),
+ * primero "Completar datos" y después el destino pedido o el inicio del perfil.
+ */
+export function destinoTrasIngreso(
+  usuario: Pick<UsuarioDeSesion, "perfil" | "datosPendientes">,
+  siguiente?: string | null,
+): string {
+  const destino = destinoSeguro(siguiente, inicioPorPerfil(usuario.perfil));
+  if (usuario.datosPendientes.length === 0) return destino;
+  return `${RUTA_COMPLETAR_DATOS}?siguiente=${encodeURIComponent(destino)}`;
 }

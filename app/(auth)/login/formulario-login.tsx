@@ -9,7 +9,7 @@ import { Boton } from "@/components/ui/boton";
 import { Campo } from "@/components/ui/campo";
 import { ErrorApi, mensajeDeError, pedir } from "@/lib/api/errores";
 import type { SesionApi } from "@/lib/api/tipos";
-import { destinoSeguro, inicioPorPerfil } from "@/lib/perfiles";
+import { destinoTrasIngreso } from "@/lib/perfiles";
 import { useSesion } from "@/lib/sesion/sesion";
 import { type Desafio, PasoDosFactor } from "../_componentes/dosfa";
 import { Encabezado } from "../_componentes/encabezado";
@@ -29,7 +29,7 @@ export function FormularioLogin() {
   const completar = useCallback(
     (s: SesionApi) => {
       iniciar(s);
-      router.replace(destinoSeguro(params.get("siguiente"), inicioPorPerfil(s.usuario.perfil)));
+      router.replace(destinoTrasIngreso(s.usuario, params.get("siguiente")));
     },
     [iniciar, router, params],
   );

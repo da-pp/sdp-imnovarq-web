@@ -24,4 +24,21 @@ export default function preparar() {
   });
   process.env.E2E_SIS_EMAIL = email;
   process.env.E2E_SIS_PASSWORD = password;
+
+  // T045: cliente sin teléfono, como queda tras el alta con Google (CA-3.5).
+  const emailCliente = `cliente-e2e-${randomUUID().slice(0, 8)}@pruebas.innovarq`;
+  const passwordCliente = `clave-e2e-${randomUUID()}`;
+  execFileSync(
+    process.execPath,
+    [
+      resolve(backend, "node_modules/tsx/dist/cli.mjs"),
+      resolve("tests/e2e/crear-cliente.mts"),
+      backend,
+      emailCliente,
+      passwordCliente,
+    ],
+    { cwd: backend, stdio: "inherit" },
+  );
+  process.env.E2E_CLIENTE_EMAIL = emailCliente;
+  process.env.E2E_CLIENTE_PASSWORD = passwordCliente;
 }
