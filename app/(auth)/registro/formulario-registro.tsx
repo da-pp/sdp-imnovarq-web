@@ -7,7 +7,7 @@ import { BotonGoogle } from "@/components/boton-google";
 import { Aviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
 import { Campo, Selector } from "@/components/ui/campo";
-import { ErrorApi, erroresPorCampo, mensajeDeError, pedir } from "@/lib/api/errores";
+import { erroresPorCampo, esCuentaExistente, mensajeDeError, pedir } from "@/lib/api/errores";
 import type { SesionApi } from "@/lib/api/tipos";
 import { armarDatosFiscales, type FormularioFiscal, type TipoDocumento } from "@/lib/fiscales";
 import { destinoTrasIngreso } from "@/lib/perfiles";
@@ -64,7 +64,7 @@ export function FormularioRegistro() {
       entrar(await pedir<SesionApi>(api.POST("/auth/registro-cliente", { body: { ...datos, tokenPresupuesto, datosFiscales } })));
     } catch (e) {
       setErrores(erroresPorCampo(e));
-      setExistente(e instanceof ErrorApi && e.codigo === "CUENTA_EXISTENTE");
+      setExistente(esCuentaExistente(e));
       setError(mensajeDeError(e));
     } finally {
       setCargando(false);
@@ -72,9 +72,12 @@ export function FormularioRegistro() {
   }
 
   async function conGoogle(idToken: string) {
+    setError(null);
+    setExistente(false);
     try {
       entrar(await pedir<SesionApi>(api.POST("/auth/google", { body: { idToken, tokenPresupuesto } })));
     } catch (e) {
+      setExistente(esCuentaExistente(e));
       setError(mensajeDeError(e));
     }
   }

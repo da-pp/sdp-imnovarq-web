@@ -66,3 +66,6 @@ export async function pedir<T = void>(llamada: Promise<Resultado>): Promise<T> {
   }
   return data as T;
 }
+
+/** El email ya tiene cuenta: el registro ofrece iniciar sesión (CA-2.2, T058). */
+export const esCuentaExistente = (e: unknown): boolean => e instanceof ErrorApi && e.codigo === "CUENTA_EXISTENTE";

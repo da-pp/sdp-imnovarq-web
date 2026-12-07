@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ErrorApi, erroresPorCampo, mensajeDeError, pedir } from "@/lib/api/errores";
+import { ErrorApi, erroresPorCampo, esCuentaExistente, mensajeDeError, pedir } from "@/lib/api/errores";
 
 const respuesta = (status: number) => new Response(null, { status });
 
@@ -35,5 +35,14 @@ describe("erroresPorCampo", () => {
   it("indexa los errores de validación por campo", () => {
     const e = new ErrorApi({ status: 400, codigo: "VALIDACION", errores: [{ campo: "password", mensaje: "corta" }] });
     expect(erroresPorCampo(e)).toEqual({ password: "corta" });
+  });
+});
+
+// T058: el registro (con contraseña o con Google) ofrece "Iniciar sesión" ante una cuenta existente.
+describe("esCuentaExistente", () => {
+  it("reconoce CUENTA_EXISTENTE y nada más", () => {
+    expect(esCuentaExistente(new ErrorApi({ status: 409, codigo: "CUENTA_EXISTENTE" }))).toBe(true);
+    expect(esCuentaExistente(new ErrorApi({ status: 401, codigo: "CREDENCIALES_INVALIDAS" }))).toBe(false);
+    expect(esCuentaExistente(new Error("red"))).toBe(false);
   });
 });
