@@ -9,9 +9,15 @@ import { Boton } from "@/components/ui/boton";
 import { Campo, Selector } from "@/components/ui/campo";
 import { ErrorApi, erroresPorCampo, mensajeDeError, pedir } from "@/lib/api/errores";
 import type { SesionApi } from "@/lib/api/tipos";
+import { armarDatosFiscales, type FormularioFiscal, type TipoDocumento } from "@/lib/fiscales";
 import { destinoTrasIngreso } from "@/lib/perfiles";
 import { useSesion } from "@/lib/sesion/sesion";
 import { Encabezado } from "../_componentes/encabezado";
+
+const TIPOS_DOCUMENTO = [
+  { valor: "DNI", texto: "DNI" },
+  { valor: "CUIT", texto: "CUIT / CUIL" },
+];
 
 const CONDICIONES_IVA = [
   { valor: "", texto: "Elegí una opción" },
@@ -27,7 +33,12 @@ export function FormularioRegistro() {
   const router = useRouter();
   const tokenPresupuesto = useSearchParams().get("presupuesto") ?? "";
   const [datos, setDatos] = useState({ nombre: "", apellido: "", email: "", telefono: "", password: "" });
-  const [fiscales, setFiscales] = useState({ cuit: "", condicionIva: "", razonSocial: "" });
+  const [fiscales, setFiscales] = useState<FormularioFiscal>({
+    tipoDocumento: "DNI",
+    numero: "",
+    condicionIva: "",
+    razonSocial: "",
+  });
   const [conFiscales, setConFiscales] = useState(false);
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
@@ -48,9 +59,7 @@ export function FormularioRegistro() {
     setErrores({});
     setExistente(false);
     setCargando(true);
-    const datosFiscales = conFiscales
-      ? Object.fromEntries(Object.entries(fiscales).filter(([, v]) => v.trim()))
-      : undefined;
+    const datosFiscales = armarDatosFiscales(fiscales, conFiscales);
     try {
       entrar(await pedir<SesionApi>(api.POST("/auth/registro-cliente", { body: { ...datos, tokenPresupuesto, datosFiscales } })));
     } catch (e) {
@@ -100,6 +109,22 @@ export function FormularioRegistro() {
           error={errores.password}
           required
         />
+        <div className="grid grid-cols-[7rem_1fr] gap-4">
+          <Selector
+            etiqueta="Documento"
+            opciones={TIPOS_DOCUMENTO}
+            value={fiscales.tipoDocumento}
+            onChange={(e) => setFiscales((f) => ({ ...f, tipoDocumento: e.target.value as TipoDocumento }))}
+          />
+          <Campo
+            etiqueta={fiscales.tipoDocumento === "DNI" ? "Número de DNI" : "Número de CUIT / CUIL"}
+            inputMode="numeric"
+            ayuda="Opcional. Podés cargarlo después."
+            value={fiscales.numero}
+            onChange={(e) => setFiscales((f) => ({ ...f, numero: e.target.value }))}
+            error={errores["datosFiscales.numero"] ?? errores["datosFiscales.tipoDocumento"]}
+          />
+        </div>
         <label className="flex items-center gap-3 text-sm">
           <input type="checkbox" checked={conFiscales} onChange={(e) => setConFiscales(e.target.checked)} className="size-4 accent-tinta" />
           Cargar ahora los datos para facturar (podés hacerlo después)
@@ -107,7 +132,6 @@ export function FormularioRegistro() {
         {conFiscales ? (
           <fieldset className="flex flex-col gap-6">
             <legend className="sr-only">Datos para facturar</legend>
-            <Campo etiqueta="CUIT / CUIL" inputMode="numeric" value={fiscales.cuit} onChange={(e) => setFiscales((f) => ({ ...f, cuit: e.target.value }))} />
             <Selector
               etiqueta="Condición frente al IVA"
               opciones={CONDICIONES_IVA}

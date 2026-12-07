@@ -2589,7 +2589,12 @@ export interface operations {
                     telefono: string;
                     password: string;
                     datosFiscales?: {
-                        [key: string]: unknown;
+                        /** @enum {string} */
+                        tipoDocumento?: "DNI" | "CUIT";
+                        numero?: string;
+                        /** @enum {string} */
+                        condicionIva?: "CONSUMIDOR_FINAL" | "MONOTRIBUTO" | "RESPONSABLE_INSCRIPTO" | "EXENTO";
+                        razonSocial?: string;
                     };
                 };
             };
