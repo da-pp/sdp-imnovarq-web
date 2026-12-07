@@ -13,7 +13,9 @@ if (!/^https?:\/\//.test(origen) && !existsSync(origen)) {
   process.exit(1);
 }
 
-execFileSync("npx", ["openapi-typescript", origen, "-o", "lib/api/schema.d.ts"], {
-  stdio: "inherit",
-  shell: process.platform === "win32",
-});
+// Se invoca el CLI con node, sin shell: los argumentos no se interpretan.
+execFileSync(
+  process.execPath,
+  ["node_modules/openapi-typescript/bin/cli.js", origen, "-o", "lib/api/schema.d.ts"],
+  { stdio: "inherit" },
+);
