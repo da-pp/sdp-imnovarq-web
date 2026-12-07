@@ -1107,6 +1107,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problema"];
                 };
             };
+            /** @description `CUENTA_EXISTENTE`: Ya tenés una cuenta: iniciá sesión */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
             /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
             429: {
                 headers: {
