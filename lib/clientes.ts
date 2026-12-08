@@ -23,6 +23,11 @@ export function avisoDuplicados(lista: Duplicado[]): string | null {
   return `Ya hay fichas con ese email o teléfono: ${nombres.join(", ")}.`;
 }
 
+/** CA-1.2 (H1): una ficha inactiva se reactiva en lugar de crear otra. */
+export function accionDuplicado(d: Duplicado): "abrir" | "reactivar" {
+  return d.estado === "INACTIVO" ? "reactivar" : "abrir";
+}
+
 /** +5491155554444 → 11 5555-4444; otros países, como vienen. */
 export function telefonoParaMostrar(e164: string | null | undefined): string {
   if (!e164) return "—";

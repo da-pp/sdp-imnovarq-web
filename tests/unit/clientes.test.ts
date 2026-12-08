@@ -1,6 +1,6 @@
 // T027 · RF-1, RF-2: reglas de la ficha que la web refleja.
 import { describe, expect, it } from "vitest";
-import { accionesDeEstado, avisoDuplicados, nombreCliente, telefonoParaMostrar } from "@/lib/clientes";
+import { accionDuplicado, accionesDeEstado, avisoDuplicados, nombreCliente, telefonoParaMostrar } from "@/lib/clientes";
 
 describe("nombreCliente", () => {
   it("persona: nombre y apellido; empresa: razón social", () => {
@@ -30,6 +30,14 @@ describe("avisoDuplicados (CA-1.2)", () => {
         { id: "2", nombre: "Ana", apellido: "R.", estado: "INACTIVO" },
       ]),
     ).toBe("Ya hay fichas con ese email o teléfono: Ana Ruiz, Ana R. (inactiva).");
+  });
+});
+
+describe("accionDuplicado (CA-1.2, H1)", () => {
+  it("una ficha vigente se abre; una inactiva se reactiva en lugar de crear otra", () => {
+    expect(accionDuplicado({ id: "1", nombre: "A", apellido: "B", estado: "POTENCIAL" })).toBe("abrir");
+    expect(accionDuplicado({ id: "1", nombre: "A", apellido: "B", estado: "ACTIVO" })).toBe("abrir");
+    expect(accionDuplicado({ id: "2", nombre: "A", apellido: "B", estado: "INACTIVO" })).toBe("reactivar");
   });
 });
 

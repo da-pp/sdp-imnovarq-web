@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { Aviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
 import { Campo, Selector } from "@/components/ui/campo";
 import { ErrorApi, erroresPorCampo, mensajeDeError, pedir } from "@/lib/api/errores";
 import type { Cliente, Duplicado } from "@/lib/api/tipos";
-import { avisoDuplicados, telefonoParaMostrar } from "@/lib/clientes";
+import { accionDuplicado, avisoDuplicados, telefonoParaMostrar } from "@/lib/clientes";
 import { useSesion } from "@/lib/sesion/sesion";
 
 type Datos = {
@@ -52,6 +53,7 @@ const oNull = (v: string) => (v.trim() ? v.trim() : null);
 /**
  * Alta (CA-1.1) y edición (CA-2.2) de la ficha. Avisa duplicados al salir del
  * email o el teléfono (CA-1.2); si igual choca, ofrece abrir la ficha existente.
+ * Si la coincidente está inactiva, ofrece reactivarla en lugar de crear otra (H1).
  */
 export function FormularioCliente({
   cliente,
@@ -69,6 +71,8 @@ export function FormularioCliente({
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
+  const [reactivando, setReactivando] = useState<string | null>(null);
+  const router = useRouter();
 
   const cambiar = (campo: keyof Datos) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setDatos((d) => ({ ...d, [campo]: e.target.value }));
@@ -82,6 +86,19 @@ export function FormularioCliente({
       setDuplicados(r.duplicados.filter((d) => d.id !== cliente?.id));
     } catch {
       // El aviso es una ayuda: si falla, el alta igual valida en el servidor.
+    }
+  }
+
+  async function reactivar(d: Duplicado) {
+    setError(null);
+    setReactivando(d.id);
+    try {
+      await pedir<Cliente>(api.POST("/clientes/{id}/reactivar", { params: { path: { id: d.id } } }));
+      router.push(`/clientes/${d.id}`);
+    } catch (e) {
+      setError(mensajeDeError(e));
+    } finally {
+      setReactivando(null);
     }
   }
 
@@ -164,11 +181,24 @@ export function FormularioCliente({
       {aviso ? (
         <div role="status" className="border-l-2 border-salvia bg-salvia/10 px-4 py-3 text-sm">
           {aviso}{" "}
-          {duplicados.map((d) => (
-            <Link key={d.id} href={`/clientes/${d.id}`} className="mr-3 underline underline-offset-4">
-              Abrir {d.nombre} {d.apellido}
-            </Link>
-          ))}
+          {duplicados.map((d) =>
+            accionDuplicado(d) === "reactivar" ? (
+              <Boton
+                key={d.id}
+                type="button"
+                variante="texto"
+                className="mr-3"
+                cargando={reactivando === d.id}
+                onClick={() => void reactivar(d)}
+              >
+                Reactivar {d.nombre} {d.apellido}
+              </Boton>
+            ) : (
+              <Link key={d.id} href={`/clientes/${d.id}`} className="mr-3 underline underline-offset-4">
+                Abrir {d.nombre} {d.apellido}
+              </Link>
+            ),
+          )}
         </div>
       ) : null}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
