@@ -2,8 +2,17 @@
 
 import { useEffect, useRef } from "react";
 
-type Google = {
+export type Google = {
   accounts: {
+    oauth2: {
+      initCodeClient: (o: {
+        client_id: string;
+        scope: string;
+        ux_mode: "popup";
+        callback: (r: { code?: string; error?: string }) => void;
+        error_callback?: (e: { type: string }) => void;
+      }) => { requestCode: () => void };
+    };
     id: {
       initialize: (o: { client_id: string; callback: (r: { credential: string }) => void }) => void;
       renderButton: (el: HTMLElement, o: Record<string, unknown>) => void;
@@ -11,10 +20,10 @@ type Google = {
   };
 };
 
-const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+export const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 const SCRIPT = "https://accounts.google.com/gsi/client";
 
-function cargarScript(): Promise<Google> {
+export function cargarScript(): Promise<Google> {
   const w = window as unknown as { google?: Google };
   if (w.google) return Promise.resolve(w.google);
   return new Promise((resolver, rechazar) => {
