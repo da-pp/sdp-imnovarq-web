@@ -41,4 +41,12 @@ export default function preparar() {
   );
   process.env.E2E_CLIENTE_EMAIL = emailCliente;
   process.env.E2E_CLIENTE_PASSWORD = passwordCliente;
+
+  // Spec 002: Arquitecta y Administración con 2FA por app ya configurado.
+  const salida = execFileSync(
+    process.execPath,
+    [resolve(backend, "node_modules/tsx/dist/cli.mjs"), resolve("tests/e2e/crear-personal.mts"), backend],
+    { cwd: backend, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] },
+  );
+  process.env.E2E_PERSONAL = salida.trim().split(/\r?\n/).at(-1);
 }
