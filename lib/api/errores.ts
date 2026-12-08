@@ -1,0 +1,71 @@
+/** Error RFC 9457 de la API, con su código de negocio. */
+export type Problema = {
+  status: number;
+  codigo?: string;
+  title?: string;
+  detail?: string;
+  errores?: { campo: string; mensaje: string }[];
+  [extra: string]: unknown;
+};
+
+export class ErrorApi extends Error {
+  constructor(readonly problema: Problema) {
+    super(problema.detail ?? problema.title ?? `Error ${problema.status}`);
+  }
+  get status() {
+    return this.problema.status;
+  }
+  get codigo() {
+    return this.problema.codigo;
+  }
+}
+
+/** Mensajes para la persona usuaria, por código (plan §6 y §6.1). */
+const MENSAJES: Record<string, string> = {
+  CREDENCIALES_INVALIDAS: "El email o la contraseña no son correctos.",
+  CUENTA_BLOQUEADA: "Demasiados intentos. Probá de nuevo en unos minutos.",
+  CUENTA_INHABILITADA: "Tu cuenta está inhabilitada. Contactá al estudio.",
+  CODIGO_INVALIDO: "El código no es válido o venció.",
+  TOKEN_INVALIDO: "El link no es válido o venció. Pedí uno nuevo.",
+  EMAIL_DUPLICADO: "Ya existe una cuenta con ese email.",
+  CUENTA_EXISTENTE: "Ya tenés una cuenta con ese email: iniciá sesión para vincular el presupuesto.",
+  ULTIMA_ARQUITECTA: "Debe quedar al menos una Arquitecta activa.",
+  CONTRATISTA_CON_TAREAS: "El contratista tiene tareas abiertas: reasignalas o cerralas primero.",
+  TRANSICION_INVALIDA: "Esa acción no está disponible en el estado actual.",
+  PERMISO_NO_EDITABLE: "Ese permiso es una restricción fija y no se puede cambiar. No se aplicó ningún cambio.",
+  METODO_INGRESO_UNICO: "No podés quitar tu único método de ingreso. Elegí una contraseña primero.",
+  NOTIFICACION_OBLIGATORIA: "Esa notificación es obligatoria y no se puede desactivar.",
+  SOPORTE_SOLO_LECTURA: "El modo soporte es de solo lectura.",
+  SIN_PERMISO: "No tenés permiso para esta acción.",
+  NO_AUTENTICADO: "Tu sesión terminó. Volvé a iniciar sesión.",
+  NO_ENCONTRADO: "No encontramos lo que buscabas.",
+  VALIDACION: "Revisá los datos marcados.",
+};
+
+export function mensajeDeError(e: unknown): string {
+  if (e instanceof ErrorApi) {
+    return (e.codigo && MENSAJES[e.codigo]) ?? e.problema.detail ?? e.problema.title ?? "Algo salió mal.";
+  }
+  return "No pudimos conectar con el servidor. Revisá tu conexión e intentá de nuevo.";
+}
+
+/** Errores de validación por campo, para mostrarlos junto a cada input. */
+export function erroresPorCampo(e: unknown): Record<string, string> {
+  if (!(e instanceof ErrorApi) || !e.problema.errores) return {};
+  return Object.fromEntries(e.problema.errores.filter((x) => x.campo).map((x) => [x.campo, x.mensaje]));
+}
+
+type Resultado = { data?: unknown; error?: unknown; response: Response };
+
+/** Desenvuelve una llamada de openapi-fetch: devuelve el cuerpo o lanza ErrorApi. */
+export async function pedir<T = void>(llamada: Promise<Resultado>): Promise<T> {
+  const { data, error, response } = await llamada;
+  if (!response.ok) {
+    const cuerpo = (error ?? {}) as Partial<Problema>;
+    throw new ErrorApi({ ...cuerpo, status: response.status });
+  }
+  return data as T;
+}
+
+/** El email ya tiene cuenta: el registro ofrece iniciar sesión (CA-2.2, T058). */
+export const esCuentaExistente = (e: unknown): boolean => e instanceof ErrorApi && e.codigo === "CUENTA_EXISTENTE";

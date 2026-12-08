@@ -1,0 +1,50 @@
+import type { Perfil, UsuarioDeSesion } from "./api/tipos";
+
+/** Perfiles con 2FA obligatorio (CA-4.1). */
+export const DOSFA_OBLIGATORIO: readonly Perfil[] = ["ARQUITECTA", "ADMINISTRACION", "SISTEMA"];
+/** Perfiles que pueden vincular Google (CA-3.5). */
+export const PERFILES_GOOGLE: readonly Perfil[] = ["CLIENTE", "CONTACTO"];
+/** Perfiles con acceso a la administración del sistema (la Arquitecta, en lectura). */
+export const PERFILES_SISTEMA: readonly Perfil[] = ["SISTEMA", "ARQUITECTA"];
+
+export type CampoPerfil = "nombre" | "apellido" | "telefono" | "matricula";
+
+/** Lo que cada perfil edita en Mi perfil (CA-7.1, CA-7.3); espejo de la regla del backend. */
+export function camposEditables(perfil: Perfil): CampoPerfil[] {
+  if (perfil === "CONTRATISTA") return ["telefono"];
+  if (perfil === "ARQUITECTA") return ["nombre", "apellido", "telefono", "matricula"];
+  return ["nombre", "apellido", "telefono"];
+}
+
+/** Pantalla de entrada según el perfil. Las demás specs agregan sus inicios. */
+export function inicioPorPerfil(perfil: Perfil): string {
+  return perfil === "SISTEMA" ? "/sistema/usuarios" : "/perfil";
+}
+
+/** Solo rutas internas como destino después del login (evita redirecciones abiertas). */
+export function destinoSeguro(siguiente: string | null | undefined, porDefecto: string): string {
+  if (!siguiente || !siguiente.startsWith("/") || siguiente.startsWith("//") || siguiente.includes("\\")) {
+    return porDefecto;
+  }
+  return siguiente;
+}
+
+export const RUTA_COMPLETAR_DATOS = "/completar-datos";
+
+/**
+ * A dónde ir después de iniciar sesión: si faltan datos obligatorios (CA-3.5),
+ * primero "Completar datos" y después el destino pedido o el inicio del perfil.
+ */
+export function destinoTrasIngreso(
+  usuario: Pick<UsuarioDeSesion, "perfil" | "datosPendientes">,
+  siguiente?: string | null,
+): string {
+  const destino = destinoSeguro(siguiente, inicioPorPerfil(usuario.perfil));
+  if (usuario.datosPendientes.length === 0) return destino;
+  return `${RUTA_COMPLETAR_DATOS}?siguiente=${encodeURIComponent(destino)}`;
+}
+
+/** CA-6.5: quién puede recibir el rol de Arquitecta (espejo de la regla del backend). */
+export function puedeRecibirRolArquitecta(u: { perfil: Perfil; estado: string }): boolean {
+  return (u.perfil === "DISENADOR" || u.perfil === "ADMINISTRACION") && u.estado === "ACTIVA";
+}
