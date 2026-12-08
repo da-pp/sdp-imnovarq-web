@@ -6,6 +6,7 @@ import { type FormEvent, useCallback, useRef, useState } from "react";
 import { Aviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
 import { AreaTexto, Campo, Selector } from "@/components/ui/campo";
+import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { Seccion } from "@/components/ui/seccion";
 import { erroresPorCampo, mensajeDeError, pedir } from "@/lib/api/errores";
 import type { AmbienteRelevado, Archivo, CambiosRelevamiento, Relevamiento, TipoAmbiente, TipoInmueble } from "@/lib/api/tipos";
@@ -13,6 +14,7 @@ import { aDecimal, decimalParaMostrar, medidas, NOMBRE_AMBIENTE, NOMBRE_INMUEBLE
 import { useSesion } from "@/lib/sesion/sesion";
 import { fechaHora } from "@/lib/textos";
 import { useCarga } from "@/lib/use-carga";
+import { vacioAdjuntos, vacioAmbientes } from "@/lib/vacios";
 import { FotoProtegida, useAbrirArchivo } from "./foto";
 import { ColaVisible, useSubidor } from "./subidas";
 
@@ -253,7 +255,7 @@ function Ambientes({ r, alCambiar, alSubir }: { r: Relevamiento; alCambiar: () =
   const [abierto, setAbierto] = useState(r.ambientes.length === 0);
   return (
     <Seccion titulo="Ambientes">
-      {r.ambientes.length === 0 && !abierto ? <p className="text-sm text-tinta/55">Sin ambientes todavía.</p> : null}
+      {r.ambientes.length === 0 ? <EstadoVacio compacto titulo={vacioAmbientes().titulo} pista={vacioAmbientes().pista} /> : null}
       <ul className="flex flex-col gap-6">
         {r.ambientes.map((a) => (
           <li key={a.id}>
@@ -390,7 +392,7 @@ function Adjuntos({ r, alSubir }: { r: Relevamiento; alSubir: () => void }) {
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-tinta/55">Sin adjuntos.</p>
+        <EstadoVacio compacto titulo={vacioAdjuntos().titulo} pista={vacioAdjuntos().pista} />
       )}
       <Boton type="button" variante="secundario" className="self-start" onClick={() => entrada.current?.click()}>
         Adjuntar archivo

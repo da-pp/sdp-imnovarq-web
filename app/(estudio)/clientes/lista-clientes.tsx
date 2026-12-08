@@ -6,10 +6,12 @@ import { useCallback, useEffect, useState } from "react";
 import { Aviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
 import { Campo, Selector } from "@/components/ui/campo";
+import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { mensajeDeError, pedir } from "@/lib/api/errores";
 import type { Cliente, EstadoCliente, Pagina } from "@/lib/api/tipos";
 import { NOMBRE_ESTADO_CLIENTE, nombreCliente, telefonoParaMostrar } from "@/lib/clientes";
 import { useSesion } from "@/lib/sesion/sesion";
+import { type Vacio, vacioClientes } from "@/lib/vacios";
 import { FormularioCliente } from "./formulario-cliente";
 
 const ESTADOS = [
@@ -92,13 +94,15 @@ export function ListaClientes() {
           Cargando…
         </p>
       ) : items.length === 0 ? (
-        <div className="border border-dashed border-tinta/20 p-8 text-center text-sm text-tinta/60">
-          {busqueda || estado
-            ? "No hay clientes que coincidan con la búsqueda."
-            : esArquitecta
-              ? "Todavía no hay clientes. Creá el primero con «Nuevo cliente»: después le agendás una cita desde su ficha."
-              : "Todavía no hay clientes cargados."}
-        </div>
+        <ListaVacia
+          vacio={vacioClientes({ busqueda, estado: estado as EstadoCliente | "", puedeCrear: esArquitecta })}
+          alCrear={alta ? undefined : () => setAlta(true)}
+          alLimpiar={() => {
+            setQ("");
+            setBusqueda("");
+            setEstado("");
+          }}
+        />
       ) : (
         <ul aria-label="Clientes" className="divide-y border-y">
           {items.map((c) => (
@@ -123,5 +127,18 @@ export function ListaClientes() {
         </Boton>
       ) : null}
     </div>
+  );
+}
+
+function ListaVacia({ vacio, alCrear, alLimpiar }: { vacio: Vacio; alCrear?: () => void; alLimpiar: () => void }) {
+  return (
+    <EstadoVacio titulo={vacio.titulo} pista={vacio.pista}>
+      {vacio.accion === "crear" && alCrear ? <Boton onClick={alCrear}>Nuevo cliente</Boton> : null}
+      {vacio.accion === "limpiar" ? (
+        <Boton variante="secundario" onClick={alLimpiar}>
+          Ver todos
+        </Boton>
+      ) : null}
+    </EstadoVacio>
   );
 }

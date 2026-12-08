@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Aviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
+import { EstadoVacio } from "@/components/ui/estado-vacio";
 import {
   claveDia,
   deClaveDia,
@@ -20,6 +21,7 @@ import { mensajeDeError, pedir } from "@/lib/api/errores";
 import type { Agenda, Bloque, Cita, ConexionGoogleCalendar, FichaCliente } from "@/lib/api/tipos";
 import { nombreCliente } from "@/lib/clientes";
 import { useSesion } from "@/lib/sesion/sesion";
+import { vacioAgenda } from "@/lib/vacios";
 import { DetalleCita, FormularioCita, NOMBRE_ESTADO_CITA } from "./cita";
 
 const VISTAS: { vista: Vista; texto: string }[] = [
@@ -130,6 +132,7 @@ export function VistaAgenda() {
   const citas = useMemo(() => agenda?.citas ?? [], [agenda]);
   const nombres = useNombres(citas.map((c) => c.clienteId));
   const dias = diasDe({ desde, hasta });
+  const vacioVista = vacioAgenda({ vista, googleConectada: google?.conectada ?? true });
 
   const evento = (c: Cita) => (
     <button
@@ -242,6 +245,14 @@ export function VistaAgenda() {
         />
       ) : null}
 
+      {agenda && citas.length === 0 && agenda.ocupados.length === 0 && nueva === undefined ? (
+        <EstadoVacio compacto titulo={vacioVista.titulo} pista={vacioVista.pista}>
+          <Boton variante="secundario" onClick={() => setNueva(null)}>
+            Nueva cita
+          </Boton>
+        </EstadoVacio>
+      ) : null}
+
       {!agenda ? (
         <p role="status" className="text-sm text-tinta/50">
           Cargando…
@@ -293,9 +304,7 @@ export function VistaAgenda() {
                   </h2>
                 ) : null}
                 {items.map((x) => x.nodo)}
-                {items.length === 0 ? (
-                  <p className="text-xs text-tinta/35">{vista === "dia" ? "Sin citas este día." : "—"}</p>
-                ) : null}
+                {items.length === 0 && vista === "semana" ? <p className="text-xs text-tinta/35">—</p> : null}
               </section>
             );
           })}

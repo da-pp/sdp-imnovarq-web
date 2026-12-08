@@ -6,6 +6,7 @@ import { type FormEvent, useCallback, useState } from "react";
 import { Aviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
 import { Campo } from "@/components/ui/campo";
+import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { Seccion } from "@/components/ui/seccion";
 import { claveDia, NOMBRE_MOTIVO } from "@/lib/agenda";
 import { mensajeDeError, pedir } from "@/lib/api/errores";
@@ -14,6 +15,7 @@ import { accionesDeEstado, NOMBRE_ESTADO_CLIENTE, nombreCliente, telefonoParaMos
 import { useSesion } from "@/lib/sesion/sesion";
 import { fechaHora } from "@/lib/textos";
 import { useCarga } from "@/lib/use-carga";
+import { vacioLineaDeTiempo } from "@/lib/vacios";
 import { FormularioCliente } from "../formulario-cliente";
 import { ContactosAdicionales, ContactosExternos } from "./contactos";
 
@@ -217,7 +219,7 @@ function LineaDeTiempo({ clienteId }: { clienteId: string }) {
     <Seccion titulo="Línea de tiempo">
       <Aviso>{error}</Aviso>
       {datos && datos.eventos.length === 0 ? (
-        <p className="text-sm text-tinta/55">Sin actividad todavía. Empezá agendando una cita.</p>
+        <EstadoVacio compacto titulo={vacioLineaDeTiempo().titulo} pista={vacioLineaDeTiempo().pista} />
       ) : null}
       {datos && datos.eventos.length > 0 ? (
         <ol aria-label="Línea de tiempo" className="flex flex-col gap-3 border-l border-tinta/15 pl-5">
