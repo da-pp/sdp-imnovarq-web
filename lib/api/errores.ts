@@ -53,6 +53,16 @@ export function mensajeDeError(e: unknown): string {
   return "No pudimos conectar con el servidor. Revisá tu conexión e intentá de nuevo.";
 }
 
+/**
+ * T045 (H23): mensaje para el ingreso del cliente (registro, login, Google, 2FA). Ahí
+ * CLIENTE_DUPLICADO quiere decir que la cuenta se creó pero no se pudo armar su ficha.
+ */
+export function mensajeDeIngreso(e: unknown): string {
+  if (e instanceof ErrorApi && e.codigo === "CLIENTE_DUPLICADO")
+    return "Tu cuenta quedó creada, pero ya hay otro cliente con ese email o teléfono. El estudio lo va a revisar; mientras tanto podés iniciar sesión sin el link del presupuesto.";
+  return mensajeDeError(e);
+}
+
 /** Errores de validación por campo, para mostrarlos junto a cada input. */
 export function erroresPorCampo(e: unknown): Record<string, string> {
   if (!(e instanceof ErrorApi) || !e.problema.errores) return {};
