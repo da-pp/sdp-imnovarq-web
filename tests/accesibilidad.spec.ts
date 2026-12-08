@@ -32,6 +32,9 @@ test("los botones del relevamiento y de la cola de subidas miden al menos 44 px"
 
   // Variante texto en la ficha.
   await esTocable(page.getByRole("button", { name: "Editar" }));
+  // Enlaces con aspecto de botón.
+  await esTocable(page.getByRole("link", { name: "Agendar cita" }));
+  await esTocable(page.getByRole("link", { name: "Nuevo relevamiento" }));
 
   await page.getByRole("link", { name: "Nuevo relevamiento" }).click();
   const formulario = page.getByRole("form", { name: "Nuevo relevamiento" });

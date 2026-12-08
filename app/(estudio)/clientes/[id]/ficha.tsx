@@ -98,10 +98,10 @@ export function FichaDeCliente() {
           <div className="flex flex-wrap gap-3">
             {ficha.estado !== "INACTIVO" ? (
               <>
-                <Link href={`/agenda?cliente=${ficha.id}`} className="etiqueta bg-tinta px-5 py-3 text-marfil hover:bg-salvia">
+                <Link href={`/agenda?cliente=${ficha.id}`} className="etiqueta inline-flex min-h-11 items-center bg-tinta px-5 py-3 text-marfil hover:bg-salvia">
                   Agendar cita
                 </Link>
-                <Link href={`/relevamientos/nuevo?cliente=${ficha.id}`} className="etiqueta border border-tinta px-5 py-3 hover:border-salvia hover:text-salvia">
+                <Link href={`/relevamientos/nuevo?cliente=${ficha.id}`} className="etiqueta inline-flex min-h-11 items-center border border-tinta px-5 py-3 hover:border-salvia hover:text-salvia">
                   Nuevo relevamiento
                 </Link>
               </>
@@ -166,7 +166,7 @@ export function FichaDeCliente() {
           <ContactosAdicionales clienteId={ficha.id} estadoCliente={ficha.estado} contactos={ficha.contactosAdicionales} alCambiar={() => void recargar()} />
         ) : null
       ) : null}
-      {esArquitecta ? <ContactosExternos clienteId={ficha.id} /> : null}
+      {esArquitecta ? <ContactosExternos clienteId={ficha.id} inactivo={ficha.estado === "INACTIVO"} /> : null}
     </div>
   );
 }

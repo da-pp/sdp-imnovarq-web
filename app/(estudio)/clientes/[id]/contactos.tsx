@@ -153,7 +153,7 @@ export function ContactosAdicionales({
 }
 
 /** RF-6: contactos sin usuario (encargado, administración, vecinos, proveedores). */
-export function ContactosExternos({ clienteId }: { clienteId: string }) {
+export function ContactosExternos({ clienteId, inactivo = false }: { clienteId: string; inactivo?: boolean }) {
   const { api } = useSesion();
   const cargar = useCallback(
     () => pedir<{ items: ContactoExterno[] }>(api.GET("/contactos-externos", { params: { query: { clienteId } } })),
@@ -233,6 +233,8 @@ export function ContactosExternos({ clienteId }: { clienteId: string }) {
             </Boton>
           </div>
         </form>
+      ) : inactivo ? (
+        <p className="text-sm text-tinta/55">Reactivá la ficha para agregar contactos externos.</p>
       ) : (
         <Boton variante="secundario" className="self-start" onClick={() => setAbierto(true)}>
           Agregar contacto externo
