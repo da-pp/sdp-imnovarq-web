@@ -36,5 +36,6 @@ describe("filaDeCuota", () => {
     expect(
       filaDeCuota({ monto: "1200.50", porcentaje: null, disparadorTipo: "HITO_EVENTO", disparadorValor: { hito: "Fin de obra" } }),
     ).toMatchObject({ modo: "monto", valor: "1200,50", hito: "Fin de obra" });
+    expect(filaDeCuota({ monto: "1500.00", porcentaje: "12.5000", disparadorTipo: "AL_ACEPTAR", disparadorValor: null }).valor).toBe("12,5");
   });
 });

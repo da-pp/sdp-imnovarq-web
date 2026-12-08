@@ -15,6 +15,7 @@ import { type ContextoEditor, Editor } from "./contexto";
 import { DatosGenerales } from "./datos-generales";
 import { Partidas } from "./partidas";
 import { Plan } from "./plan";
+import { Seguimiento } from "./seguimiento";
 import { Totales } from "./totales";
 
 type Datos = { p: Presupuesto; rubros: Rubro[] };
@@ -95,6 +96,7 @@ export function EditorPresupuesto() {
             </Link>
           </p>
         </header>
+        <Seguimiento />
         {avisos.length ? (
           <Aviso tipo="exito">
             La plantilla tenía ítems inactivos que no se agregaron: {avisos.join(", ")}.

@@ -36,7 +36,7 @@ export function filaDeCuota(c: CuotaDeApi): FilaCuota {
   const porcentaje = c.porcentaje != null;
   return {
     modo: porcentaje ? "porcentaje" : "monto",
-    valor: ((porcentaje ? c.porcentaje : c.monto) ?? "").replace(".", ","),
+    valor: (porcentaje ? sinCerosDeMas(c.porcentaje ?? "") : (c.monto ?? "")).replace(".", ","),
     disparadorTipo: c.disparadorTipo,
     fecha: v.fecha ?? "",
     hito: v.hito ?? "",
@@ -78,6 +78,9 @@ export function cuotasDeFilas(filas: FilaCuota[]): { cuotas: CuotaEditable[] } |
   });
   return Object.keys(errores).length ? { errores } : { cuotas };
 }
+
+/** "100.0000" → "100"; "12.5000" → "12.5". */
+const sinCerosDeMas = (v: string) => (v.includes(".") ? v.replace(/0+$/, "").replace(/\.$/, "") : v);
 
 function aPorcentaje(texto: string): string | null {
   const t = texto.trim().replace(",", ".").replace("%", "").trim();
