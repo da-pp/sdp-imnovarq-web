@@ -163,7 +163,7 @@ export function FichaDeCliente() {
       {esArquitecta ? <LineaDeTiempo clienteId={ficha.id} /> : null}
       {ficha.contactosAdicionales ? (
         esArquitecta ? (
-          <ContactosAdicionales clienteId={ficha.id} contactos={ficha.contactosAdicionales} alCambiar={() => void recargar()} />
+          <ContactosAdicionales clienteId={ficha.id} estadoCliente={ficha.estado} contactos={ficha.contactosAdicionales} alCambiar={() => void recargar()} />
         ) : null
       ) : null}
       {esArquitecta ? <ContactosExternos clienteId={ficha.id} /> : null}

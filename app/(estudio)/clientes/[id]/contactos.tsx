@@ -6,7 +6,7 @@ import { Boton } from "@/components/ui/boton";
 import { AreaTexto, Campo, Selector } from "@/components/ui/campo";
 import { Seccion } from "@/components/ui/seccion";
 import { erroresPorCampo, mensajeDeError, pedir } from "@/lib/api/errores";
-import type { ContactoAdicional, ContactoExterno, FichaCliente } from "@/lib/api/tipos";
+import type { ContactoAdicional, ContactoExterno, EstadoCliente, FichaCliente } from "@/lib/api/tipos";
 import { NOMBRE_RELACION, RELACIONES } from "@/lib/clientes";
 import { useSesion } from "@/lib/sesion/sesion";
 import { NOMBRE_ESTADO } from "@/lib/textos";
@@ -18,13 +18,18 @@ const PERMISOS = [
   { valor: "COMPLETO", texto: "Completo" },
 ];
 
-/** RF-3: personas con cuenta propia que siguen la obra del cliente. */
+/**
+ * RF-3: personas con cuenta propia que siguen la obra del cliente. Solo se
+ * agregan a un cliente Activo (CA-3.4); los existentes se siguen gestionando.
+ */
 export function ContactosAdicionales({
   clienteId,
+  estadoCliente,
   contactos,
   alCambiar,
 }: {
   clienteId: string;
+  estadoCliente: EstadoCliente;
   contactos: Adicional[];
   alCambiar: () => void;
 }) {
@@ -116,7 +121,9 @@ export function ContactosAdicionales({
           ))}
         </ul>
       )}
-      {abierto ? (
+      {estadoCliente !== "ACTIVO" ? (
+        <p className="text-sm text-tinta/55">Se pueden agregar cuando el cliente tenga su cuenta activa.</p>
+      ) : abierto ? (
         <form aria-label="Invitar contacto adicional" onSubmit={invitar} noValidate className="flex flex-col gap-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Campo etiqueta="Nombre" value={datos.nombre} onChange={(e) => setDatos({ ...datos, nombre: e.target.value })} error={errores.nombre} />

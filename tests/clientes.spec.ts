@@ -96,6 +96,14 @@ test("inactiva con motivo y reactiva (CA-1.5)", async () => {
   await expect(page.getByTestId("estado-cliente")).toHaveText("Potencial");
 });
 
+test("sin cuenta activa no ofrece agregar contactos adicionales (CA-3.4, H15)", async () => {
+  await page.goto(fichaUrl);
+  await expect(page.getByTestId("estado-cliente")).toHaveText("Potencial");
+  await expect(page.getByRole("heading", { name: "Contactos adicionales" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Agregar contacto adicional" })).toHaveCount(0);
+  await expect(page.getByText("Se pueden agregar cuando el cliente tenga su cuenta activa.")).toBeVisible();
+});
+
 test("guarda un contacto externo en la ficha (RF-6)", async () => {
   await page.getByRole("button", { name: "Agregar contacto externo" }).click();
   const formulario = page.getByRole("form", { name: "Nuevo contacto externo" });
