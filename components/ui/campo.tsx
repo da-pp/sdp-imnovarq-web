@@ -61,3 +61,30 @@ export function Selector({ etiqueta, opciones, className, ...select }: PropsSele
     </div>
   );
 }
+
+type PropsAreaTexto = React.TextareaHTMLAttributes<HTMLTextAreaElement> & { etiqueta: string; error?: string };
+
+export function AreaTexto({ etiqueta, error, className, ...area }: PropsAreaTexto) {
+  const id = useId();
+  return (
+    <div className={`flex flex-col gap-1.5 ${className ?? ""}`}>
+      <label htmlFor={id} className="etiqueta text-tinta/60">
+        {etiqueta}
+      </label>
+      <textarea
+        id={id}
+        rows={3}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
+        className="border border-tinta/20 bg-transparent p-2 text-base outline-none focus:border-salvia aria-[invalid=true]:border-tinta"
+        {...area}
+      />
+      {error ? (
+        <p id={`${id}-error`} className="text-xs text-tinta">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+

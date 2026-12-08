@@ -40,6 +40,9 @@ const MENSAJES: Record<string, string> = {
   NO_AUTENTICADO: "Tu sesión terminó. Volvé a iniciar sesión.",
   NO_ENCONTRADO: "No encontramos lo que buscabas.",
   VALIDACION: "Revisá los datos marcados.",
+  CLIENTE_DUPLICADO: "Ya hay un cliente con ese email o teléfono.",
+  CLIENTE_NO_ACTIVO: "El cliente todavía no tiene una cuenta activa: los contactos adicionales se suman cuando la crea.",
+  CONFLICTO: "Eso choca con datos que ya existen.",
 };
 
 export function mensajeDeError(e: unknown): string {

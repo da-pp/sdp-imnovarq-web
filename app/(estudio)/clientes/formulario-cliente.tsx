@@ -1,0 +1,202 @@
+"use client";
+
+import Link from "next/link";
+import { type FormEvent, useState } from "react";
+import { Aviso } from "@/components/ui/aviso";
+import { Boton } from "@/components/ui/boton";
+import { Campo, Selector } from "@/components/ui/campo";
+import { ErrorApi, erroresPorCampo, mensajeDeError, pedir } from "@/lib/api/errores";
+import type { Cliente, Duplicado } from "@/lib/api/tipos";
+import { avisoDuplicados, telefonoParaMostrar } from "@/lib/clientes";
+import { useSesion } from "@/lib/sesion/sesion";
+
+type Datos = {
+  tipo: "PERSONA" | "EMPRESA";
+  nombre: string;
+  apellido: string;
+  razonSocial: string;
+  email: string;
+  telefono: string;
+  comoConocio: string;
+  canalPreferido: string;
+  horarioContacto: string;
+};
+
+const vacio: Datos = {
+  tipo: "PERSONA",
+  nombre: "",
+  apellido: "",
+  razonSocial: "",
+  email: "",
+  telefono: "",
+  comoConocio: "",
+  canalPreferido: "",
+  horarioContacto: "",
+};
+
+const desdeCliente = (c: Cliente): Datos => ({
+  tipo: c.tipo,
+  nombre: c.nombre,
+  apellido: c.apellido,
+  razonSocial: c.razonSocial ?? "",
+  email: c.email ?? "",
+  telefono: c.telefono ? telefonoParaMostrar(c.telefono) : "",
+  comoConocio: c.comoConocio ?? "",
+  canalPreferido: c.canalPreferido ?? "",
+  horarioContacto: c.horarioContacto ?? "",
+});
+
+/** Vacío → null: así la edición borra el dato. */
+const oNull = (v: string) => (v.trim() ? v.trim() : null);
+
+/**
+ * Alta (CA-1.1) y edición (CA-2.2) de la ficha. Avisa duplicados al salir del
+ * email o el teléfono (CA-1.2); si igual choca, ofrece abrir la ficha existente.
+ */
+export function FormularioCliente({
+  cliente,
+  alGuardar,
+  alCancelar,
+}: {
+  cliente?: Cliente;
+  alGuardar: (c: Cliente) => void;
+  alCancelar: () => void;
+}) {
+  const { api } = useSesion();
+  const [datos, setDatos] = useState<Datos>(cliente ? desdeCliente(cliente) : vacio);
+  const [duplicados, setDuplicados] = useState<Duplicado[]>([]);
+  const [existente, setExistente] = useState<string | null>(null);
+  const [errores, setErrores] = useState<Record<string, string>>({});
+  const [error, setError] = useState<string | null>(null);
+  const [cargando, setCargando] = useState(false);
+
+  const cambiar = (campo: keyof Datos) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+    setDatos((d) => ({ ...d, [campo]: e.target.value }));
+
+  async function revisarDuplicados() {
+    const email = datos.email.trim() || undefined;
+    const telefono = datos.telefono.trim() || undefined;
+    if (!email && !telefono) return setDuplicados([]);
+    try {
+      const r = await pedir<{ duplicados: Duplicado[] }>(api.GET("/clientes/duplicados", { params: { query: { email, telefono } } }));
+      setDuplicados(r.duplicados.filter((d) => d.id !== cliente?.id));
+    } catch {
+      // El aviso es una ayuda: si falla, el alta igual valida en el servidor.
+    }
+  }
+
+  async function enviar(ev: FormEvent) {
+    ev.preventDefault();
+    setError(null);
+    setErrores({});
+    setExistente(null);
+    setCargando(true);
+    const cuerpo = {
+      tipo: datos.tipo,
+      nombre: datos.nombre.trim(),
+      apellido: datos.apellido.trim(),
+      razonSocial: datos.tipo === "EMPRESA" ? oNull(datos.razonSocial) : null,
+      email: oNull(datos.email),
+      telefono: oNull(datos.telefono),
+      comoConocio: oNull(datos.comoConocio),
+      canalPreferido: oNull(datos.canalPreferido),
+      horarioContacto: oNull(datos.horarioContacto),
+    };
+    try {
+      const guardado = cliente
+        ? await pedir<Cliente>(api.PATCH("/clientes/{id}", { params: { path: { id: cliente.id } }, body: cuerpo }))
+        : await pedir<Cliente>(api.POST("/clientes", { body: cuerpo }));
+      alGuardar(guardado);
+    } catch (e) {
+      setErrores(erroresPorCampo(e));
+      if (e instanceof ErrorApi && e.codigo === "CLIENTE_DUPLICADO") setExistente(String(e.problema.clienteId ?? ""));
+      setError(mensajeDeError(e));
+    } finally {
+      setCargando(false);
+    }
+  }
+
+  const aviso = avisoDuplicados(duplicados);
+  return (
+    <form
+      aria-label={cliente ? "Editar cliente" : "Nuevo cliente"}
+      onSubmit={enviar}
+      noValidate
+      className="flex flex-col gap-5 border border-tinta/10 p-4 sm:p-6"
+    >
+      <h2 className="text-2xl">{cliente ? "Editar datos" : "Nuevo cliente"}</h2>
+      <Selector
+        etiqueta="Tipo"
+        opciones={[
+          { valor: "PERSONA", texto: "Persona" },
+          { valor: "EMPRESA", texto: "Empresa" },
+        ]}
+        value={datos.tipo}
+        onChange={cambiar("tipo")}
+      />
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <Campo etiqueta="Nombre" value={datos.nombre} onChange={cambiar("nombre")} error={errores.nombre} required />
+        <Campo etiqueta="Apellido" value={datos.apellido} onChange={cambiar("apellido")} error={errores.apellido} required />
+      </div>
+      {datos.tipo === "EMPRESA" ? (
+        <Campo etiqueta="Razón social" value={datos.razonSocial} onChange={cambiar("razonSocial")} error={errores.razonSocial} />
+      ) : null}
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <Campo
+          etiqueta="Email"
+          type="email"
+          ayuda="Email o teléfono: al menos uno."
+          value={datos.email}
+          onChange={cambiar("email")}
+          onBlur={() => void revisarDuplicados()}
+          error={errores.email}
+        />
+        <Campo
+          etiqueta="Teléfono"
+          type="tel"
+          ayuda="Ej.: 11 5555-4444"
+          value={datos.telefono}
+          onChange={cambiar("telefono")}
+          onBlur={() => void revisarDuplicados()}
+          error={errores.telefono}
+        />
+      </div>
+      {aviso ? (
+        <div role="status" className="border-l-2 border-salvia bg-salvia/10 px-4 py-3 text-sm">
+          {aviso}{" "}
+          {duplicados.map((d) => (
+            <Link key={d.id} href={`/clientes/${d.id}`} className="mr-3 underline underline-offset-4">
+              Abrir {d.nombre} {d.apellido}
+            </Link>
+          ))}
+        </div>
+      ) : null}
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <Campo etiqueta="Cómo nos conoció" value={datos.comoConocio} onChange={cambiar("comoConocio")} />
+        <Campo etiqueta="Canal preferido" placeholder="WhatsApp, email…" value={datos.canalPreferido} onChange={cambiar("canalPreferido")} />
+        <Campo etiqueta="Horario de contacto" value={datos.horarioContacto} onChange={cambiar("horarioContacto")} />
+      </div>
+      {error ? (
+        <Aviso>
+          {error}
+          {existente ? (
+            <>
+              {" "}
+              <Link href={`/clientes/${existente}`} className="underline">
+                Abrir la ficha existente
+              </Link>
+            </>
+          ) : null}
+        </Aviso>
+      ) : null}
+      <div className="flex flex-wrap gap-4">
+        <Boton type="submit" cargando={cargando}>
+          {cliente ? "Guardar" : "Crear cliente"}
+        </Boton>
+        <Boton type="button" variante="secundario" onClick={alCancelar}>
+          Cancelar
+        </Boton>
+      </div>
+    </form>
+  );
+}
