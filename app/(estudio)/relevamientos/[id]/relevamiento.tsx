@@ -8,6 +8,7 @@ import { Boton } from "@/components/ui/boton";
 import { AreaTexto, Campo, Selector } from "@/components/ui/campo";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { Seccion } from "@/components/ui/seccion";
+import { nuevoId } from "@/lib/ids";
 import { erroresPorCampo, mensajeDeError, pedir } from "@/lib/api/errores";
 import type { AmbienteRelevado, Archivo, CambiosRelevamiento, Relevamiento, TipoAmbiente, TipoInmueble } from "@/lib/api/tipos";
 import { aDecimal, decimalParaMostrar, medidas, NOMBRE_AMBIENTE, NOMBRE_INMUEBLE } from "@/lib/relevamientos";
@@ -315,7 +316,7 @@ function NuevoAmbiente({ relevamientoId, alGuardar, alCancelar }: { relevamiento
   const [cargando, setCargando] = useState(false);
   // Constitución VI: id generado en el cliente, uno por formulario. El reintento
   // con mala señal lo repite y el backend no duplica el ambiente (T033, H7).
-  const [id] = useState(() => crypto.randomUUID());
+  const [id] = useState(nuevoId);
 
   async function guardar(ev: FormEvent) {
     ev.preventDefault();

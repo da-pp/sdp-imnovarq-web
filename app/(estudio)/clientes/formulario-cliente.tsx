@@ -6,6 +6,7 @@ import { type FormEvent, useState } from "react";
 import { Aviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
 import { Campo, Selector } from "@/components/ui/campo";
+import { nuevoId } from "@/lib/ids";
 import { ErrorApi, erroresPorCampo, mensajeDeError, pedir } from "@/lib/api/errores";
 import type { Cliente, Duplicado } from "@/lib/api/tipos";
 import { accionDuplicado, avisoDuplicados, telefonoParaMostrar } from "@/lib/clientes";
@@ -98,7 +99,7 @@ export function FormularioCliente({
   const [reactivando, setReactivando] = useState<string | null>(null);
   // Constitución VI: el id del alta lo genera el cliente, una vez por formulario;
   // los reintentos lo repiten y el backend devuelve la ficha ya creada (T033).
-  const [id] = useState(() => crypto.randomUUID());
+  const [id] = useState(nuevoId);
   const router = useRouter();
 
   const cambiar = (campo: keyof Datos) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>

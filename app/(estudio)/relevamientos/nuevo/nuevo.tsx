@@ -6,6 +6,7 @@ import { type FormEvent, useCallback, useState } from "react";
 import { Aviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
 import { Campo, Selector } from "@/components/ui/campo";
+import { nuevoId } from "@/lib/ids";
 import { erroresPorCampo, mensajeDeError, pedir } from "@/lib/api/errores";
 import type { FichaCliente, Relevamiento, TipoInmueble } from "@/lib/api/tipos";
 import { nombreCliente } from "@/lib/clientes";
@@ -29,7 +30,7 @@ export function NuevoRelevamiento() {
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
   // Constitución VI: id generado en el cliente, uno por formulario; los reintentos lo repiten (T033).
-  const [id] = useState(() => crypto.randomUUID());
+  const [id] = useState(nuevoId);
 
   async function crear(ev: FormEvent) {
     ev.preventDefault();

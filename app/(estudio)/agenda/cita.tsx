@@ -5,6 +5,7 @@ import { type FormEvent, useState } from "react";
 import { Aviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
 import { Campo, Selector } from "@/components/ui/campo";
+import { nuevoId } from "@/lib/ids";
 import { aIso, claveDia, horaLocal, NOMBRE_MOTIVO, textoSuperposiciones } from "@/lib/agenda";
 import { erroresPorCampo, mensajeDeError, pedir } from "@/lib/api/errores";
 import type { Cita, CitaAgendada, MotivoCita } from "@/lib/api/tipos";
@@ -66,7 +67,7 @@ export function FormularioCita({
   const [cargando, setCargando] = useState(false);
   // Constitución VI: el id lo genera el cliente, una vez por formulario; los
   // reintentos lo repiten y el backend devuelve la cita ya creada (T033).
-  const [id] = useState(() => crypto.randomUUID());
+  const [id] = useState(nuevoId);
 
   async function enviar(ev: FormEvent) {
     ev.preventDefault();
