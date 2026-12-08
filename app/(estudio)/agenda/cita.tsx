@@ -7,6 +7,7 @@ import { Boton } from "@/components/ui/boton";
 import { Campo, Selector } from "@/components/ui/campo";
 import { aIso, claveDia, horaLocal, NOMBRE_MOTIVO, textoSuperposiciones } from "@/lib/agenda";
 import { erroresPorCampo, mensajeDeError, pedir } from "@/lib/api/errores";
+import type { paths } from "@/lib/api/schema";
 import type { Cita, CitaAgendada, MotivoCita } from "@/lib/api/tipos";
 import { useSesion } from "@/lib/sesion/sesion";
 import { fechaHora } from "@/lib/textos";
@@ -25,6 +26,23 @@ export const NOMBRE_ESTADO_CITA: Record<Cita["estado"], string> = {
   CANCELADA: "Cancelada",
   REPROGRAMADA: "Reprogramada",
 };
+
+// T035 (H6): la reprogramación acepta `enviarConfirmacion` y responde como el alta
+// (CitaAgendada). Tipado local mínimo hasta regenerar schema.d.ts desde OpenAPI.
+type Reprogramacion = NonNullable<paths["/citas/{id}/reprogramar"]["post"]["requestBody"]>["content"]["application/json"] & {
+  enviarConfirmacion?: boolean;
+};
+
+/** Texto del resultado de agendar o reprogramar: confirmación y superposiciones (CA-4.2, CA-4.3). */
+function avisoCita(inicio: string, c: CitaAgendada, pidioConfirmacion: boolean): string {
+  return [
+    inicio,
+    c.confirmacionEnviada ? "Le enviamos la confirmación por email." : pidioConfirmacion ? "No tiene email: no enviamos confirmación." : null,
+    textoSuperposiciones(c.superposiciones),
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
 
 /** CA-4.1 a CA-4.3: alta con aviso de superposición sin bloqueo y confirmación opcional. */
 export function FormularioCita({
@@ -73,12 +91,7 @@ export function FormularioCita({
           },
         }),
       );
-      const partes = [
-        `Agendamos la cita con ${cliente.nombre} el ${fechaHora(c.inicio)}.`,
-        c.confirmacionEnviada ? "Le enviamos la confirmación por email." : datos.enviarConfirmacion ? "No tiene email: no enviamos confirmación." : null,
-        textoSuperposiciones(c.superposiciones),
-      ];
-      alGuardar(c, partes.filter(Boolean).join(" "));
+      alGuardar(c, avisoCita(`Agendamos la cita con ${cliente.nombre} el ${fechaHora(c.inicio)}.`, c, datos.enviarConfirmacion));
     } catch (e) {
       setErrores(erroresPorCampo(e));
       setError(mensajeDeError(e));
@@ -142,7 +155,10 @@ export function FormularioCita({
   );
 }
 
-/** CA-4.4: realizar, cancelar con motivo o reprogramar una cita agendada. */
+/**
+ * CA-4.4: realizar, cancelar con motivo o reprogramar una cita agendada. La
+ * reprogramación avisa superposiciones y puede enviar la confirmación (CA-4.2, CA-4.3).
+ */
 export function DetalleCita({
   cita,
   cliente,
@@ -157,16 +173,21 @@ export function DetalleCita({
   const { api } = useSesion();
   const [modo, setModo] = useState<"ver" | "cancelar" | "reprogramar">("ver");
   const [motivo, setMotivo] = useState("");
-  const [nueva, setNueva] = useState({ fecha: claveDia(new Date(cita.inicio)), hora: horaLocal(cita.inicio), duracion: String(cita.duracionMin) });
+  const [nueva, setNueva] = useState({
+    fecha: claveDia(new Date(cita.inicio)),
+    hora: horaLocal(cita.inicio),
+    duracion: String(cita.duracionMin),
+    enviarConfirmacion: true,
+  });
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
   const params = { path: { id: cita.id } };
 
-  async function hacer(llamada: () => Promise<{ response: Response }>, aviso: (c: Cita) => string) {
+  async function hacer<T extends Cita>(llamada: () => Promise<{ response: Response }>, aviso: (c: T) => string) {
     setError(null);
     setCargando(true);
     try {
-      const c = await pedir<Cita>(llamada() as never);
+      const c = await pedir<T>(llamada() as never);
       alCambiar(aviso(c), c);
     } catch (e) {
       setError(mensajeDeError(e));
@@ -256,13 +277,14 @@ export function DetalleCita({
           className="flex flex-col gap-4"
           onSubmit={(ev) => {
             ev.preventDefault();
-            void hacer(
-              () =>
-                api.POST("/citas/{id}/reprogramar", {
-                  params,
-                  body: { inicio: aIso(nueva.fecha, nueva.hora), duracionMin: Number(nueva.duracion) },
-                }),
-              (c) => `Reprogramamos la cita para el ${fechaHora(c.inicio)}.`,
+            const body: Reprogramacion = {
+              inicio: aIso(nueva.fecha, nueva.hora),
+              duracionMin: Number(nueva.duracion),
+              enviarConfirmacion: nueva.enviarConfirmacion,
+            };
+            void hacer<CitaAgendada>(
+              () => api.POST("/citas/{id}/reprogramar", { params, body }),
+              (c) => avisoCita(`Reprogramamos la cita para el ${fechaHora(c.inicio)}.`, c, nueva.enviarConfirmacion),
             );
           }}
         >
@@ -271,6 +293,15 @@ export function DetalleCita({
             <Campo etiqueta="Nueva hora" type="time" step={900} value={nueva.hora} onChange={(e) => setNueva({ ...nueva, hora: e.target.value })} />
             <Selector etiqueta="Duración" opciones={duraciones(cita.duracionMin)} value={nueva.duracion} onChange={(e) => setNueva({ ...nueva, duracion: e.target.value })} />
           </div>
+          <label className="flex items-center gap-3 text-sm">
+            <input
+              type="checkbox"
+              checked={nueva.enviarConfirmacion}
+              onChange={(e) => setNueva({ ...nueva, enviarConfirmacion: e.target.checked })}
+              className="size-4 accent-tinta"
+            />
+            Enviar el nuevo horario por email al cliente
+          </label>
           <div className="flex gap-4">
             <Boton type="submit" cargando={cargando}>
               Confirmar
