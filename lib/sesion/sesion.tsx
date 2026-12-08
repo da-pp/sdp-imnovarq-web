@@ -14,6 +14,8 @@ type ValorSesion = {
   iniciar: (sesion: SesionApi) => void;
   cerrar: () => Promise<void>;
   refrescar: () => Promise<boolean>;
+  /** Access token vigente (subidas tus). */
+  token: () => string | null;
 };
 
 const Contexto = createContext<GestorSesion | null>(null);
@@ -40,5 +42,6 @@ export function useSesion(): ValorSesion {
     iniciar: gestor.iniciar,
     cerrar: gestor.cerrar,
     refrescar: gestor.refrescar,
+    token: gestor.tokenActual,
   };
 }

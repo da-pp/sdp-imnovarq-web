@@ -1,0 +1,97 @@
+/**
+ * Subida de fotos y adjuntos del relevamiento (CA-5.3): se comprimen en el
+ * celular y suben por tus, que retoma desde donde quedó si se corta la señal.
+ */
+
+const LADO_MAXIMO = 2048;
+const CALIDAD_JPEG = 0.82;
+
+export function dimensionesComprimidas(ancho: number, alto: number): { ancho: number; alto: number } {
+  const escala = Math.min(1, LADO_MAXIMO / Math.max(ancho, alto));
+  return { ancho: Math.round(ancho * escala), alto: Math.round(alto * escala) };
+}
+
+/** null: tipo no admitido por la API. HEIC no se puede redibujar en todos los navegadores. */
+export function tipoParaSubir(tipo: string): { comprimir: boolean; tipo: string } | null {
+  if (["image/jpeg", "image/png", "image/webp"].includes(tipo)) return { comprimir: true, tipo: "image/jpeg" };
+  if (tipo === "image/heic" || tipo === "application/pdf") return { comprimir: false, tipo };
+  return null;
+}
+
+export type Destino = { entidad: "ambiente" | "relevamiento"; entidadId: string };
+
+export function metadatosTus(m: Destino & { nombre: string; tipo: string }): Record<string, string> {
+  return { entidad: m.entidad, entidadId: m.entidadId, nombre: m.nombre, tipo: m.tipo, filetype: m.tipo };
+}
+
+/** Redibuja la foto en JPEG con el lado mayor acotado. Solo en el navegador. */
+export async function comprimir(archivo: File): Promise<File> {
+  const imagen = await createImageBitmap(archivo, { imageOrientation: "from-image" });
+  const { ancho, alto } = dimensionesComprimidas(imagen.width, imagen.height);
+  const lienzo = document.createElement("canvas");
+  lienzo.width = ancho;
+  lienzo.height = alto;
+  lienzo.getContext("2d")!.drawImage(imagen, 0, 0, ancho, alto);
+  imagen.close();
+  const blob = await new Promise<Blob | null>((r) => lienzo.toBlob(r, "image/jpeg", CALIDAD_JPEG));
+  if (!blob) return archivo;
+  const nombre = archivo.name.replace(/\.[^.]+$/, "") + ".jpg";
+  return new File([blob], nombre, { type: "image/jpeg" });
+}
+
+// ─── Cola visible ────────────────────────────────────────────────────────────
+
+export type EstadoSubida = "esperando" | "subiendo" | "error" | "lista";
+export type ItemSubida = {
+  id: string;
+  nombre: string;
+  /** Dónde va, para mostrarlo: "Cocina", "Adjuntos". */
+  destino: string;
+  estado: EstadoSubida;
+  progreso: number;
+  error?: string;
+};
+
+export class ColaSubidas {
+  items: ItemSubida[] = [];
+  private oyentes = new Set<() => void>();
+  private siguiente = 1;
+
+  suscribir = (oyente: () => void) => {
+    this.oyentes.add(oyente);
+    return () => {
+      this.oyentes.delete(oyente);
+    };
+  };
+
+  obtener = () => this.items;
+
+  private avisar() {
+    this.items = [...this.items];
+    for (const o of this.oyentes) o();
+  }
+
+  get pendientes(): number {
+    return this.items.filter((i) => i.estado !== "lista").length;
+  }
+
+  agregar(datos: { nombre: string; destino: string }): string {
+    const id = String(this.siguiente++);
+    this.items.push({ id, ...datos, estado: "esperando", progreso: 0 });
+    this.avisar();
+    return id;
+  }
+
+  actualizar(id: string, cambios: Partial<Omit<ItemSubida, "id">>) {
+    const i = this.items.findIndex((x) => x.id === id);
+    if (i === -1) return;
+    this.items[i] = { ...this.items[i], ...cambios };
+    if (cambios.estado && cambios.estado !== "error") delete this.items[i].error;
+    this.avisar();
+  }
+
+  limpiarListas() {
+    this.items = this.items.filter((i) => i.estado !== "lista");
+    this.avisar();
+  }
+}
