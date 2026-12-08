@@ -114,7 +114,7 @@ export function ColaVisible() {
           {pendientes ? `Subiendo ${pendientes} ${pendientes === 1 ? "archivo" : "archivos"}` : "Todo subido"}
         </p>
         {pendientes === 0 ? (
-          <button type="button" className="text-xs underline underline-offset-4" onClick={() => cola.limpiarListas()}>
+          <button type="button" className="min-h-11 min-w-11 shrink-0 text-xs underline underline-offset-4" onClick={() => cola.limpiarListas()}>
             Cerrar
           </button>
         ) : null}
@@ -129,7 +129,7 @@ export function ColaVisible() {
               {i.estado === "lista" ? (
                 <span className="text-xs text-salvia">Listo</span>
               ) : i.estado === "error" ? (
-                <button type="button" className="text-xs underline underline-offset-4" onClick={() => reintentar(i.id)}>
+                <button type="button" className="min-h-11 min-w-11 shrink-0 text-xs underline underline-offset-4" onClick={() => reintentar(i.id)}>
                   Reintentar
                 </button>
               ) : (
