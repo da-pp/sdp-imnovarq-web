@@ -80,6 +80,7 @@ export function VistaAgenda() {
   const [google, setGoogle] = useState<ConexionGoogleCalendar | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [desactualizada, setDesactualizada] = useState<string | null>(null);
   const [seleccion, setSeleccion] = useState<Cita | null>(null);
   const [nueva, setNueva] = useState<{ id: string; nombre: string } | null | undefined>(undefined);
 
@@ -173,6 +174,7 @@ export function VistaAgenda() {
           fecha={fecha}
           alGuardar={(c, texto) => {
             setNueva(undefined);
+            setDesactualizada(null);
             setAviso(texto);
             ir({ cliente: null, fecha: claveDia(new Date(c.inicio)) });
             void cargar();
@@ -229,6 +231,7 @@ export function VistaAgenda() {
         </Aviso>
       ) : null}
       <Aviso tipo="exito">{aviso}</Aviso>
+      <Aviso>{desactualizada}</Aviso>
       <Aviso>{error}</Aviso>
 
       {seleccion ? (
@@ -238,7 +241,14 @@ export function VistaAgenda() {
           cliente={nombres[seleccion.clienteId] ?? "Cliente"}
           alCambiar={(texto) => {
             setSeleccion(null);
+            setDesactualizada(null);
             setAviso(texto);
+            void cargar();
+          }}
+          alQuedarDesactualizada={(texto) => {
+            setSeleccion(null);
+            setAviso(null);
+            setDesactualizada(texto);
             void cargar();
           }}
           alCerrar={() => setSeleccion(null)}

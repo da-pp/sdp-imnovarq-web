@@ -6,7 +6,7 @@ import { Aviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
 import { Campo, Selector } from "@/components/ui/campo";
 import { nuevoId } from "@/lib/ids";
-import { aIso, claveDia, horaLocal, NOMBRE_MOTIVO, textoSuperposiciones } from "@/lib/agenda";
+import { aIso, AVISO_CITA_YA_CAMBIO, citaYaCambio, claveDia, horaLocal, NOMBRE_MOTIVO, textoConfirmacion, textoSuperposiciones } from "@/lib/agenda";
 import { erroresPorCampo, mensajeDeError, pedir } from "@/lib/api/errores";
 import type { Cita, CitaAgendada, MotivoCita } from "@/lib/api/tipos";
 import { useSesion } from "@/lib/sesion/sesion";
@@ -31,7 +31,7 @@ export const NOMBRE_ESTADO_CITA: Record<Cita["estado"], string> = {
 function avisoCita(inicio: string, c: CitaAgendada, pidioConfirmacion: boolean): string {
   return [
     inicio,
-    c.confirmacionEnviada ? "Le enviamos la confirmación por email." : pidioConfirmacion ? "No tiene email: no enviamos confirmación." : null,
+    textoConfirmacion(c.confirmacionEnviada, pidioConfirmacion),
     textoSuperposiciones(c.superposiciones),
   ]
     .filter(Boolean)
@@ -161,11 +161,14 @@ export function DetalleCita({
   cita,
   cliente,
   alCambiar,
+  alQuedarDesactualizada,
   alCerrar,
 }: {
   cita: Cita;
   cliente: string;
   alCambiar: (aviso: string, nueva?: Cita) => void;
+  /** H20: la cita ya había cambiado (por ejemplo, un reintento de reprogramar): recargar y avisar. */
+  alQuedarDesactualizada: (aviso: string) => void;
   alCerrar: () => void;
 }) {
   const { api } = useSesion();
@@ -188,7 +191,8 @@ export function DetalleCita({
       const c = await pedir<T>(llamada() as never);
       alCambiar(aviso(c), c);
     } catch (e) {
-      setError(mensajeDeError(e));
+      if (citaYaCambio(e)) alQuedarDesactualizada(AVISO_CITA_YA_CAMBIO);
+      else setError(mensajeDeError(e));
     } finally {
       setCargando(false);
     }

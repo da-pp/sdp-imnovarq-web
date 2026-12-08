@@ -1,3 +1,4 @@
+import { ErrorApi } from "./api/errores";
 import type { MotivoCita, Superposicion } from "./api/tipos";
 
 /** Vistas de la agenda (CA-4.5). La semana empieza el lunes. */
@@ -89,6 +90,24 @@ export function textoSuperposiciones(lista: Superposicion[]): string | null {
   ].filter(Boolean);
   return `Se superpone con ${partes.join(" y ")}. La guardamos igual.`;
 }
+
+/**
+ * CA-4.3: resultado de la confirmación pedida. Si no salió (el cliente no tiene
+ * email o el envío falló después de guardar, H20) la cita quedó guardada igual.
+ */
+export function textoConfirmacion(enviada: boolean, pedida: boolean): string | null {
+  if (enviada) return "Le enviamos la confirmación por email.";
+  return pedida ? "No tiene email o el envío falló: la confirmación no salió, pero la cita quedó guardada." : null;
+}
+
+/**
+ * H20: la cita ya no estaba agendada (otra persona o un reintento la
+ * reprogramó, canceló o marcó como realizada). La agenda se recarga y se avisa.
+ */
+export const citaYaCambio = (e: unknown): boolean => e instanceof ErrorApi && e.status === 409 && e.codigo === "TRANSICION_INVALIDA";
+
+export const AVISO_CITA_YA_CAMBIO =
+  "La cita ya había cambiado antes de este pedido: puede que ya la hayan reprogramado, cancelado o marcado como realizada. Actualizamos la agenda para que veas cómo quedó.";
 
 export const NOMBRE_MOTIVO: Record<MotivoCita, string> = {
   PRIMERA_REUNION: "Primera reunión",

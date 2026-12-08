@@ -1,13 +1,17 @@
 // T027 · RF-4: lógica de la agenda (rangos de las vistas, ubicación de citas, avisos).
 import { beforeAll, describe, expect, it } from "vitest";
+import { ErrorApi } from "@/lib/api/errores";
 import {
+  AVISO_CITA_YA_CAMBIO,
   aIso,
+  citaYaCambio,
   claveDia,
   deDia,
   hora,
   diasDe,
   moverFecha,
   rangoDeVista,
+  textoConfirmacion,
   textoSuperposiciones,
 } from "@/lib/agenda";
 
@@ -89,5 +93,29 @@ describe("textoSuperposiciones (CA-4.2)", () => {
     expect(textoSuperposiciones([s("CITA"), s("CITA"), s("OCUPADO")])).toBe(
       "Se superpone con 2 citas agendadas y 1 horario ocupado en Google Calendar. La guardamos igual.",
     );
+  });
+});
+
+describe("textoConfirmacion (CA-4.3, H20)", () => {
+  it("avisa si se envió, y si se pidió pero no salió avisa que la cita quedó guardada", () => {
+    expect(textoConfirmacion(true, true)).toBe("Le enviamos la confirmación por email.");
+    expect(textoConfirmacion(false, true)).toBe(
+      "No tiene email o el envío falló: la confirmación no salió, pero la cita quedó guardada.",
+    );
+    expect(textoConfirmacion(false, false)).toBeNull();
+  });
+});
+
+describe("citaYaCambio (H20)", () => {
+  it("solo el 409 TRANSICION_INVALIDA: la cita ya no estaba agendada", () => {
+    expect(citaYaCambio(new ErrorApi({ status: 409, codigo: "TRANSICION_INVALIDA" }))).toBe(true);
+    expect(citaYaCambio(new ErrorApi({ status: 409, codigo: "CLIENTE_INACTIVO" }))).toBe(false);
+    expect(citaYaCambio(new ErrorApi({ status: 400, codigo: "VALIDACION" }))).toBe(false);
+    expect(citaYaCambio(new Error("red"))).toBe(false);
+  });
+
+  it("el aviso lo explica sin jerga", () => {
+    expect(AVISO_CITA_YA_CAMBIO).toMatch(/ya había cambiado/);
+    expect(AVISO_CITA_YA_CAMBIO).not.toMatch(/409|TRANSICION|estado/i);
   });
 });
