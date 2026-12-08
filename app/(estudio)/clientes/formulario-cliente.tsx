@@ -9,6 +9,7 @@ import { Campo, Selector } from "@/components/ui/campo";
 import { ErrorApi, erroresPorCampo, mensajeDeError, pedir } from "@/lib/api/errores";
 import type { Cliente, Duplicado } from "@/lib/api/tipos";
 import { accionDuplicado, avisoDuplicados, telefonoParaMostrar } from "@/lib/clientes";
+import type { TipoDocumento } from "@/lib/fiscales";
 import { useSesion } from "@/lib/sesion/sesion";
 
 type Datos = {
@@ -16,6 +17,9 @@ type Datos = {
   nombre: string;
   apellido: string;
   razonSocial: string;
+  tipoDocumento: TipoDocumento;
+  documento: string;
+  condicionIva: "" | NonNullable<Cliente["condicionIva"]>;
   email: string;
   telefono: string;
   comoConocio: string;
@@ -28,6 +32,9 @@ const vacio: Datos = {
   nombre: "",
   apellido: "",
   razonSocial: "",
+  tipoDocumento: "DNI",
+  documento: "",
+  condicionIva: "",
   email: "",
   telefono: "",
   comoConocio: "",
@@ -40,12 +47,29 @@ const desdeCliente = (c: Cliente): Datos => ({
   nombre: c.nombre,
   apellido: c.apellido,
   razonSocial: c.razonSocial ?? "",
+  tipoDocumento: c.tipoDocumento ?? "DNI",
+  documento: c.documento ?? "",
+  condicionIva: c.condicionIva ?? "",
   email: c.email ?? "",
   telefono: c.telefono ? telefonoParaMostrar(c.telefono) : "",
   comoConocio: c.comoConocio ?? "",
   canalPreferido: c.canalPreferido ?? "",
   horarioContacto: c.horarioContacto ?? "",
 });
+
+// Los mismos que el registro de la 001 (CA-2.3).
+const TIPOS_DOCUMENTO = [
+  { valor: "DNI", texto: "DNI" },
+  { valor: "CUIT", texto: "CUIT / CUIL" },
+];
+
+const CONDICIONES_IVA = [
+  { valor: "", texto: "Sin cargar" },
+  { valor: "CONSUMIDOR_FINAL", texto: "Consumidor final" },
+  { valor: "MONOTRIBUTO", texto: "Monotributo" },
+  { valor: "RESPONSABLE_INSCRIPTO", texto: "Responsable inscripto" },
+  { valor: "EXENTO", texto: "Exento" },
+];
 
 /** Vacío → null: así la edición borra el dato. */
 const oNull = (v: string) => (v.trim() ? v.trim() : null);
@@ -113,6 +137,10 @@ export function FormularioCliente({
       nombre: datos.nombre.trim(),
       apellido: datos.apellido.trim(),
       razonSocial: datos.tipo === "EMPRESA" ? oNull(datos.razonSocial) : null,
+      // CA-1.3: el tipo va con el número; el backend valida DNI y CUIT como en la 001.
+      tipoDocumento: datos.documento.trim() ? datos.tipoDocumento : null,
+      documento: oNull(datos.documento),
+      condicionIva: datos.condicionIva || null,
       email: oNull(datos.email),
       telefono: oNull(datos.telefono),
       comoConocio: oNull(datos.comoConocio),
@@ -158,6 +186,18 @@ export function FormularioCliente({
       {datos.tipo === "EMPRESA" ? (
         <Campo etiqueta="Razón social" value={datos.razonSocial} onChange={cambiar("razonSocial")} error={errores.razonSocial} />
       ) : null}
+      <div className="grid grid-cols-[7rem_1fr] gap-4">
+        <Selector etiqueta="Documento" opciones={TIPOS_DOCUMENTO} value={datos.tipoDocumento} onChange={cambiar("tipoDocumento")} />
+        <Campo
+          etiqueta={datos.tipoDocumento === "DNI" ? "Número de DNI" : "Número de CUIT / CUIL"}
+          inputMode="numeric"
+          ayuda="Opcional."
+          value={datos.documento}
+          onChange={cambiar("documento")}
+          error={errores.documento ?? errores.tipoDocumento}
+        />
+      </div>
+      <Selector etiqueta="Condición frente al IVA" opciones={CONDICIONES_IVA} value={datos.condicionIva} onChange={cambiar("condicionIva")} />
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Campo
           etiqueta="Email"

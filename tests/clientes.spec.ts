@@ -45,6 +45,36 @@ test("avisa el duplicado antes de guardar y ofrece abrir la ficha existente (CA-
   await expect(page).toHaveURL(fichaUrl);
 });
 
+test("carga y edita los datos fiscales con la validación de la 001 (CA-1.3)", async () => {
+  await page.goto("/clientes");
+  await page.getByRole("button", { name: "Nuevo cliente" }).click();
+  const alta = page.getByRole("form", { name: "Nuevo cliente" });
+  await alta.getByLabel("Nombre").fill("Fiscal");
+  await alta.getByLabel("Apellido").fill(`Prueba ${id}`);
+  await alta.getByLabel("Email").fill(`fiscal-${id}@pruebas.innovarq`);
+  await alta.getByLabel("Documento").selectOption("CUIT");
+  await alta.getByLabel("Número de CUIT / CUIL").fill("20-12345678-0");
+  await alta.getByLabel("Condición frente al IVA").selectOption("RESPONSABLE_INSCRIPTO");
+  await alta.getByRole("button", { name: "Crear cliente" }).click();
+  await expect(alta.getByText("el CUIT no es válido")).toBeVisible();
+
+  await alta.getByLabel("Número de CUIT / CUIL").fill("20-12345678-6");
+  await alta.getByRole("button", { name: "Crear cliente" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: `Fiscal Prueba ${id}` })).toBeVisible();
+  await expect(page.getByRole("definition").filter({ hasText: "CUIT 20123456786" })).toBeVisible();
+  await expect(page.getByRole("definition").filter({ hasText: "Responsable inscripto" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Editar" }).click();
+  const edicion = page.getByRole("form", { name: "Editar cliente" });
+  await expect(edicion.getByLabel("Número de CUIT / CUIL")).toHaveValue("20123456786");
+  await edicion.getByLabel("Documento").selectOption("DNI");
+  await edicion.getByLabel("Número de DNI").fill("12.345.678");
+  await edicion.getByLabel("Condición frente al IVA").selectOption("MONOTRIBUTO");
+  await edicion.getByRole("button", { name: "Guardar" }).click();
+  await expect(page.getByRole("definition").filter({ hasText: "DNI 12345678" })).toBeVisible();
+  await expect(page.getByRole("definition").filter({ hasText: "Monotributo" })).toBeVisible();
+});
+
 test("busca por email en la lista (RF-2)", async () => {
   await page.goto("/clientes");
   await page.getByLabel("Buscar").fill(email);
