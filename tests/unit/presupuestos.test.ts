@@ -146,3 +146,31 @@ describe("margenDeItem (CA-1.3)", () => {
     expect(margenDeItem({ costoMo: "x", precioMo: "1", costoMat: "0", precioMat: "0" })).toBeNull();
   });
 });
+
+describe("moverItem (CA-6.4)", () => {
+  const orden = [
+    { id: "baño", items: ["a", "b", "c"] },
+    { id: "cocina", items: ["d"] },
+  ];
+  it("dentro del mismo ambiente", async () => {
+    const { moverItem } = await import("@/lib/presupuestos");
+    expect(moverItem(orden, "a", "baño", 2)).toEqual([
+      { id: "baño", items: ["b", "c", "a"] },
+      { id: "cocina", items: ["d"] },
+    ]);
+    expect(moverItem(orden, "c", "baño", 0)[0].items).toEqual(["c", "a", "b"]);
+  });
+  it("a otro ambiente, en la posición pedida", async () => {
+    const { moverItem } = await import("@/lib/presupuestos");
+    expect(moverItem(orden, "b", "cocina", 0)).toEqual([
+      { id: "baño", items: ["a", "c"] },
+      { id: "cocina", items: ["b", "d"] },
+    ]);
+    expect(moverItem(orden, "b", "cocina", 99)[1].items).toEqual(["d", "b"]);
+  });
+  it("sin cambios o con ids que no existen, el mismo orden", async () => {
+    const { moverItem } = await import("@/lib/presupuestos");
+    expect(moverItem(orden, "a", "baño", 0)).toBe(orden);
+    expect(moverItem(orden, "x", "baño", 0)).toBe(orden);
+  });
+});

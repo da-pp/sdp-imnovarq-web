@@ -43,6 +43,9 @@ export const admiteVersionNueva = (estado: EstadoPresupuesto) =>
 /** CA-18.1. */
 export const esAnulable = (estado: EstadoPresupuesto) => estado === "BORRADOR" || estado === "ENVIADO" || estado === "VISTO";
 
+/** Avisos del alta (ítems inactivos omitidos de una plantilla) que el editor muestra una vez. */
+export const claveAvisos = (id: string) => `presupuesto-avisos-${id}`;
+
 // ─── Montos: texto decimal exacto, como los manda la API ───────────────────
 
 /** "1234567.5" → "$ 1.234.567,50" (o "US$ …"), sin pasar por float. */
@@ -208,4 +211,26 @@ export function margenDeItem(v: { costoMo: string; precioMo: string; costoMat: s
   const pct =
     precio === 0n ? 0n : ((margen < 0n ? -1n : 1n) * ((margen < 0n ? -margen : margen) * 10000n * 2n + precio)) / (2n * precio);
   return { margen: deCentavos(margen), margenPct: deCentavos(pct) };
+}
+
+export type Orden = { id: string; items: string[] }[];
+
+/**
+ * CA-6.4: mueve un ítem a otro lugar, dentro del mismo ambiente o a otro.
+ * `indice` es la posición final en el ambiente destino. Devuelve el orden
+ * completo que espera PUT /presupuestos/{id}/orden; sin cambios, el mismo.
+ */
+export function moverItem(orden: Orden, itemId: string, destinoId: string, indice: number): Orden {
+  const origen = orden.find((a) => a.items.includes(itemId));
+  const destino = orden.find((a) => a.id === destinoId);
+  if (!origen || !destino) return orden;
+  const desde = origen.items.indexOf(itemId);
+  if (origen === destino && indice === desde) return orden;
+  const sinItem = orden.map((a) => (a === origen ? { ...a, items: a.items.filter((i) => i !== itemId) } : a));
+  return sinItem.map((a) => {
+    if (a.id !== destinoId) return a;
+    const items = [...a.items];
+    items.splice(Math.max(0, Math.min(indice, items.length)), 0, itemId);
+    return { ...a, items };
+  });
 }
