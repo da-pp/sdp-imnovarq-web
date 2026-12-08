@@ -77,8 +77,8 @@ jobs:
           --health-interval 5s --health-timeout 3s --health-retries 10
     env:
       # Backend (src/config/entorno.ts); valores solo de CI.
+      # Sin PORT: next dev también lo leería; el backend usa 3001 por defecto.
       NODE_ENV: development
-      PORT: 3001
       DATABASE_URL: postgresql://innovarq:innovarq@localhost:5432/innovarq?schema=public
       REDIS_URL: redis://localhost:6379
       JWT_ACCESS_SECRET: secreto-de-ci-web-con-al-menos-32-caracteres
