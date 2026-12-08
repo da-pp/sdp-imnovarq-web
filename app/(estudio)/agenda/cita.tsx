@@ -7,7 +7,6 @@ import { Boton } from "@/components/ui/boton";
 import { Campo, Selector } from "@/components/ui/campo";
 import { aIso, claveDia, horaLocal, NOMBRE_MOTIVO, textoSuperposiciones } from "@/lib/agenda";
 import { erroresPorCampo, mensajeDeError, pedir } from "@/lib/api/errores";
-import type { paths } from "@/lib/api/schema";
 import type { Cita, CitaAgendada, MotivoCita } from "@/lib/api/tipos";
 import { useSesion } from "@/lib/sesion/sesion";
 import { fechaHora } from "@/lib/textos";
@@ -25,12 +24,6 @@ export const NOMBRE_ESTADO_CITA: Record<Cita["estado"], string> = {
   REALIZADA: "Realizada",
   CANCELADA: "Cancelada",
   REPROGRAMADA: "Reprogramada",
-};
-
-// T035 (H6): la reprogramación acepta `enviarConfirmacion` y responde como el alta
-// (CitaAgendada). Tipado local mínimo hasta regenerar schema.d.ts desde OpenAPI.
-type Reprogramacion = NonNullable<paths["/citas/{id}/reprogramar"]["post"]["requestBody"]>["content"]["application/json"] & {
-  enviarConfirmacion?: boolean;
 };
 
 /** Texto del resultado de agendar o reprogramar: confirmación y superposiciones (CA-4.2, CA-4.3). */
@@ -71,6 +64,9 @@ export function FormularioCita({
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
+  // Constitución VI: el id lo genera el cliente, una vez por formulario; los
+  // reintentos lo repiten y el backend devuelve la cita ya creada (T033).
+  const [id] = useState(() => crypto.randomUUID());
 
   async function enviar(ev: FormEvent) {
     ev.preventDefault();
@@ -82,6 +78,7 @@ export function FormularioCita({
       const c = await pedir<CitaAgendada>(
         api.POST("/citas", {
           body: {
+            id,
             clienteId: cliente.id,
             inicio: aIso(datos.fecha, datos.hora),
             duracionMin: Number(datos.duracion),
@@ -277,7 +274,7 @@ export function DetalleCita({
           className="flex flex-col gap-4"
           onSubmit={(ev) => {
             ev.preventDefault();
-            const body: Reprogramacion = {
+            const body = {
               inicio: aIso(nueva.fecha, nueva.hora),
               duracionMin: Number(nueva.duracion),
               enviarConfirmacion: nueva.enviarConfirmacion,

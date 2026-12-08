@@ -28,6 +28,8 @@ export function NuevoRelevamiento() {
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
+  // Constitución VI: id generado en el cliente, uno por formulario; los reintentos lo repiten (T033).
+  const [id] = useState(() => crypto.randomUUID());
 
   async function crear(ev: FormEvent) {
     ev.preventDefault();
@@ -38,6 +40,7 @@ export function NuevoRelevamiento() {
       const r = await pedir<Relevamiento>(
         api.POST("/relevamientos", {
           body: {
+            id,
             clienteId,
             citaId,
             direccion: datos.direccion.trim(),

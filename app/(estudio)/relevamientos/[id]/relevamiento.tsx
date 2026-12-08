@@ -313,6 +313,9 @@ function NuevoAmbiente({ relevamientoId, alGuardar, alCancelar }: { relevamiento
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
+  // Constitución VI: id generado en el cliente, uno por formulario. El reintento
+  // con mala señal lo repite y el backend no duplica el ambiente (T033, H7).
+  const [id] = useState(() => crypto.randomUUID());
 
   async function guardar(ev: FormEvent) {
     ev.preventDefault();
@@ -323,6 +326,7 @@ function NuevoAmbiente({ relevamientoId, alGuardar, alCancelar }: { relevamiento
       return v ?? undefined;
     };
     const cuerpo = {
+      id,
       tipo: d.tipo as TipoAmbiente,
       nombre: d.nombre.trim() || undefined,
       largo: medida("largo"),

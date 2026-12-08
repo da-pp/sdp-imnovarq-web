@@ -554,7 +554,7 @@ export interface paths {
         get: operations["ClientesController_listar"];
         put?: never;
         /**
-         * Alta de un cliente Potencial (CA-1.1 a CA-1.3)
+         * Alta de un cliente Potencial (CA-1.1 a CA-1.3); con el mismo id y los mismos datos devuelve la ficha existente (200)
          * @description Requiere el permiso `clientes-citas-relevamiento` · `EDITAR` de la matriz (RF-9).
          */
         post: operations["ClientesController_alta"];
@@ -592,7 +592,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Fichas vigentes con el mismo email o teléfono (CA-1.2)
+         * Fichas con el mismo email o teléfono, también las inactivas (con su estado) para reactivarlas en lugar de duplicar (CA-1.2)
          * @description Requiere el permiso `clientes-citas-relevamiento` · `EDITAR` de la matriz (RF-9).
          */
         get: operations["ClientesController_duplicados"];
@@ -622,7 +622,7 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Edita la ficha (auditado sin valores personales)
+         * Edita la ficha (auditado sin valores personales); debe quedar un email o un teléfono (CA-1.1)
          * @description Requiere el permiso `clientes-citas-relevamiento` · `EDITAR` de la matriz (RF-9).
          */
         patch: operations["ClientesController_editar"];
@@ -746,7 +746,7 @@ export interface paths {
         get: operations["ContactosExternosController_listar"];
         put?: never;
         /**
-         * Contacto sin acceso ligado a un cliente o una obra (CA-6.1)
+         * Contacto sin acceso ligado a un cliente (no inactivo) o una obra (CA-6.1)
          * @description Requiere el permiso `clientes-citas-relevamiento` · `EDITAR` de la matriz (RF-9).
          */
         post: operations["ContactosExternosController_alta"];
@@ -786,7 +786,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Agenda una cita; avisa superposiciones sin bloquear y envía la confirmación si se pide (CA-4.1 a CA-4.3)
+         * Agenda una cita; avisa superposiciones sin bloquear y envía la confirmación si se pide (CA-4.1 a CA-4.3). Con el mismo id y los mismos datos devuelve la cita existente (200) sin volver a enviar la confirmación
          * @description Requiere el permiso `clientes-citas-relevamiento` · `EDITAR` de la matriz (RF-9).
          */
         post: operations["AgendaController_agendar"];
@@ -846,7 +846,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * La cita queda Reprogramada y se crea otra Agendada enlazada, que se devuelve (CA-4.4)
+         * La cita queda Reprogramada y se crea otra Agendada enlazada, que se devuelve con las superposiciones (sin bloquear) y la confirmación si se pide, como el alta (CA-4.2 a CA-4.4)
          * @description Requiere el permiso `clientes-citas-relevamiento` · `EDITAR` de la matriz (RF-9).
          */
         post: operations["AgendaController_reprogramar"];
@@ -950,7 +950,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Crea el relevamiento del cliente, opcionalmente desde una cita suya (CA-5.1, CA-5.4)
+         * Crea el relevamiento del cliente, opcionalmente desde una cita suya (CA-5.1, CA-5.4); con el mismo id y los mismos datos devuelve el existente (200)
          * @description Requiere el permiso `clientes-citas-relevamiento` · `EDITAR` de la matriz (RF-9).
          */
         post: operations["RelevamientosController_crear"];
@@ -994,7 +994,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Agrega un ambiente con medidas en metros; las fotos van por /archivos/subidas (CA-5.2)
+         * Agrega un ambiente con medidas en metros; las fotos van por /archivos/subidas (CA-5.2). Con el mismo id y los mismos datos devuelve el existente (200)
          * @description Requiere el permiso `clientes-citas-relevamiento` · `EDITAR` de la matriz (RF-9).
          */
         post: operations["RelevamientosController_agregarAmbiente"];
@@ -1026,7 +1026,7 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /** @enum {string} */
-        CodigoError: "VALIDACION" | "SOLICITUD_INVALIDA" | "NO_AUTENTICADO" | "SIN_PERMISO" | "NO_ENCONTRADO" | "CONFLICTO" | "DEMASIADOS_INTENTOS" | "ERROR_INTERNO" | "CREDENCIALES_INVALIDAS" | "DOSFA_REQUERIDO" | "CODIGO_INVALIDO" | "CUENTA_INHABILITADA" | "SOPORTE_SOLO_LECTURA" | "CUENTA_BLOQUEADA" | "TOKEN_INVALIDO" | "EMAIL_DUPLICADO" | "CUENTA_EXISTENTE" | "ULTIMA_ARQUITECTA" | "CONTRATISTA_CON_TAREAS" | "TRANSICION_INVALIDA" | "PERMISO_NO_EDITABLE" | "METODO_INGRESO_UNICO" | "NOTIFICACION_OBLIGATORIA" | "CLIENTE_DUPLICADO" | "CLIENTE_NO_ACTIVO";
+        CodigoError: "VALIDACION" | "SOLICITUD_INVALIDA" | "NO_AUTENTICADO" | "SIN_PERMISO" | "NO_ENCONTRADO" | "CONFLICTO" | "DEMASIADOS_INTENTOS" | "ERROR_INTERNO" | "CREDENCIALES_INVALIDAS" | "DOSFA_REQUERIDO" | "CODIGO_INVALIDO" | "CUENTA_INHABILITADA" | "SOPORTE_SOLO_LECTURA" | "CUENTA_BLOQUEADA" | "TOKEN_INVALIDO" | "EMAIL_DUPLICADO" | "CUENTA_EXISTENTE" | "ULTIMA_ARQUITECTA" | "CONTRATISTA_CON_TAREAS" | "TRANSICION_INVALIDA" | "PERMISO_NO_EDITABLE" | "METODO_INGRESO_UNICO" | "NOTIFICACION_OBLIGATORIA" | "CLIENTE_DUPLICADO" | "CLIENTE_NO_ACTIVO" | "CLIENTE_INACTIVO" | "CONTACTO_REQUERIDO" | "ID_EN_USO";
         ErrorDeCampo: {
             /** @example email */
             campo: string;
@@ -1217,6 +1217,11 @@ export interface components {
             tieneCuenta: boolean;
             /** Format: date-time */
             createdAt: string;
+            /**
+             * Format: date-time
+             * @description Última modificación (Constitución VI)
+             */
+            actualizadoEn: string;
         };
         PaginaClientes: {
             items: components["schemas"]["Cliente"][];
@@ -1256,6 +1261,11 @@ export interface components {
             tieneCuenta: boolean;
             /** Format: date-time */
             createdAt: string;
+            /**
+             * Format: date-time
+             * @description Última modificación (Constitución VI)
+             */
+            actualizadoEn: string;
             contactosAdicionales?: {
                 /** Format: uuid */
                 id: string;
@@ -1383,6 +1393,11 @@ export interface components {
             citaAnteriorId: string | null;
             /** Format: date-time */
             createdAt: string;
+            /**
+             * Format: date-time
+             * @description Última modificación (Constitución VI)
+             */
+            actualizadoEn: string;
         };
         CitaAgendada: {
             /** Format: uuid */
@@ -1408,6 +1423,11 @@ export interface components {
             citaAnteriorId: string | null;
             /** Format: date-time */
             createdAt: string;
+            /**
+             * Format: date-time
+             * @description Última modificación (Constitución VI)
+             */
+            actualizadoEn: string;
             /** @description Aviso sin bloqueo (CA-4.2) */
             superposiciones: {
                 /** @enum {string} */
@@ -1457,6 +1477,11 @@ export interface components {
             observaciones: string | null;
             /** @description Fotos del ambiente */
             archivos: components["schemas"]["Archivo"][];
+            /**
+             * Format: date-time
+             * @description Última modificación (Constitución VI)
+             */
+            actualizadoEn: string;
         };
         Relevamiento: {
             /** Format: uuid */
@@ -4170,6 +4195,11 @@ export interface operations {
             content: {
                 "application/json": {
                     /**
+                     * Format: uuid
+                     * @description Id generado en el cliente (UUID). Con el mismo id y el mismo cuerpo, el alta devuelve el recurso existente (200); con otro cuerpo, 409 ID_EN_USO
+                     */
+                    id?: string;
+                    /**
                      * @default PERSONA
                      * @enum {string}
                      */
@@ -4192,6 +4222,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Cliente"];
+                };
+            };
             /** @description Creado */
             201: {
                 headers: {
@@ -4228,7 +4267,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problema"];
                 };
             };
-            /** @description `CLIENTE_DUPLICADO`: Ya hay un cliente con ese email o teléfono */
+            /** @description `CLIENTE_DUPLICADO`: Ya hay un cliente con ese email o teléfono. `ID_EN_USO`: Ese id ya se usó para un alta con otros datos */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4498,7 +4537,7 @@ export interface operations {
                     "application/json": components["schemas"]["Cliente"];
                 };
             };
-            /** @description `VALIDACION`: Datos inválidos */
+            /** @description `CONTACTO_REQUERIDO`: El cliente necesita un email o un teléfono. `VALIDACION`: Datos inválidos */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -5216,6 +5255,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problema"];
                 };
             };
+            /** @description `CLIENTE_INACTIVO`: El cliente está inactivo: reactivalo primero */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
             /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
             429: {
                 headers: {
@@ -5314,6 +5362,11 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description Id generado en el cliente (UUID). Con el mismo id y el mismo cuerpo, el alta devuelve el recurso existente (200); con otro cuerpo, 409 ID_EN_USO
+                     */
+                    id?: string;
                     /** Format: uuid */
                     clienteId: string;
                     /** Format: date-time */
@@ -5330,6 +5383,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CitaAgendada"];
+                };
+            };
             /** @description Creado */
             201: {
                 headers: {
@@ -5368,6 +5430,15 @@ export interface operations {
             };
             /** @description `NO_ENCONTRADO`: Recurso no encontrado */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `CLIENTE_INACTIVO`: El cliente está inactivo: reactivalo primero. `ID_EN_USO`: Ese id ya se usó para un alta con otros datos */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5589,6 +5660,8 @@ export interface operations {
                     lugar?: string;
                     /** Format: uri */
                     link?: string;
+                    /** @default false */
+                    enviarConfirmacion?: boolean;
                 };
             };
         };
@@ -5599,7 +5672,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Cita"];
+                    "application/json": components["schemas"]["CitaAgendada"];
                 };
             };
             /** @description `VALIDACION`: Datos inválidos */
@@ -5638,7 +5711,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problema"];
                 };
             };
-            /** @description `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            /** @description `CLIENTE_INACTIVO`: El cliente está inactivo: reactivalo primero. `TRANSICION_INVALIDA`: Transición de estado no permitida */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6034,6 +6107,11 @@ export interface operations {
                     } & {
                         [key: string]: string;
                     }) | null;
+                    /**
+                     * Format: uuid
+                     * @description Id generado en el cliente (UUID). Con el mismo id y el mismo cuerpo, el alta devuelve el recurso existente (200); con otro cuerpo, 409 ID_EN_USO
+                     */
+                    id?: string;
                     /** Format: uuid */
                     clienteId: string;
                     /** Format: uuid */
@@ -6042,6 +6120,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Relevamiento"];
+                };
+            };
             /** @description Creado */
             201: {
                 headers: {
@@ -6087,7 +6174,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problema"];
                 };
             };
-            /** @description `CONFLICTO`: Conflicto con el estado actual */
+            /** @description `CLIENTE_INACTIVO`: El cliente está inactivo: reactivalo primero. `CONFLICTO`: Conflicto con el estado actual. `ID_EN_USO`: Ese id ya se usó para un alta con otros datos */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6309,6 +6396,11 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description Id generado en el cliente (UUID). Con el mismo id y el mismo cuerpo, el alta devuelve el recurso existente (200); con otro cuerpo, 409 ID_EN_USO
+                     */
+                    id?: string;
                     /** @enum {string} */
                     tipo: "COCINA" | "BANO" | "DORMITORIO" | "LIVING" | "OFICINA" | "OTRO";
                     nombre?: string;
@@ -6320,6 +6412,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AmbienteRelevado"];
+                };
+            };
             /** @description Creado */
             201: {
                 headers: {
@@ -6358,6 +6459,15 @@ export interface operations {
             };
             /** @description `NO_ENCONTRADO`: Recurso no encontrado */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ID_EN_USO`: Ese id ya se usó para un alta con otros datos */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

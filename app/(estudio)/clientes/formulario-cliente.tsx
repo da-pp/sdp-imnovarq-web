@@ -96,6 +96,9 @@ export function FormularioCliente({
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
   const [reactivando, setReactivando] = useState<string | null>(null);
+  // Constitución VI: el id del alta lo genera el cliente, una vez por formulario;
+  // los reintentos lo repiten y el backend devuelve la ficha ya creada (T033).
+  const [id] = useState(() => crypto.randomUUID());
   const router = useRouter();
 
   const cambiar = (campo: keyof Datos) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
@@ -150,7 +153,7 @@ export function FormularioCliente({
     try {
       const guardado = cliente
         ? await pedir<Cliente>(api.PATCH("/clientes/{id}", { params: { path: { id: cliente.id } }, body: cuerpo }))
-        : await pedir<Cliente>(api.POST("/clientes", { body: cuerpo }));
+        : await pedir<Cliente>(api.POST("/clientes", { body: { id, ...cuerpo } }));
       alGuardar(guardado);
     } catch (e) {
       setErrores(erroresPorCampo(e));

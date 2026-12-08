@@ -43,6 +43,7 @@ const MENSAJES: Record<string, string> = {
   CLIENTE_DUPLICADO: "Ya hay un cliente con ese email o teléfono.",
   CLIENTE_NO_ACTIVO: "El cliente todavía no tiene una cuenta activa: los contactos adicionales se suman cuando la crea.",
   CONFLICTO: "Eso choca con datos que ya existen.",
+  ID_EN_USO: "Esto ya se guardó con otros datos. Recargá la página para ver cómo quedó.",
 };
 
 export function mensajeDeError(e: unknown): string {
