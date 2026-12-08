@@ -35,6 +35,8 @@ export function GoogleCalendar() {
             client_id: CLIENT_ID!,
             scope: ALCANCE,
             ux_mode: "popup",
+            // Sin consentimiento explícito, Google no repite el refresh token al reconectar (H3).
+            prompt: "consent",
             callback: (r) => (r.code ? resolver(r.code) : rechazar(new Error(r.error ?? "sin código"))),
             error_callback: (e) => rechazar(new Error(e.type)),
           })

@@ -9,6 +9,8 @@ export type Google = {
         client_id: string;
         scope: string;
         ux_mode: "popup";
+        // "consent": Google vuelve a entregar el refresh token al reconectar.
+        prompt?: "" | "none" | "consent" | "select_account";
         callback: (r: { code?: string; error?: string }) => void;
         error_callback?: (e: { type: string }) => void;
       }) => { requestCode: () => void };
