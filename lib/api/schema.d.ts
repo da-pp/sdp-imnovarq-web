@@ -1846,6 +1846,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problema"];
                 };
             };
+            /** @description `CLIENTE_DUPLICADO`: Ya hay un cliente con ese email o teléfono */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
             /** @description `CUENTA_BLOQUEADA`: Cuenta bloqueada temporalmente (incluye `bloqueadaHasta` (fecha ISO)) */
             423: {
                 headers: {
@@ -1936,7 +1945,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problema"];
                 };
             };
-            /** @description `CUENTA_EXISTENTE`: Ya tenés una cuenta: iniciá sesión */
+            /** @description `CLIENTE_DUPLICADO`: Ya hay un cliente con ese email o teléfono. `CUENTA_EXISTENTE`: Ya tenés una cuenta: iniciá sesión */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2187,6 +2196,15 @@ export interface operations {
             };
             /** @description `CODIGO_INVALIDO`: Código inválido o vencido */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `CLIENTE_DUPLICADO`: Ya hay un cliente con ese email o teléfono */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3622,7 +3640,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problema"];
                 };
             };
-            /** @description `CUENTA_EXISTENTE`: Ya tenés una cuenta: iniciá sesión */
+            /** @description `CLIENTE_DUPLICADO`: Ya hay un cliente con ese email o teléfono. `CUENTA_EXISTENTE`: Ya tenés una cuenta: iniciá sesión */
             409: {
                 headers: {
                     [name: string]: unknown;
