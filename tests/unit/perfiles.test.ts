@@ -28,6 +28,7 @@ describe("destinos", () => {
     // Spec 002: la Arquitecta entra a su agenda y Administración a los clientes.
     expect(inicioPorPerfil("ARQUITECTA")).toBe("/agenda");
     expect(inicioPorPerfil("ADMINISTRACION")).toBe("/clientes");
+    expect(inicioPorPerfil("CONTRATISTA")).toBe("/mi-agenda");
   });
   it.each(["https://malo.com", "//malo.com", "/\\malo.com", ""])("rechaza el destino %j", (d) => {
     expect(destinoSeguro(d, "/perfil")).toBe("/perfil");

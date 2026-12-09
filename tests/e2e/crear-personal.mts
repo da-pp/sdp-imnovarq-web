@@ -32,13 +32,14 @@ const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: proc
 const EMAIL_ARQUITECTA = "arquitecta-e2e@pruebas.innovarq";
 const sufijo = Math.random().toString(36).slice(2, 10);
 
-async function cuenta(email: string, perfil: "ARQUITECTA" | "ADMINISTRACION", nombre: string) {
+async function cuenta(email: string, perfil: "ARQUITECTA" | "ADMINISTRACION" | "CONTRATISTA", nombre: string) {
   const password = `clave-e2e-${sufijo}-${perfil.toLowerCase()}`;
   const totp = generateSecret();
   const datos = {
     nombre,
     apellido: "E2E",
     perfil,
+    telefono: "11 5555-0000",
     estado: "ACTIVA",
     passwordHash: await hashContrasena(password),
     dosfaMetodo: "TOTP",
@@ -55,7 +56,12 @@ try {
   });
   const arquitecta = otra ? null : await cuenta(EMAIL_ARQUITECTA, "ARQUITECTA", "Arquitecta");
   const administracion = await cuenta(`administracion-e2e-${sufijo}@pruebas.innovarq`, "ADMINISTRACION", "Administración");
-  console.log(JSON.stringify({ arquitecta, administracion }));
+  // Spec 006: contratista con nombre único, para elegirlo en el Gantt.
+  const contratista = {
+    ...(await cuenta(`contratista-e2e-${sufijo}@pruebas.innovarq`, "CONTRATISTA", `Contratista ${sufijo}`)),
+    nombre: `Contratista ${sufijo} E2E`,
+  };
+  console.log(JSON.stringify({ arquitecta, administracion, contratista }));
 } finally {
   await prisma.$disconnect();
 }

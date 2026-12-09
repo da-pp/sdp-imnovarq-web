@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { PERFILES_AGENDA, PERFILES_CLIENTES, PERFILES_COBROS, PERFILES_DASHBOARD, PERFILES_OBRAS, PERFILES_PORTAL, PERFILES_PRESUPUESTOS, PERFILES_SISTEMA } from "@/lib/perfiles";
+import { PERFILES_AGENDA, PERFILES_CLIENTES, PERFILES_COBROS, PERFILES_DASHBOARD, PERFILES_MI_AGENDA, PERFILES_OBRAS, PERFILES_PORTAL, PERFILES_PRESUPUESTOS, PERFILES_SEMANA, PERFILES_SISTEMA } from "@/lib/perfiles";
 import { useSesion } from "@/lib/sesion/sesion";
 
 /** Barra superior de las áreas con sesión. */
@@ -25,8 +25,10 @@ export function Cabecera() {
       : []),
     ...(PERFILES_DASHBOARD.includes(usuario.perfil) ? [{ href: "/dashboard", texto: "Tablero", activo: ruta.startsWith("/dashboard") }] : []),
     ...(PERFILES_OBRAS.includes(usuario.perfil) ? [{ href: "/obras", texto: "Obras", activo: ruta.startsWith("/obras") }] : []),
+    ...(PERFILES_SEMANA.includes(usuario.perfil) ? [{ href: "/cronograma/semana", texto: "Semana", activo: ruta.startsWith("/cronograma") }] : []),
+    ...(PERFILES_MI_AGENDA.includes(usuario.perfil) ? [{ href: "/mi-agenda", texto: "Mi agenda", activo: ruta.startsWith("/mi-agenda") }] : []),
     ...(PERFILES_PORTAL.includes(usuario.perfil) ? [
-          { href: "/mi-obra", texto: "Mi obra", activo: ruta === "/mi-obra" },
+          { href: "/mi-obra", texto: "Mi obra", activo: ruta === "/mi-obra" || ruta.startsWith("/mi-obra/cronograma") },
           { href: "/mi-obra/checklist", texto: "Datos de mi obra", activo: ruta.startsWith("/mi-obra/checklist") },
           { href: "/mi-obra/pagos", texto: "Mis pagos", activo: ruta.startsWith("/mi-obra/pagos") },
         ] : []),

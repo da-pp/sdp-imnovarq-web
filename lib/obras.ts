@@ -128,6 +128,7 @@ export const NOMBRE_CAMPO_FICHA: Record<string, string> = {
   servicios: "Servicios",
   acopio: "Acopio y descarga",
   horariosPermitidos: "Horarios permitidos",
+  franjasRuido: "Horarios de ruido",
   reglamento: "Reglamento del edificio",
   gremios: "Gremios",
   permisos: "Permisos",

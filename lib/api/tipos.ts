@@ -117,3 +117,20 @@ export type CondicionesInicio = Esquemas["CondicionesInicio"];
 export type LiquidacionCancelacion = Esquemas["LiquidacionCancelacion"];
 export type EdicionFicha = NonNullable<paths["/obras/{id}/ficha-tecnica"]["patch"]["requestBody"]>["content"]["application/json"];
 export type CambioEstadoObra = Esquemas["CambiosEstadoObra"][number];
+// Spec 006
+export type Cronograma = Esquemas["Cronograma"];
+export type TareaGantt = Cronograma["tareas"][number];
+export type EtapaGantt = Cronograma["etapas"][number];
+export type ConflictoGantt = Cronograma["conflictos"][number];
+export type Modalidad = TareaGantt["modalidad"];
+export type Turno = TareaGantt["turnos"][number]["turno"];
+export type LoteCronograma = NonNullable<
+  paths["/obras/{id}/cronograma/cambios"]["post"]["requestBody"]
+>["content"]["application/json"];
+export type CambioCronograma = LoteCronograma["cambios"][number];
+export type LineaBase = Esquemas["LineasBase"][number];
+export type Feriado = Esquemas["Feriado"];
+export type HitoDeCobro = Esquemas["HitosDeCobro"][number];
+export type LineaDeTiempo = Esquemas["LineaDeTiempo"];
+export type SemanaObras = Esquemas["SemanaObras"];
+export type AgendaContratista = Esquemas["AgendaContratista"];

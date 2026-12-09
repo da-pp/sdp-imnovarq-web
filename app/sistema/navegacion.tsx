@@ -12,6 +12,7 @@ export function NavegacionSistema() {
     { href: "/sistema/usuarios", texto: "Usuarios" },
     { href: "/sistema/permisos", texto: "Permisos" },
     { href: "/sistema/auditoria", texto: "Auditoría" },
+    { href: "/sistema/feriados", texto: "Feriados" },
     ...(usuario.perfil === "SISTEMA" ? [{ href: "/sistema/soporte", texto: "Soporte" }] : []),
   ];
   return (
