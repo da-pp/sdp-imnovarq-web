@@ -118,3 +118,14 @@ export const NOMBRE_CAMPO_FICHA: Record<string, string> = {
   permisos: "Permisos",
   mesesGarantia: "Meses de garantía",
 };
+
+/**
+ * CA-5.2: el backend indica dónde se resuelve cada condición
+ * (`/obras/{id}/cronograma`); en la web eso es una pestaña de la carpeta.
+ */
+export function enlaceDeCondicion(enlace: string): string {
+  const m = /^\/obras\/([^/]+)\/([a-z-]+)$/.exec(enlace);
+  if (!m) return enlace;
+  const pestana = m[2] === "diseno" ? "DISENO" : m[2].toUpperCase();
+  return pestana in NOMBRE_PESTANA ? `/obras/${m[1]}?pestana=${pestana}` : enlace;
+}

@@ -12,6 +12,7 @@ import { NOMBRE_ESTADO_OBRA, NOMBRE_PESTANA, type Pestana } from "@/lib/obras";
 import { montoParaMostrar } from "@/lib/presupuestos";
 import { useSesion } from "@/lib/sesion/sesion";
 import { useCarga } from "@/lib/use-carga";
+import { PanelEstado } from "./estado/panel-estado";
 
 /** CA-8.1: la carpeta de la obra con las pestañas del perfil. */
 export function Carpeta() {
@@ -22,7 +23,7 @@ export function Carpeta() {
     () => pedir<CarpetaObra>(api.GET("/obras/{id}", { params: { path: { id } } })),
     [api, id],
   );
-  const { datos, error, cargando } = useCarga(cargar);
+  const { datos, error, cargando, recargar } = useCarga(cargar);
 
   if (cargando && !datos) return <p role="status">Cargando…</p>;
   if (error) return <Aviso>{error}</Aviso>;
@@ -122,6 +123,7 @@ export function Carpeta() {
             </ul>
           </section>
 
+          {esArquitecta || usuario?.perfil === "ADMINISTRACION" ? <PanelEstado obra={obra} alCambiar={recargar} /> : null}
         </div>
       ) : pestana === "PAGOS" && obra.presupuestoId && esArquitecta ? (
         <p>

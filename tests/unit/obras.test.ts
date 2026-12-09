@@ -5,6 +5,7 @@ import {
   agruparPorAmbiente,
   avanceParaCliente,
   cambiosDeFicha,
+  enlaceDeCondicion,
   listaDeTexto,
   NOMBRE_ESTADO_OBRA,
   NOMBRE_PESTANA,
@@ -84,5 +85,14 @@ describe("edición de la ficha", () => {
 
   it("arma listas desde texto", () => {
     expect(listaDeTexto(" Plomería, electricidad,\nPlomería, ")).toEqual(["Plomería", "electricidad"]);
+  });
+});
+
+describe("condiciones de inicio", () => {
+  it("cada condición lleva a la pestaña donde se resuelve (CA-5.2)", () => {
+    expect(enlaceDeCondicion("/obras/o1/cronograma")).toBe("/obras/o1?pestana=CRONOGRAMA");
+    expect(enlaceDeCondicion("/obras/o1/diseno")).toBe("/obras/o1?pestana=DISENO");
+    expect(enlaceDeCondicion("/obras/o1/pagos")).toBe("/obras/o1?pestana=PAGOS");
+    expect(enlaceDeCondicion("/obras/o1/otra")).toBe("/obras/o1/otra");
   });
 });
