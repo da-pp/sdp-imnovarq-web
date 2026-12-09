@@ -157,6 +157,58 @@ test("al mover la primera tarea, la siguiente se corre en cascada (CA-6.1)", asy
   await expect(barra(pintura)).toHaveAttribute("aria-label", previa!);
 });
 
+/** Arrastra con el mouse de (x, y) a (x + dx, y + dy), en pasos. */
+async function arrastrar(x: number, y: number, dx: number, dy = 0) {
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + dx / 2, y + dy / 2, { steps: 4 });
+  await page.mouse.move(x + dx, y + dy, { steps: 4 });
+  await page.mouse.up();
+}
+
+test("con el puntero se mueve una barra y se estira otra (CA-6.2)", async () => {
+  test.setTimeout(60_000);
+  const antes = await barra(pintura).getAttribute("aria-label");
+  let caja = (await barra(pintura).boundingBox())!;
+  await arrastrar(caja.x + 4, caja.y + caja.height / 2, 64);
+  await expect(barra(pintura)).not.toHaveAttribute("aria-label", antes!);
+  await confirmar();
+
+  const larga = await barra(demolicion).getAttribute("aria-label");
+  caja = (await barra(demolicion).boundingBox())!;
+  // El tirador de estirar está a 12-20 px del borde derecho.
+  await arrastrar(caja.x + caja.width - 16, caja.y + caja.height / 2, 40);
+  await expect(barra(demolicion)).not.toHaveAttribute("aria-label", larga!);
+  await confirmar();
+});
+
+test("arrastrar el punto de una barra a otra crea la dependencia (CA-3.1)", async () => {
+  test.setTimeout(60_000);
+  await page.getByRole("button", { name: pintura, exact: true }).click();
+  const panel = page.getByRole("complementary", { name: `Tarea ${pintura}` });
+  await panel.getByRole("button", { name: `Quitar dependencia de ${demolicion}` }).click();
+  await confirmar();
+  await expect(panel.getByRole("button", { name: `Quitar dependencia de ${demolicion}` })).toHaveCount(0);
+
+  const origen = (await barra(demolicion).boundingBox())!;
+  const destino = (await barra(pintura).boundingBox())!;
+  // El punto de enlace está en el extremo derecho de la barra.
+  const x = origen.x + origen.width - 7;
+  const y = origen.y + 13;
+  await arrastrar(x, y, destino.x + 6 - x, destino.y + destino.height / 2 - y);
+  await confirmar();
+  await expect(panel.getByRole("button", { name: `Quitar dependencia de ${demolicion}` })).toBeVisible();
+});
+
+test("la etapa lleva su hito (CA-9.1)", async () => {
+  await page.getByRole("complementary", { name: `Tarea ${pintura}` }).getByRole("button", { name: "Cerrar" }).click();
+  const etapa = page.getByRole("complementary", { name: "Etapas" }).getByRole("form").first();
+  await etapa.getByLabel("Hito de la etapa").fill(`Obra gruesa ${id}`);
+  await etapa.getByRole("button", { name: "Guardar etapa" }).click();
+  await confirmar();
+  await expect(page.getByText(`Obra gruesa ${id}`, { exact: true })).toBeVisible();
+});
+
 test("el cliente ve la línea de tiempo de su obra (RF-8)", async () => {
   await movil.goto("/mi-obra/cronograma");
   await expect(movil.getByRole("heading", { name: "Cronograma" })).toBeVisible();
