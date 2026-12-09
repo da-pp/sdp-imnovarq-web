@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { PERFILES_AGENDA, PERFILES_CLIENTES, PERFILES_PORTAL, PERFILES_PRESUPUESTOS, PERFILES_SISTEMA } from "@/lib/perfiles";
+import { PERFILES_AGENDA, PERFILES_CLIENTES, PERFILES_COBROS, PERFILES_PORTAL, PERFILES_PRESUPUESTOS, PERFILES_SISTEMA } from "@/lib/perfiles";
 import { useSesion } from "@/lib/sesion/sesion";
 
 /** Barra superior de las áreas con sesión. */
@@ -24,6 +24,7 @@ export function Cabecera() {
         ]
       : []),
     ...(PERFILES_PORTAL.includes(usuario.perfil) ? [{ href: "/mi-obra/pagos", texto: "Mis pagos", activo: ruta.startsWith("/mi-obra") }] : []),
+    ...(PERFILES_COBROS.includes(usuario.perfil) ? [{ href: "/administracion/cobros", texto: "Cobros", activo: ruta.startsWith("/administracion") }] : []),
     ...(PERFILES_SISTEMA.includes(usuario.perfil) ? [{ href: "/sistema/usuarios", texto: "Sistema", activo: ruta.startsWith("/sistema") }] : []),
     { href: "/perfil", texto: "Mi perfil", activo: ruta.startsWith("/perfil") },
   ];

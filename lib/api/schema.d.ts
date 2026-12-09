@@ -3488,6 +3488,11 @@ export interface components {
             estado: components["schemas"]["EstadoCuota"];
             esSena: boolean;
             /**
+             * @description HITO_EVENTO: la habilita Administración al marcar el hito (RF-6)
+             * @enum {string}
+             */
+            disparadorTipo: "AL_ACEPTAR" | "FECHA" | "HITO_CRONOGRAMA" | "HITO_EVENTO" | "RELATIVO";
+            /**
              * Format: date
              * @description Vencimiento, si tiene fecha
              */
@@ -3742,6 +3747,11 @@ export interface components {
                     moneda: "ARS" | "USD";
                     estado: components["schemas"]["EstadoCuota"];
                     esSena: boolean;
+                    /**
+                     * @description HITO_EVENTO: la habilita Administración al marcar el hito (RF-6)
+                     * @enum {string}
+                     */
+                    disparadorTipo: "AL_ACEPTAR" | "FECHA" | "HITO_CRONOGRAMA" | "HITO_EVENTO" | "RELATIVO";
                     /**
                      * Format: date
                      * @description Vencimiento, si tiene fecha

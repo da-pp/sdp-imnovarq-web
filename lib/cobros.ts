@@ -87,3 +87,20 @@ export function hoyIso(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
+
+/** CA-2.1: los comprobantes en revisión, por cuota, con lo declarado y la última fecha. */
+export function agruparPorCuota<C extends { cuota: { id: string }; montoDeclarado: string; fecha: string }>(
+  comprobantes: C[],
+): { cuota: C["cuota"]; comprobantes: C[]; declarado: string; ultimaFecha: string }[] {
+  const grupos = new Map<string, C[]>();
+  for (const c of comprobantes) grupos.set(c.cuota.id, [...(grupos.get(c.cuota.id) ?? []), c]);
+  return [...grupos.values()].map((lista) => ({
+    cuota: lista[0].cuota,
+    comprobantes: lista,
+    declarado: deCentavos(lista.reduce((s, c) => s + aCentavos(c.montoDeclarado), 0n)),
+    ultimaFecha: lista.reduce((m, c) => (c.fecha > m ? c.fecha : m), lista[0].fecha),
+  }));
+}
+
+/** Monto de la API → texto editable con coma decimal ("1000.50" → "1000,50"). */
+export const montoEditable = (m: string) => m.replace(".", ",");

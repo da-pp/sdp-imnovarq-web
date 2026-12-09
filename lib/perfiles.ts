@@ -13,6 +13,8 @@ export const PERFILES_AGENDA: readonly Perfil[] = ["ARQUITECTA"];
 export const PERFILES_PRESUPUESTOS: readonly Perfil[] = ["ARQUITECTA"];
 /** Spec 004: el portal de pagos del cliente y sus contactos. */
 export const PERFILES_PORTAL: readonly Perfil[] = ["CLIENTE", "CONTACTO"];
+/** Spec 004: el panel de cobros de Administración. */
+export const PERFILES_COBROS: readonly Perfil[] = ["ADMINISTRACION"];
 
 export type CampoPerfil = "nombre" | "apellido" | "telefono" | "matricula";
 

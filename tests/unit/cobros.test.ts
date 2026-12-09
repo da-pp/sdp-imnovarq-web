@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import {
   admiteComprobante,
+  agruparPorCuota,
   admiteHitoCumplido,
   admitePagoManual,
   archivoDeComprobanteInvalido,
@@ -107,5 +108,20 @@ describe("diaParaMostrar", () => {
   it("una fecha sin hora no se corre de día por el huso", () => {
     expect(diaParaMostrar("2031-03-01")).toBe("01/03/2031");
     expect(diaParaMostrar(null)).toBe("—");
+  });
+});
+
+describe("agruparPorCuota", () => {
+  it("junta los comprobantes en revisión de cada cuota y propone lo declarado y la última fecha (CA-2.1)", () => {
+    const cuota = { id: "c1" };
+    const grupos = agruparPorCuota([
+      { id: "a", cuota, montoDeclarado: "600.00", fecha: "2031-03-02" },
+      { id: "b", cuota: { id: "c2" }, montoDeclarado: "10.00", fecha: "2031-03-01" },
+      { id: "c", cuota, montoDeclarado: "400.50", fecha: "2031-03-05" },
+    ]);
+    expect(grupos.map((g) => [g.cuota.id, g.comprobantes.map((c) => c.id), g.declarado, g.ultimaFecha])).toEqual([
+      ["c1", ["a", "c"], "1000.50", "2031-03-05"],
+      ["c2", ["b"], "10.00", "2031-03-01"],
+    ]);
   });
 });
