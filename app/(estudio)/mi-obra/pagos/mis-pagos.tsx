@@ -1,12 +1,14 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { Selector } from "@/components/ui/campo";
 import { abrirArchivo } from "@/components/cobros/abrir-archivo";
 import { Aviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { mensajeDeError, pedir } from "@/lib/api/errores";
 import type {
+  ClienteDeCuenta,
   CuotaDeCuenta,
   EjecutadoVsPagado,
   EstadoDeCuenta,
@@ -23,12 +25,62 @@ import { useSesion } from "@/lib/sesion/sesion";
 import { useCarga } from "@/lib/use-carga";
 import { PagarCuota } from "./pagar-cuota";
 
-/** RF-11 y RF-10: el plan completo del cliente, con saldos por moneda. */
+/**
+ * RF-11 y RF-10: el plan completo del cliente, con saldos por moneda. Un
+ * contacto de varios clientes elige de cuál ver la cuenta (T037).
+ */
 export function MisPagos() {
   const { api } = useSesion();
-  const cargar = useCallback(
-    () => pedir<EstadoDeCuenta>(api.GET("/estado-de-cuenta", {})),
+  const cargarClientes = useCallback(
+    () => pedir<ClienteDeCuenta[]>(api.GET("/estado-de-cuenta/clientes", {})),
     [api],
+  );
+  const clientes = useCarga(cargarClientes);
+  const [elegido, setElegido] = useState<string | null>(null);
+
+  if (clientes.cargando && !clientes.datos) return <p role="status">Cargando…</p>;
+  if (clientes.error) return <Aviso>{clientes.error}</Aviso>;
+  const lista = clientes.datos ?? [];
+  if (!lista.length)
+    return (
+      <EstadoVacio
+        titulo="Todavía no hay cuotas"
+        pista="Cuando aceptes un presupuesto, acá vas a ver su plan de pagos."
+      />
+    );
+  const clienteId = elegido ?? lista[0].id;
+
+  return (
+    <div className="flex flex-col gap-8">
+      <header className="flex flex-col gap-4">
+        <div>
+          <p className="etiqueta text-salvia">Mi obra</p>
+          <h1 className="font-serif text-4xl">Mis pagos</h1>
+        </div>
+        {lista.length > 1 ? (
+          <Selector
+            etiqueta="Cliente"
+            value={clienteId}
+            onChange={(e) => setElegido(e.target.value)}
+            opciones={lista.map((c) => ({ valor: c.id, texto: c.nombre }))}
+            className="max-w-sm"
+          />
+        ) : null}
+      </header>
+      {/* key: al cambiar de cliente, la cuenta se carga de cero. */}
+      <CuentaDelCliente key={clienteId} clienteId={clienteId} />
+    </div>
+  );
+}
+
+function CuentaDelCliente({ clienteId }: { clienteId: string }) {
+  const { api } = useSesion();
+  const cargar = useCallback(
+    () =>
+      pedir<EstadoDeCuenta>(
+        api.GET("/estado-de-cuenta", { params: { query: { clienteId } } }),
+      ),
+    [api, clienteId],
   );
   const { datos, error, cargando, recargar } = useCarga(cargar);
 
@@ -38,10 +90,6 @@ export function MisPagos() {
 
   return (
     <div className="flex flex-col gap-8">
-      <header>
-        <p className="etiqueta text-salvia">Mi obra</p>
-        <h1 className="font-serif text-4xl">Mis pagos</h1>
-      </header>
 
       {datos.saldos.length ? (
         <dl aria-label="Saldos" className="grid gap-4 sm:grid-cols-2">

@@ -2173,6 +2173,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/estado-de-cuenta/clientes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Clientes cuya cuenta ve el usuario del portal; un contacto puede tener varios (CA-11.1)
+         * @description Requiere el permiso `comprobantes-recibos` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["EstadoDeCuentaController_clientes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/estado-de-cuenta": {
         parameters: {
             query?: never;
@@ -2625,6 +2645,26 @@ export interface paths {
          * @description Requiere el permiso `obra-ficha-tecnica` · `LEER` de la matriz (RF-9).
          */
         get: operations["ConsultasController_lista"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/totales-obras-iniciadas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sis (y la Arquitecta): total del presupuesto de las obras iniciadas, por moneda; nada más de las obras (spec 005 §3)
+         * @description Requiere el permiso `presupuesto-cliente` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["ConsultasController_totalesIniciadas"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4136,6 +4176,11 @@ export interface components {
             activa: boolean;
         };
         CuentasBancariasEstudio: components["schemas"]["CuentaBancariaEstudio"][];
+        ClientesDeCuenta: {
+            /** Format: uuid */
+            id: string;
+            nombre: string;
+        }[];
         EstadoDeCuenta: {
             /** Format: uuid */
             clienteId: string;
@@ -4474,6 +4519,12 @@ export interface components {
              * @description null: el sistema. No lo ve el cliente
              */
             usuarioId?: string | null;
+        }[];
+        TotalesObrasIniciadas: {
+            /** @enum {string} */
+            moneda: "ARS" | "USD";
+            obras: number;
+            total: string;
         }[];
     };
     responses: never;
@@ -15302,6 +15353,62 @@ export interface operations {
             };
         };
     };
+    EstadoDeCuentaController_clientes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientesDeCuenta"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
     EstadoDeCuentaController_ver: {
         parameters: {
             query?: {
@@ -17524,6 +17631,62 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    ConsultasController_totalesIniciadas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TotalesObrasIniciadas"];
                 };
             };
             /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */

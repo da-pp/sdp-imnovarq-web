@@ -38,6 +38,7 @@ export type Pago = Esquemas["Pago"];
 export type Recibo = Esquemas["Recibo"];
 export type PagoRegistrado = Esquemas["PagoRegistrado"];
 export type EstadoDeCuenta = Esquemas["EstadoDeCuenta"];
+export type ClienteDeCuenta = Esquemas["ClientesDeCuenta"][number];
 export type CuotaDeCuenta = EstadoDeCuenta["presupuestos"][number]["cuotas"][number];
 export type Moroso = Esquemas["Morosos"][number];
 export type PlanEnCurso = Esquemas["PlanEnCurso"];
