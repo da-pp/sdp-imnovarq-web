@@ -55,7 +55,7 @@ export function PagosDelPresupuesto() {
 
 function Avance({ a }: { a: EjecutadoVsPagado }) {
   return (
-    <Seccion titulo="Ejecutado contra pagado" descripcion={`Se avisa cuando lo ejecutado supera a lo pagado en más de ${a.umbralPct} puntos.`}>
+    <Seccion titulo="Ejecutado contra pagado" descripcion={`Se avisa cuando lo pagado supera a lo ejecutado en más de ${a.umbralPct} puntos.`}>
       <dl className="grid gap-4 sm:grid-cols-3">
         <div>
           <dt className="etiqueta text-tinta/60">Ejecutado</dt>
@@ -73,7 +73,7 @@ function Avance({ a }: { a: EjecutadoVsPagado }) {
           <dd className="font-serif text-3xl tabular-nums">{porcentajeParaMostrar(a.diferenciaPct)}</dd>
         </div>
       </dl>
-      {a.alerta ? <Aviso>Lo ejecutado va {porcentajeParaMostrar(a.diferenciaPct)} por delante de lo pagado.</Aviso> : null}
+      {a.alerta ? <Aviso>Lo pagado va {porcentajeParaMostrar(a.diferenciaPct)} por delante de lo ejecutado.</Aviso> : null}
     </Seccion>
   );
 }

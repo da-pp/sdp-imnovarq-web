@@ -6,14 +6,19 @@ import { Aviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { mensajeDeError, pedir } from "@/lib/api/errores";
-import type { CuotaDeCuenta, EstadoDeCuenta, Moneda } from "@/lib/api/tipos";
+import type {
+  CuotaDeCuenta,
+  EjecutadoVsPagado,
+  EstadoDeCuenta,
+  Moneda,
+} from "@/lib/api/tipos";
 import {
   admiteComprobante,
   diaParaMostrar,
   NOMBRE_ESTADO_COMPROBANTE,
   NOMBRE_ESTADO_CUOTA,
 } from "@/lib/cobros";
-import { montoParaMostrar } from "@/lib/presupuestos";
+import { montoParaMostrar, porcentajeParaMostrar } from "@/lib/presupuestos";
 import { useSesion } from "@/lib/sesion/sesion";
 import { useCarga } from "@/lib/use-carga";
 import { PagarCuota } from "./pagar-cuota";
@@ -81,6 +86,7 @@ export function MisPagos() {
               {p.codigo} · {p.moneda === "USD" ? "en dólares" : "en pesos"}
             </p>
           </div>
+          <AvanceDePagos presupuestoId={p.id} />
           <ol className="divide-y border-y">
             {p.cuotas.map((c) => (
               <FilaCuota
@@ -94,6 +100,40 @@ export function MisPagos() {
         </section>
       ))}
     </div>
+  );
+}
+
+/** CA-9.2: el cliente ve cuánto de la obra está hecho y cuánto lleva pagado. */
+function AvanceDePagos({ presupuestoId }: { presupuestoId: string }) {
+  const { api } = useSesion();
+  const cargar = useCallback(
+    () =>
+      pedir<EjecutadoVsPagado>(
+        api.GET("/presupuestos/{id}/ejecutado-vs-pagado", {
+          params: { path: { id: presupuestoId } },
+        }),
+      ),
+    [api, presupuestoId],
+  );
+  const { datos } = useCarga(cargar);
+  if (!datos) return null;
+  return (
+    <dl aria-label="Ejecutado y pagado" className="flex gap-8 text-sm">
+      <div>
+        <dt className="etiqueta text-tinta/60">Obra ejecutada</dt>
+        <dd className="font-serif text-2xl tabular-nums">
+          {datos.ejecutadoPct === null
+            ? "Sin certificar aún"
+            : porcentajeParaMostrar(datos.ejecutadoPct)}
+        </dd>
+      </div>
+      <div>
+        <dt className="etiqueta text-tinta/60">Pagado</dt>
+        <dd className="font-serif text-2xl tabular-nums">
+          {porcentajeParaMostrar(datos.pagadoPct)}
+        </dd>
+      </div>
+    </dl>
   );
 }
 
