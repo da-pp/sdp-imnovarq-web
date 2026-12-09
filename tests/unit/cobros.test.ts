@@ -7,6 +7,7 @@ import {
   sumaDeMontos,
   admiteHitoCumplido,
   admitePagoManual,
+  admiteRecordatorio,
   archivoDeComprobanteInvalido,
   diaParaMostrar,
   faltaDeclarar,
@@ -151,5 +152,14 @@ describe("planConFijas", () => {
 describe("sumaDeMontos", () => {
   it("suma exacta en centavos", () => {
     expect(sumaDeMontos(["0.10", "0.20", "1000.05"])).toBe("1000.35");
+  });
+});
+
+describe("cuota anulada (N-017, 005 T035)", () => {
+  it("se nombra y no admite comprobante, pago manual ni recordatorio", () => {
+    expect(NOMBRE_ESTADO_CUOTA.ANULADA).toBe("Anulada");
+    expect(admiteComprobante("ANULADA")).toBe(false);
+    expect(admitePagoManual("ANULADA")).toBe(false);
+    expect(admiteRecordatorio("ANULADA")).toBe(false);
   });
 });

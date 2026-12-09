@@ -3925,7 +3925,7 @@ export interface components {
             matricula?: string | null;
         };
         /** @enum {string} */
-        EstadoCuota: "PROGRAMADA" | "HABILITADA" | "EN_VALIDACION" | "PAGADA" | "VENCIDA";
+        EstadoCuota: "PROGRAMADA" | "HABILITADA" | "EN_VALIDACION" | "PAGADA" | "VENCIDA" | "ANULADA";
         /** @enum {string} */
         EstadoComprobante: "SUBIDO" | "VALIDADO" | "RECHAZADO";
         Cuota: {

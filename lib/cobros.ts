@@ -10,6 +10,8 @@ export const NOMBRE_ESTADO_CUOTA: Record<EstadoCuota, string> = {
   EN_VALIDACION: "En validación",
   PAGADA: "Pagada",
   VENCIDA: "Vencida",
+  // La obra se canceló (N-017): no se paga.
+  ANULADA: "Anulada",
 };
 
 export const NOMBRE_ESTADO_COMPROBANTE: Record<EstadoComprobante, string> = {
