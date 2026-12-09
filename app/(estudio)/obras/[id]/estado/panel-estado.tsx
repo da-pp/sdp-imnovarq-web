@@ -114,7 +114,8 @@ function Cambio({
   const { api } = useSesion();
   const [abierto, setAbierto] = useState(false);
   const [motivo, setMotivo] = useState("");
-  const [visibleCliente, setVisibleCliente] = useState(true);
+  // Desmarcada: un motivo interno no le llega al cliente por descuido (Constitución II).
+  const [visibleCliente, setVisibleCliente] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const t = TEXTOS[accion];
