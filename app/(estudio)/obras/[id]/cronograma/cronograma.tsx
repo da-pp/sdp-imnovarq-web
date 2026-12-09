@@ -64,7 +64,7 @@ export function PaginaCronograma() {
     return { gantt, obra, feriados, contratistas, hitosCobro };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api, id]);
-  const { datos, error, cargando, recargar } = useCarga(cargar);
+  const { datos, setDatos, error, cargando, recargar } = useCarga(cargar);
 
   const [pendientes, setPendientes] = useState<CambioCronograma[]>([]);
   const [vista, setVista] = useState<Cronograma | null>(null);
@@ -75,22 +75,36 @@ export function PaginaCronograma() {
   const espera = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const simular = useCallback(
-    async (cambios: CambioCronograma[], version: number) => {
-      try {
-        const r = await pedir<Cronograma>(
-          api.POST("/obras/{id}/cronograma/cambios", { ...path, body: { version, cambios, simular: true } }),
-        );
-        setVista(r);
-        setProblema(null);
-      } catch (e) {
-        setProblema({
-          mensaje: mensajeDeError(e),
-          conflictos: e instanceof ErrorApi ? ((e.problema.conflictos as Conflicto[] | undefined) ?? []) : [],
-        });
+    async (cambios: CambioCronograma[], version: number): Promise<void> => {
+      // Si otro cambio (o un recálculo) subió la versión, se trae la nueva y
+      // se vuelve a simular la propuesta una vez.
+      for (let intento = 0; ; intento++) {
+        try {
+          const r = await pedir<Cronograma>(
+            api.POST("/obras/{id}/cronograma/cambios", { ...path, body: { version, cambios, simular: true } }),
+          );
+          setVista(r);
+          setProblema(null);
+          return;
+        } catch (e) {
+          if (intento === 0 && e instanceof ErrorApi && e.codigo === "CRONOGRAMA_MODIFICADO") {
+            const fresco = await pedir<Cronograma>(api.GET("/obras/{id}/cronograma", path)).catch(() => null);
+            if (fresco) {
+              setDatos((d) => (d ? { ...d, gantt: fresco } : d));
+              version = fresco.version;
+              continue;
+            }
+          }
+          setProblema({
+            mensaje: mensajeDeError(e),
+            conflictos: e instanceof ErrorApi ? ((e.problema.conflictos as Conflicto[] | undefined) ?? []) : [],
+          });
+          return;
+        }
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [api, id],
+    [api, id, setDatos],
   );
 
   useEffect(() => () => {
@@ -163,8 +177,8 @@ export function PaginaCronograma() {
     try {
       await pedir(api.POST("/obras/{id}/cronograma/cambios", { ...path, body: { version: gantt!.version, cambios: pendientes } }));
       descartar();
-      setAviso("Cambios guardados.");
       await recargar();
+      setAviso("Cambios guardados.");
     } catch (e) {
       setProblema({
         mensaje: mensajeDeError(e),
