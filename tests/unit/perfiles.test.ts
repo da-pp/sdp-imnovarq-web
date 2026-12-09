@@ -3,6 +3,8 @@ import {
   camposEditables,
   destinoSeguro,
   destinoTrasIngreso,
+  gestionaCobros,
+  PERFILES_COBROS,
   inicioPorPerfil,
   puedeRecibirRolArquitecta,
 } from "@/lib/perfiles";
@@ -83,5 +85,13 @@ describe("puedeRecibirRolArquitecta (CA-6.5, T047)", () => {
     ["ADMINISTRACION", "BLOQUEADA"],
   ] as const)("%s %s no", (perfil, estado) => {
     expect(puedeRecibirRolArquitecta({ perfil, estado })).toBe(false);
+  });
+});
+
+describe("panel de cobros (spec 004 §3, T038)", () => {
+  it("la Arquitecta lo ve; solo Administración actúa", () => {
+    expect(PERFILES_COBROS).toEqual(expect.arrayContaining(["ADMINISTRACION", "ARQUITECTA"]));
+    expect(gestionaCobros("ADMINISTRACION")).toBe(true);
+    expect(gestionaCobros("ARQUITECTA")).toBe(false);
   });
 });

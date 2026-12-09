@@ -12,7 +12,7 @@ import { useSesion } from "@/lib/sesion/sesion";
 import { useCarga } from "@/lib/use-carga";
 
 /** RF-8: cuotas vencidas, con los días de atraso y el recordatorio manual. */
-export function Morosos() {
+export function Morosos({ gestiona }: { gestiona: boolean }) {
   const { api } = useSesion();
   const cargar = useCallback(() => pedir<Moroso[]>(api.GET("/morosos", {})), [api]);
   const { datos, error, cargando } = useCarga(cargar);
@@ -47,7 +47,7 @@ export function Morosos() {
             <th className="text-right">Monto</th>
             <th>Venció</th>
             <th className="text-right">Atraso</th>
-            <th />
+            {gestiona ? <th /> : null}
           </tr>
         </thead>
         <tbody className="divide-y border-y">
@@ -59,11 +59,13 @@ export function Morosos() {
               <td className="text-right tabular-nums">{montoParaMostrar(m.cuota.monto, m.cuota.moneda)}</td>
               <td>{diaParaMostrar(m.cuota.fechaPrevista)}</td>
               <td className="text-right tabular-nums">{m.diasDeAtraso} días</td>
-              <td className="text-right">
-                <Boton variante="texto" cargando={ocupado === m.cuota.id} onClick={() => void recordar(m)}>
-                  Recordar
-                </Boton>
-              </td>
+              {gestiona ? (
+                <td className="text-right">
+                  <Boton variante="texto" cargando={ocupado === m.cuota.id} onClick={() => void recordar(m)}>
+                    Recordar
+                  </Boton>
+                </td>
+              ) : null}
             </tr>
           ))}
         </tbody>

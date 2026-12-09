@@ -14,7 +14,7 @@ import { useSesion } from "@/lib/sesion/sesion";
 import { PagoManual } from "./pago-manual";
 
 /** RF-4, RF-5, RF-6: la cuenta de un cliente, con el pago manual, el hito de evento y los recibos. */
-export function CuentaDeCliente() {
+export function CuentaDeCliente({ gestiona }: { gestiona: boolean }) {
   const { api } = useSesion();
   const [q, setQ] = useState("");
   const [encontrados, setEncontrados] = useState<Cliente[]>([]);
@@ -91,7 +91,7 @@ export function CuentaDeCliente() {
               </h3>
               <ol className="divide-y border-y">
                 {p.cuotas.map((c) => (
-                  <FilaCuota key={c.id} c={c} moneda={p.moneda} alCambiar={() => cargarCuenta(cliente.id)} />
+                  <FilaCuota key={c.id} c={c} moneda={p.moneda} gestiona={gestiona} alCambiar={() => cargarCuenta(cliente.id)} />
                 ))}
               </ol>
             </div>
@@ -102,7 +102,17 @@ export function CuentaDeCliente() {
   );
 }
 
-function FilaCuota({ c, moneda, alCambiar }: { c: CuotaDeCuenta; moneda: Moneda; alCambiar: () => Promise<void> }) {
+function FilaCuota({
+  c,
+  moneda,
+  gestiona,
+  alCambiar,
+}: {
+  c: CuotaDeCuenta;
+  moneda: Moneda;
+  gestiona: boolean;
+  alCambiar: () => Promise<void>;
+}) {
   const { api } = useSesion();
   const [pagando, setPagando] = useState(false);
   const [aviso, setAviso] = useState<{ tipo: "error" | "exito"; texto: string } | null>(null);
@@ -134,18 +144,18 @@ function FilaCuota({ c, moneda, alCambiar }: { c: CuotaDeCuenta; moneda: Moneda;
       {c.recibos.length ? (
         <ul aria-label="Recibos" className="flex flex-col gap-2 sm:ml-24">
           {c.recibos.map((r) => (
-            <FilaRecibo key={r.id} r={r} alAnular={alCambiar} />
+            <FilaRecibo key={r.id} r={r} gestiona={gestiona} alAnular={alCambiar} />
           ))}
         </ul>
       ) : null}
       {aviso ? <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso> : null}
       <div className="flex flex-wrap gap-3 sm:ml-24">
-        {admitePagoManual(c.estado) && !pagando ? (
+        {gestiona && admitePagoManual(c.estado) && !pagando ? (
           <Boton variante="secundario" onClick={() => setPagando(true)}>
             Registrar pago
           </Boton>
         ) : null}
-        {admiteHitoCumplido(c) ? (
+        {gestiona && admiteHitoCumplido(c) ? (
           <Boton variante="secundario" cargando={ocupado} onClick={() => void hitoCumplido()}>
             Marcar hito cumplido
           </Boton>
@@ -167,7 +177,15 @@ function FilaCuota({ c, moneda, alCambiar }: { c: CuotaDeCuenta; moneda: Moneda;
   );
 }
 
-function FilaRecibo({ r, alAnular }: { r: CuotaDeCuenta["recibos"][number]; alAnular: () => Promise<void> }) {
+function FilaRecibo({
+  r,
+  gestiona,
+  alAnular,
+}: {
+  r: CuotaDeCuenta["recibos"][number];
+  gestiona: boolean;
+  alAnular: () => Promise<void>;
+}) {
   const { api } = useSesion();
   const [anulando, setAnulando] = useState(false);
   const [motivo, setMotivo] = useState("");
@@ -203,7 +221,7 @@ function FilaRecibo({ r, alAnular }: { r: CuotaDeCuenta["recibos"][number]; alAn
         >
           PDF
         </Boton>
-        {r.estado === "EMITIDO" ? (
+        {gestiona && r.estado === "EMITIDO" ? (
           <Boton variante="texto" onClick={() => setAnulando(!anulando)}>
             Anular y reemitir
           </Boton>

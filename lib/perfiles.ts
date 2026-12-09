@@ -13,8 +13,13 @@ export const PERFILES_AGENDA: readonly Perfil[] = ["ARQUITECTA"];
 export const PERFILES_PRESUPUESTOS: readonly Perfil[] = ["ARQUITECTA"];
 /** Spec 004: el portal de pagos del cliente y sus contactos. */
 export const PERFILES_PORTAL: readonly Perfil[] = ["CLIENTE", "CONTACTO"];
-/** Spec 004: el panel de cobros de Administración. */
-export const PERFILES_COBROS: readonly Perfil[] = ["ADMINISTRACION"];
+/** Spec 004: el panel de cobros; la Arquitecta lo ve en lectura (morosos y cuentas, spec §3). */
+export const PERFILES_COBROS: readonly Perfil[] = ["ADMINISTRACION", "ARQUITECTA"];
+
+/** Quién valida, registra pagos, recuerda, marca hitos y anula recibos (comprobantes-recibos APROBAR). */
+export function gestionaCobros(perfil: Perfil): boolean {
+  return perfil === "ADMINISTRACION";
+}
 /** Spec 005: las obras del estudio (cada perfil ve las suyas) y el tablero de la Arquitecta. */
 export const PERFILES_OBRAS: readonly Perfil[] = ["ARQUITECTA", "ADMINISTRACION", "DISENADOR", "CONTRATISTA"];
 export const PERFILES_DASHBOARD: readonly Perfil[] = ["ARQUITECTA"];
