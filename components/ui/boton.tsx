@@ -11,13 +11,14 @@ const ESTILOS = {
   texto: "text-tinta/70 underline underline-offset-4 hover:text-salvia",
 };
 
+/** Constitución X: toda variante ocupa al menos 44 × 44 px para el dedo. */
 export function Boton({ variante = "principal", cargando, disabled, className, children, ...resto }: Props) {
   const relleno = variante === "texto" ? "py-1" : "px-6 py-3";
   return (
     <button
       disabled={disabled || cargando}
       aria-busy={cargando || undefined}
-      className={`etiqueta ${relleno} transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${ESTILOS[variante]} ${className ?? ""}`}
+      className={`etiqueta min-h-11 min-w-11 ${relleno} transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${ESTILOS[variante]} ${className ?? ""}`}
       {...resto}
     >
       {cargando ? "Un momento…" : children}

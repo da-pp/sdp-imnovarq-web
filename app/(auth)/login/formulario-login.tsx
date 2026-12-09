@@ -7,7 +7,7 @@ import { BotonGoogle } from "@/components/boton-google";
 import { Aviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
 import { Campo } from "@/components/ui/campo";
-import { ErrorApi, mensajeDeError, pedir } from "@/lib/api/errores";
+import { ErrorApi, mensajeDeIngreso, pedir } from "@/lib/api/errores";
 import type { SesionApi } from "@/lib/api/tipos";
 import { destinoTrasIngreso } from "@/lib/perfiles";
 import { useSesion } from "@/lib/sesion/sesion";
@@ -39,7 +39,7 @@ export function FormularioLogin() {
       setDesafio(e.problema as unknown as Desafio);
       return;
     }
-    setError(mensajeDeError(e));
+    setError(mensajeDeIngreso(e));
   }, []);
 
   async function enviar(ev: FormEvent) {

@@ -40,6 +40,10 @@ const MENSAJES: Record<string, string> = {
   NO_AUTENTICADO: "Tu sesión terminó. Volvé a iniciar sesión.",
   NO_ENCONTRADO: "No encontramos lo que buscabas.",
   VALIDACION: "Revisá los datos marcados.",
+  CLIENTE_DUPLICADO: "Ya hay un cliente con ese email o teléfono.",
+  CLIENTE_NO_ACTIVO: "El cliente todavía no tiene una cuenta activa: los contactos adicionales se suman cuando la crea.",
+  CONFLICTO: "Eso choca con datos que ya existen.",
+  ID_EN_USO: "Esto ya se guardó con otros datos. Recargá la página para ver cómo quedó.",
 };
 
 export function mensajeDeError(e: unknown): string {
@@ -47,6 +51,16 @@ export function mensajeDeError(e: unknown): string {
     return (e.codigo && MENSAJES[e.codigo]) ?? e.problema.detail ?? e.problema.title ?? "Algo salió mal.";
   }
   return "No pudimos conectar con el servidor. Revisá tu conexión e intentá de nuevo.";
+}
+
+/**
+ * T045 (H23): mensaje para el ingreso del cliente (registro, login, Google, 2FA). Ahí
+ * CLIENTE_DUPLICADO quiere decir que la cuenta se creó pero no se pudo armar su ficha.
+ */
+export function mensajeDeIngreso(e: unknown): string {
+  if (e instanceof ErrorApi && e.codigo === "CLIENTE_DUPLICADO")
+    return "Tu cuenta quedó creada, pero ya hay otro cliente con ese email o teléfono. El estudio lo va a revisar; mientras tanto podés iniciar sesión sin el link del presupuesto.";
+  return mensajeDeError(e);
 }
 
 /** Errores de validación por campo, para mostrarlos junto a cada input. */

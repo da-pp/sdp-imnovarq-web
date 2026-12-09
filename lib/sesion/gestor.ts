@@ -44,6 +44,9 @@ export class GestorSesion {
     this.publicar({ estado: "autenticado", usuario: s.usuario });
   };
 
+  /** Access token vigente, para clientes que no usan openapi-fetch (subidas tus, spec 002). */
+  tokenActual = (): string | null => this.token;
+
   /** Renueva el access token con la cookie; false si no hay sesión. */
   refrescar = (): Promise<boolean> => {
     this.enCurso ??= pedir<SesionApi>(this.api.POST("/auth/refresh", { body: {} }))

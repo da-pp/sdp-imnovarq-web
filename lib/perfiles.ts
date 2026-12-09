@@ -6,6 +6,9 @@ export const DOSFA_OBLIGATORIO: readonly Perfil[] = ["ARQUITECTA", "ADMINISTRACI
 export const PERFILES_GOOGLE: readonly Perfil[] = ["CLIENTE", "CONTACTO"];
 /** Perfiles con acceso a la administración del sistema (la Arquitecta, en lectura). */
 export const PERFILES_SISTEMA: readonly Perfil[] = ["SISTEMA", "ARQUITECTA"];
+/** Spec 002: la lista de clientes (Administración, solo la ficha) y la agenda con los relevamientos. */
+export const PERFILES_CLIENTES: readonly Perfil[] = ["ARQUITECTA", "ADMINISTRACION"];
+export const PERFILES_AGENDA: readonly Perfil[] = ["ARQUITECTA"];
 
 export type CampoPerfil = "nombre" | "apellido" | "telefono" | "matricula";
 
@@ -18,7 +21,10 @@ export function camposEditables(perfil: Perfil): CampoPerfil[] {
 
 /** Pantalla de entrada según el perfil. Las demás specs agregan sus inicios. */
 export function inicioPorPerfil(perfil: Perfil): string {
-  return perfil === "SISTEMA" ? "/sistema/usuarios" : "/perfil";
+  if (perfil === "SISTEMA") return "/sistema/usuarios";
+  if (perfil === "ARQUITECTA") return "/agenda";
+  if (perfil === "ADMINISTRACION") return "/clientes";
+  return "/perfil";
 }
 
 /** Solo rutas internas como destino después del login (evita redirecciones abiertas). */

@@ -1,0 +1,126 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  calidad:
+    name: Lint, tipos, unitarios, build y contrato
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      # El backend usa la rama con el mismo nombre si existe (una spec se
+      # implementa en las dos a la vez); si no, main.
+      - name: Rama del backend
+        id: backend
+        run: |
+          rama="${{ github.head_ref || github.ref_name }}"
+          if git ls-remote --exit-code --heads https://github.com/${{ github.repository_owner }}/sdp-imnovarq-backend "$rama" >/dev/null; then
+            echo "ref=$rama" >> "$GITHUB_OUTPUT"
+          else
+            echo "ref=main" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ github.repository_owner }}/sdp-imnovarq-backend
+          ref: ${{ steps.backend.outputs.ref }}
+          path: backend
+      - name: Tipos de la API al día con openapi.json del backend
+        env:
+          OPENAPI_URL: backend/openapi.json
+        run: |
+          npm run api:generar
+          git diff --exit-code lib/api/schema.d.ts || {
+            echo "::error file=lib/api/schema.d.ts::Los tipos no coinciden con el openapi.json del backend (${{ steps.backend.outputs.ref }}). Corré 'npm run api:generar' y commiteá el resultado."
+            exit 1
+          }
+
+  e2e:
+    name: e2e (Playwright contra el backend real)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: innovarq
+          POSTGRES_PASSWORD: innovarq
+          POSTGRES_DB: innovarq
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U innovarq -d innovarq"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:8-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      # Backend (src/config/entorno.ts); valores solo de CI.
+      # Sin PORT: next dev también lo leería; el backend usa 3001 por defecto.
+      NODE_ENV: development
+      DATABASE_URL: postgresql://innovarq:innovarq@localhost:5432/innovarq?schema=public
+      REDIS_URL: redis://localhost:6379
+      JWT_ACCESS_SECRET: secreto-de-ci-web-con-al-menos-32-caracteres
+      WEB_URL: http://localhost:3000
+      # Web
+      NEXT_PUBLIC_API_URL: http://localhost:3001/api/v1
+      BACKEND_DIR: backend
+    steps:
+      - uses: actions/checkout@v5
+      - name: Rama del backend
+        id: backend
+        run: |
+          rama="${{ github.head_ref || github.ref_name }}"
+          if git ls-remote --exit-code --heads https://github.com/${{ github.repository_owner }}/sdp-imnovarq-backend "$rama" >/dev/null; then
+            echo "ref=$rama" >> "$GITHUB_OUTPUT"
+          else
+            echo "ref=main" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ github.repository_owner }}/sdp-imnovarq-backend
+          ref: ${{ steps.backend.outputs.ref }}
+          path: backend
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+      - name: Backend listo (dependencias, migraciones, build)
+        working-directory: backend
+        run: |
+          npm ci
+          npx prisma migrate deploy
+          npm run build
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with:
+          name: playwright-trazas
+          path: test-results/
+          retention-days: 7

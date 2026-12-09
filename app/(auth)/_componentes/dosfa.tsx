@@ -4,7 +4,7 @@ import { type FormEvent, useState } from "react";
 import { Aviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
 import { Campo } from "@/components/ui/campo";
-import { ErrorApi, mensajeDeError, pedir } from "@/lib/api/errores";
+import { ErrorApi, mensajeDeIngreso, pedir } from "@/lib/api/errores";
 import type { ConfiguracionEmail, ConfiguracionTotp, MetodoDosFa, SesionApi } from "@/lib/api/tipos";
 import { useSesion } from "@/lib/sesion/sesion";
 import { CodigoQr } from "./codigo-qr";
@@ -39,7 +39,7 @@ export function PasoDosFactor({
       if (r.metodo === "TOTP") setTotp(r);
       setMetodo(m);
     } catch (e) {
-      setError(mensajeDeError(e));
+      setError(mensajeDeIngreso(e));
     } finally {
       setCargando(false);
     }
@@ -52,7 +52,7 @@ export function PasoDosFactor({
     try {
       alCompletar(await pedir<SesionApi>(api.POST("/auth/2fa/verificar", { body: { desafio: desafio.desafio, codigo } })));
     } catch (e) {
-      setError(mensajeDeError(e));
+      setError(mensajeDeIngreso(e));
       setCodigo("");
       // Con el desafío vencido hay que volver a ingresar la contraseña.
       if (e instanceof ErrorApi && e.codigo === "CODIGO_INVALIDO" && !metodo) alVolver();

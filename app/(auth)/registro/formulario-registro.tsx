@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { BotonGoogle } from "@/components/boton-google";
 import { Aviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
 import { Campo, Selector } from "@/components/ui/campo";
-import { erroresPorCampo, esCuentaExistente, mensajeDeError, pedir } from "@/lib/api/errores";
-import type { SesionApi } from "@/lib/api/tipos";
+import { erroresPorCampo, esCuentaExistente, mensajeDeIngreso, pedir } from "@/lib/api/errores";
+import type { Prellenado, SesionApi } from "@/lib/api/tipos";
+import { telefonoParaMostrar } from "@/lib/clientes";
 import { armarDatosFiscales, type FormularioFiscal, type TipoDocumento } from "@/lib/fiscales";
 import { destinoTrasIngreso } from "@/lib/perfiles";
 import { useSesion } from "@/lib/sesion/sesion";
@@ -44,6 +45,38 @@ export function FormularioRegistro() {
   const [error, setError] = useState<string | null>(null);
   const [existente, setExistente] = useState(false);
   const [cargando, setCargando] = useState(false);
+  const [prellenado, setPrellenado] = useState(false);
+
+  // Spec 002, CA-1.4: si el estudio ya tiene la ficha, el formulario llega completo para confirmar.
+  useEffect(() => {
+    if (!tokenPresupuesto) return;
+    let vigente = true;
+    pedir<Prellenado>(api.GET("/auth/registro-cliente/prellenado", { params: { query: { token: tokenPresupuesto } } }))
+      .then((p) => {
+        if (!vigente || !(p.nombre || p.email)) return;
+        setDatos((d) => ({
+          ...d,
+          nombre: p.nombre ?? d.nombre,
+          apellido: p.apellido ?? d.apellido,
+          email: p.email ?? d.email,
+          telefono: p.telefono ? telefonoParaMostrar(p.telefono) : d.telefono,
+        }));
+        const f = p.datosFiscales;
+        setFiscales((x) => ({
+          tipoDocumento: f.tipoDocumento ?? x.tipoDocumento,
+          numero: f.numero ?? x.numero,
+          condicionIva: f.condicionIva ?? x.condicionIva,
+          razonSocial: f.razonSocial ?? x.razonSocial,
+        }));
+        if (f.condicionIva || f.razonSocial) setConFiscales(true);
+        setPrellenado(true);
+      })
+      // Sin prellenado se completa a mano: el registro valida igual el link.
+      .catch(() => undefined);
+    return () => {
+      vigente = false;
+    };
+  }, [api, tokenPresupuesto]);
 
   const cambiar = (campo: keyof typeof datos) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setDatos((d) => ({ ...d, [campo]: e.target.value }));
@@ -65,7 +98,7 @@ export function FormularioRegistro() {
     } catch (e) {
       setErrores(erroresPorCampo(e));
       setExistente(esCuentaExistente(e));
-      setError(mensajeDeError(e));
+      setError(mensajeDeIngreso(e));
     } finally {
       setCargando(false);
     }
@@ -78,7 +111,7 @@ export function FormularioRegistro() {
       entrar(await pedir<SesionApi>(api.POST("/auth/google", { body: { idToken, tokenPresupuesto } })));
     } catch (e) {
       setExistente(esCuentaExistente(e));
-      setError(mensajeDeError(e));
+      setError(mensajeDeIngreso(e));
     }
   }
 
@@ -93,7 +126,11 @@ export function FormularioRegistro() {
 
   return (
     <>
-      <Encabezado titulo="Crear tu cuenta">Con tu cuenta vas a seguir la obra, los pagos y los documentos.</Encabezado>
+      {prellenado ? (
+        <Encabezado titulo="Confirmá tus datos">El estudio ya cargó estos datos: revisalos, corregí lo que haga falta y elegí tu contraseña.</Encabezado>
+      ) : (
+        <Encabezado titulo="Crear tu cuenta">Con tu cuenta vas a seguir la obra, los pagos y los documentos.</Encabezado>
+      )}
       <BotonGoogle texto="signup_with" alObtenerToken={(t) => void conGoogle(t)} />
       <form onSubmit={enviar} className="mt-6 flex flex-col gap-6" noValidate>
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -158,7 +195,7 @@ export function FormularioRegistro() {
         </Aviso>
         ) : null}
         <Boton type="submit" cargando={cargando}>
-          Crear cuenta
+          {prellenado ? "Confirmar y crear cuenta" : "Crear cuenta"}
         </Boton>
       </form>
     </>

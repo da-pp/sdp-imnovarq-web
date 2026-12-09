@@ -46,3 +46,20 @@ describe("esCuentaExistente", () => {
     expect(esCuentaExistente(new Error("red"))).toBe(false);
   });
 });
+
+// T045 (H23): en el ingreso del cliente, CLIENTE_DUPLICADO significa que la cuenta quedó creada sin ficha.
+describe("mensajeDeIngreso", () => {
+  it("CLIENTE_DUPLICADO: la cuenta quedó creada y el estudio lo revisa", async () => {
+    const { mensajeDeIngreso } = await import("@/lib/api/errores");
+    const e = new ErrorApi({ status: 409, codigo: "CLIENTE_DUPLICADO" });
+    expect(mensajeDeIngreso(e)).toMatch(/cuenta quedó creada/);
+    expect(mensajeDeIngreso(e)).toMatch(/iniciar sesión/);
+  });
+
+  it("los demás errores usan el mensaje de siempre", async () => {
+    const { mensajeDeIngreso } = await import("@/lib/api/errores");
+    const e = new ErrorApi({ status: 409, codigo: "CUENTA_EXISTENTE" });
+    expect(mensajeDeIngreso(e)).toBe(mensajeDeError(e));
+    expect(mensajeDeIngreso(new Error("red"))).toBe(mensajeDeError(new Error("red")));
+  });
+});

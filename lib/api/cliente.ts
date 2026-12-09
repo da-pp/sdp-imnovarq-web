@@ -9,8 +9,26 @@ export type OpcionesClienteApi = {
   fetch?: (req: Request) => Promise<Response>;
 };
 
-export const BASE_URL_POR_DEFECTO =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api/v1";
+const HOSTS_LOCALES = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+/**
+ * Desarrollo: si la base configurada es local y la página se abrió por otra
+ * dirección (127.0.0.1, o la IP de la red local desde el celular), la API está
+ * en ese mismo host. Así la llamada llega y la cookie de refresh queda en el
+ * mismo sitio que la página. Una base que no es local (producción) no cambia.
+ */
+export function baseApiPara(configurada: string, hostPagina: string | undefined): string {
+  if (!hostPagina) return configurada;
+  const url = new URL(configurada);
+  if (!HOSTS_LOCALES.has(url.hostname) || url.hostname === hostPagina) return configurada;
+  url.hostname = hostPagina;
+  return url.toString().replace(/\/$/, "");
+}
+
+export const BASE_URL_POR_DEFECTO = baseApiPara(
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api/v1",
+  typeof window === "undefined" ? undefined : window.location.hostname,
+);
 
 /**
  * Cliente tipado de la API, generado desde el openapi.json del backend

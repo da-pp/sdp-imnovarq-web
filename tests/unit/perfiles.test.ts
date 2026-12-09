@@ -23,6 +23,9 @@ describe("destinos", () => {
   it("Sis entra a la administración y el resto a Mi perfil", () => {
     expect(inicioPorPerfil("SISTEMA")).toBe("/sistema/usuarios");
     expect(inicioPorPerfil("CLIENTE")).toBe("/perfil");
+    // Spec 002: la Arquitecta entra a su agenda y Administración a los clientes.
+    expect(inicioPorPerfil("ARQUITECTA")).toBe("/agenda");
+    expect(inicioPorPerfil("ADMINISTRACION")).toBe("/clientes");
   });
   it.each(["https://malo.com", "//malo.com", "/\\malo.com", ""])("rechaza el destino %j", (d) => {
     expect(destinoSeguro(d, "/perfil")).toBe("/perfil");

@@ -11,6 +11,7 @@ import { useCarga } from "@/lib/use-carga";
 import { Datos } from "./datos";
 import { Firma } from "./firma";
 import { Google } from "./google";
+import { GoogleCalendar } from "./google-calendar";
 import { Notificaciones } from "./notificaciones";
 import { SegundoFactor } from "./segundo-factor";
 import { SolicitudesPendientes } from "./solicitudes-pendientes";
@@ -36,6 +37,7 @@ export function MiPerfil() {
       {yo.perfil === "ARQUITECTA" ? <Firma yo={yo} alGuardar={setDatos} /> : null}
       <SegundoFactor yo={yo} alCambiar={() => void recargar()} />
       {PERFILES_GOOGLE.includes(yo.perfil) ? <Google yo={yo} alCambiar={setDatos} /> : null}
+      {yo.perfil === "ARQUITECTA" ? <GoogleCalendar /> : null}
       <Notificaciones />
     </>
   );
