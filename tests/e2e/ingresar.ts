@@ -1,14 +1,18 @@
 import { expect, type Page } from "@playwright/test";
 import { generateSync } from "otplib";
 
-export type Credenciales = { email: string; password: string; totp: string };
+export type Credenciales = { email: string; password: string; totp: string; nombre?: string };
 
 /** Datos de ingreso que dejó la preparación (tests/e2e/preparar.ts). */
-export function credenciales(perfil: "ARQUITECTA" | "ADMINISTRACION"): Credenciales | null {
+export function credenciales(perfil: "ARQUITECTA" | "ADMINISTRACION" | "CONTRATISTA"): Credenciales | null {
   const json = process.env.E2E_PERSONAL;
   if (!json) return null;
-  const p = JSON.parse(json) as { arquitecta: Credenciales | null; administracion: Credenciales };
-  return perfil === "ARQUITECTA" ? p.arquitecta : p.administracion;
+  const p = JSON.parse(json) as {
+    arquitecta: Credenciales | null;
+    administracion: Credenciales;
+    contratista: Credenciales & { nombre: string };
+  };
+  return perfil === "ARQUITECTA" ? p.arquitecta : perfil === "CONTRATISTA" ? p.contratista : p.administracion;
 }
 
 /** Login con contraseña y código de la app autenticadora. */
