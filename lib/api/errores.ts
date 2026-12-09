@@ -68,6 +68,17 @@ const MENSAJES: Record<string, string> = {
   SESION_REQUERIDA: "Iniciá sesión para responder este presupuesto.",
   PERMISO_INSUFICIENTE: "Tu usuario no puede responder este presupuesto.",
   CLIENTE_INACTIVO: "El cliente está inactivo: reactivalo primero.",
+  // Spec 004
+  CUOTA_NO_HABILITADA: "Esa cuota todavía no se puede pagar.",
+  MONTO_INSUFICIENTE: "Lo recibido no cubre el total de la cuota: no hay pagos parciales.",
+  CUOTA_PAGADA_NO_EDITABLE: "Una cuota pagada o en validación no se cambia.",
+  RECIBO_ANULADO: "Ese recibo ya está anulado.",
+  CUOTA_MODIFICADA: "Alguien cambió esto mientras lo mirabas. Recargá y volvé a intentar.",
+  COMPROBANTE_YA_REVISADO: "Ese comprobante ya fue validado o rechazado.",
+  ARCHIVO_INVALIDO: "El archivo tiene que ser una imagen o un PDF de hasta 10 MB.",
+  // Spec 005
+  OBRA_MODIFICADA: "Alguien cambió la obra mientras la mirabas. Recargá y volvé a intentar.",
+  CONDICIONES_INICIO_INCUMPLIDAS: "Todavía faltan condiciones para iniciar la obra.",
 };
 
 export function mensajeDeError(e: unknown): string {
