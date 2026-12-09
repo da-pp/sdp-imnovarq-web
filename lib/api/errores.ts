@@ -60,6 +60,7 @@ const MENSAJES: Record<string, string> = {
   PRESUPUESTO_VENCIDO: "El presupuesto venció. Podés pedir que lo actualicen.",
   PRESUPUESTO_ANULADO: "El presupuesto fue anulado.",
   VERSION_REEMPLAZADA: "Hay una versión más nueva de este presupuesto.",
+  VERSION_ANTERIOR_ACEPTADA: "El cliente ya aceptó la versión anterior: esta versión no se puede enviar.",
   NO_SON_VERSIONES: "Solo se comparan versiones del mismo presupuesto.",
   TERMINOS_REQUERIDOS: "Para aceptar tenés que aceptar los términos.",
   SIN_PARTIDAS_ACEPTADAS: "Elegí al menos una partida.",
