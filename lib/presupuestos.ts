@@ -255,3 +255,21 @@ export function previaDeAceptacion(p: DatosDeSeleccion, elegidas: string[]): { t
   const { total } = totalDeSeleccion(precios, p.renglones.imprevistos?.porcentaje ?? "0", p.renglones.iva?.porcentaje ?? null);
   return { total, cuotas: repartirEnProporcion(p.cuotas.map((c) => c.monto), total) };
 }
+
+/**
+ * H16: lo que «Guardar como plantilla» deja afuera, para avisarlo antes.
+ * La plantilla lleva ambientes e ítems del catálogo; no ítems libres ni partidas.
+ */
+export function omitidoEnPlantilla(p: {
+  tipo: TipoPresupuesto;
+  ambientes: { items: { itemCatalogoId: string | null }[] }[];
+  partidas: unknown[];
+}): string | null {
+  if (p.tipo === "ENCARGO" && p.partidas.length)
+    return `No se guardan ${p.partidas.length === 1 ? "la partida" : `las ${p.partidas.length} partidas`} del encargo: la plantilla solo lleva ambientes e ítems del catálogo.`;
+  const libres = p.ambientes.reduce((n, a) => n + a.items.filter((i) => i.itemCatalogoId == null).length, 0);
+  if (!libres) return null;
+  return libres === 1
+    ? "No se guarda 1 ítem libre: la plantilla solo lleva ítems del catálogo."
+    : `No se guardan ${libres} ítems libres: la plantilla solo lleva ítems del catálogo.`;
+}

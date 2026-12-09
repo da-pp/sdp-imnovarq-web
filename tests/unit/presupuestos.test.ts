@@ -13,7 +13,7 @@ import {
   variablesDesconocidas,
   vigenciaEnTexto,
 } from "@/lib/presupuestos";
-import { previaDeAceptacion } from "@/lib/presupuestos";
+import { omitidoEnPlantilla, previaDeAceptacion } from "@/lib/presupuestos";
 
 describe("montoParaMostrar", () => {
   it("pesos y dólares con miles y centavos, sin float", () => {
@@ -201,5 +201,26 @@ describe("previaDeAceptacion (CA-15.2)", () => {
 
   it("una obra no tiene selección", () => {
     expect(previaDeAceptacion({ ...base, tipo: "OBRA", partidas: [] }, [])).toBeNull();
+  });
+});
+
+// T048 (H16): guardar como plantilla deja afuera los ítems libres y las partidas.
+describe("omitidoEnPlantilla", () => {
+  const item = (itemCatalogoId: string | null) => ({ itemCatalogoId });
+  it("cuenta los ítems libres de una obra", () => {
+    expect(
+      omitidoEnPlantilla({ tipo: "OBRA", ambientes: [{ items: [item("a"), item(null)] }, { items: [item(null)] }], partidas: [] }),
+    ).toBe("No se guardan 2 ítems libres: la plantilla solo lleva ítems del catálogo.");
+    expect(omitidoEnPlantilla({ tipo: "OBRA", ambientes: [{ items: [item(null)] }], partidas: [] })).toBe(
+      "No se guarda 1 ítem libre: la plantilla solo lleva ítems del catálogo.",
+    );
+  });
+  it("sin ítems libres no hay aviso", () => {
+    expect(omitidoEnPlantilla({ tipo: "OBRA", ambientes: [{ items: [item("a")] }], partidas: [] })).toBeNull();
+  });
+  it("de un encargo avisa que las partidas no se guardan", () => {
+    expect(omitidoEnPlantilla({ tipo: "ENCARGO", ambientes: [], partidas: [{}, {}, {}] })).toBe(
+      "No se guardan las 3 partidas del encargo: la plantilla solo lleva ambientes e ítems del catálogo.",
+    );
   });
 });

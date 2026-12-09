@@ -9,7 +9,7 @@ import { Boton } from "@/components/ui/boton";
 import { AreaTexto, Campo } from "@/components/ui/campo";
 import { ErrorApi, mensajeDeError, pedir } from "@/lib/api/errores";
 import type { EnvioPresupuesto, Presupuesto } from "@/lib/api/tipos";
-import { admiteVersionNueva, esAnulable, vigenciaEnTexto } from "@/lib/presupuestos";
+import { admiteVersionNueva, esAnulable, omitidoEnPlantilla, vigenciaEnTexto } from "@/lib/presupuestos";
 import { useSesion } from "@/lib/sesion/sesion";
 import { fechaHora } from "@/lib/textos";
 import { useEditor } from "./contexto";
@@ -278,6 +278,7 @@ function ComoPlantilla({ alCerrar }: { alCerrar: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [hecho, setHecho] = useState(false);
   const [ocupado, setOcupado] = useState(false);
+  const omitido = omitidoEnPlantilla(p);
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
@@ -301,6 +302,11 @@ function ComoPlantilla({ alCerrar }: { alCerrar: () => void }) {
   return (
     <form onSubmit={enviar} className="flex max-w-xl flex-wrap items-end gap-3" aria-label="Guardar como plantilla">
       <Campo etiqueta="Nombre de la plantilla" value={nombre} maxLength={200} required onChange={(e) => setNombre(e.target.value)} />
+      {omitido ? (
+        <p role="note" className="w-full text-sm text-tinta/70">
+          {omitido}
+        </p>
+      ) : null}
       <Boton type="submit" cargando={ocupado}>
         Guardar
       </Boton>
