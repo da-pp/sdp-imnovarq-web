@@ -58,7 +58,7 @@ test.afterAll(async () => {
   await cliente?.close();
 });
 
-test("arma una obra con un ítem del catálogo y uno libre (RF-6, RF-7)", async () => {
+test("arma una obra con un ítem del catálogo y uno libre (RF-6)", async () => {
   const ficha = page.url();
   await page.goto("/catalogo");
   await page.getByRole("button", { name: "Nuevo ítem" }).click();
