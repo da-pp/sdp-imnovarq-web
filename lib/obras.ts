@@ -117,6 +117,7 @@ export const NOMBRE_CAMPO_FICHA: Record<string, string> = {
   gremios: "Gremios",
   permisos: "Permisos",
   mesesGarantia: "Meses de garantía",
+  adjuntos: "Adjunto",
 };
 
 /**

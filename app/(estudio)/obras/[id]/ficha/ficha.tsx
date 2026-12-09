@@ -382,7 +382,14 @@ function Lectura({ ficha }: { ficha: FichaTecnica }) {
 }
 
 function Historial({ historial }: { historial: HistorialFicha }) {
-  const valor = (v: unknown) => (v === null || v === undefined ? "—" : typeof v === "string" ? v : JSON.stringify(v));
+  const valor = (v: unknown) =>
+    v === null || v === undefined
+      ? "—"
+      : typeof v === "string"
+        ? v
+        : typeof v === "object" && "nombre" in v
+          ? String(v.nombre)
+          : JSON.stringify(v);
   return (
     <Seccion titulo="Historial de cambios" descripcion="Quién cambió qué y cuándo.">
       {historial.length ? (

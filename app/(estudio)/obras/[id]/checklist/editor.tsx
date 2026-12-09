@@ -140,9 +140,11 @@ function FilaItem({
           {editable ? (
             <>
               <Campo etiqueta="Fecha límite" type="date" value={fecha} onChange={(e) => void cambiarFecha(e.target.value)} />
-              <Boton variante="secundario" onClick={alQuitar}>
-                Quitar
-              </Boton>
+              {item.estado === "PENDIENTE" ? (
+                <Boton variante="secundario" onClick={alQuitar}>
+                  Quitar
+                </Boton>
+              ) : null}
             </>
           ) : (
             <span className="text-sm text-tinta/60">Límite: {diaParaMostrar(item.fechaLimite)}</span>
