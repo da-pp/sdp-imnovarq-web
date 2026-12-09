@@ -2493,6 +2493,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/obras/{id}/cambios-estado": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Historial de estados, del más nuevo al más viejo; el cliente ve el motivo solo si es visible (CA-6.1)
+         * @description Requiere el permiso `obra-ficha-tecnica` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["EstadoController_historial"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/obras/{id}/suspender": {
         parameters: {
             query?: never;
@@ -4437,6 +4457,24 @@ export interface components {
                 monto: string;
             }[];
         };
+        CambiosEstadoObra: {
+            /** Format: uuid */
+            id: string;
+            /** @description null: el alta de la obra */
+            de: components["schemas"]["EstadoObra"] | null;
+            a: components["schemas"]["EstadoObra"];
+            /** Format: date-time */
+            fecha: string;
+            /** @description Al cliente, solo si la Arquitecta lo marcó visible */
+            motivo: string | null;
+            /** @description No lo ve el cliente */
+            visibleCliente?: boolean;
+            /**
+             * Format: uuid
+             * @description null: el sistema. No lo ve el cliente
+             */
+            usuarioId?: string | null;
+        }[];
     };
     responses: never;
     parameters: never;
@@ -16920,6 +16958,82 @@ export interface operations {
             };
             /** @description `CONDICIONES_INICIO_INCUMPLIDAS`: Faltan condiciones para iniciar la obra. `OBRA_MODIFICADA`: La obra cambió mientras la mirabas: volvé a cargarla. `TRANSICION_INVALIDA`: Transición de estado no permitida */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    EstadoController_historial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CambiosEstadoObra"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

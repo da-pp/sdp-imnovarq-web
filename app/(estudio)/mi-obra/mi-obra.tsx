@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback } from "react";
+import { HistorialEstados } from "@/components/obras/historial-estados";
 import { Aviso } from "@/components/ui/aviso";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { pedir } from "@/lib/api/errores";
@@ -82,6 +83,8 @@ export function MiObra() {
           ) : (
             <p className="text-sm text-tinta/60">No tenés pagos pendientes.</p>
           )}
+
+          <HistorialEstados obraId={obra.id} titulo="Novedades de tu obra" />
         </section>
       ))}
     </div>

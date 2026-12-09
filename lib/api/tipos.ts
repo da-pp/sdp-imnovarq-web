@@ -115,3 +115,4 @@ export type ItemChecklist = Esquemas["ItemChecklist"];
 export type CondicionesInicio = Esquemas["CondicionesInicio"];
 export type LiquidacionCancelacion = Esquemas["LiquidacionCancelacion"];
 export type EdicionFicha = NonNullable<paths["/obras/{id}/ficha-tecnica"]["patch"]["requestBody"]>["content"]["application/json"];
+export type CambioEstadoObra = Esquemas["CambiosEstadoObra"][number];

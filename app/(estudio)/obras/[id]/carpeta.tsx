@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
+import { HistorialEstados } from "@/components/obras/historial-estados";
 import { Aviso } from "@/components/ui/aviso";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { pedir } from "@/lib/api/errores";
@@ -124,6 +125,7 @@ export function Carpeta() {
           </section>
 
           {esArquitecta || usuario?.perfil === "ADMINISTRACION" ? <PanelEstado obra={obra} alCambiar={recargar} /> : null}
+          <HistorialEstados key={obra.version} obraId={obra.id} />
         </div>
       ) : pestana === "PAGOS" && obra.presupuestoId && esArquitecta ? (
         <p>
