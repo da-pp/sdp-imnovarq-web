@@ -217,7 +217,7 @@ function PanelTarea({ gantt, tarea: t, contratistas, hitosCobro, editable, alCam
   );
 }
 
-function PanelEtapas({ gantt, obraEstado, editable, alCambiar }: Props) {
+function PanelEtapas({ gantt, obraEstado, editable, hitosCobro, alCambiar }: Props) {
   const [nuevaEtapa, setNuevaEtapa] = useState("");
   const [nuevaTarea, setNuevaTarea] = useState("");
   const [etapaTarea, setEtapaTarea] = useState(gantt.etapas[0]?.id ?? "");
@@ -231,7 +231,7 @@ function PanelEtapas({ gantt, obraEstado, editable, alCambiar }: Props) {
       </div>
       <fieldset disabled={!editable} className="flex flex-col gap-4">
         {gantt.etapas.map((e) => (
-          <EditorEtapa key={e.id} etapa={e} alCambiar={alCambiar} />
+          <EditorEtapa key={e.id} etapa={e} hitosCobro={hitosCobro} alCambiar={alCambiar} />
         ))}
         <form
           className="flex flex-col gap-2"
@@ -294,28 +294,43 @@ function PanelEtapas({ gantt, obraEstado, editable, alCambiar }: Props) {
 
 function EditorEtapa({
   etapa: e,
+  hitosCobro,
   alCambiar,
 }: {
   etapa: Cronograma["etapas"][number];
+  hitosCobro: HitoDeCobro[];
   alCambiar: (c: CambioCronograma[]) => void;
 }) {
   const [nombre, setNombre] = useState(e.nombre);
   const [inicio, setInicio] = useState(e.manual ? (e.inicio ?? "") : "");
   const [fin, setFin] = useState(e.manual ? (e.fin ?? "") : "");
+  const [hito, setHito] = useState(e.hito?.nombre ?? "");
+  const [cuota, setCuota] = useState(e.hito?.cuotaId ?? "");
+  const aprobado = Boolean(e.hito?.aprobadoEn);
+  const cuotasLibres = hitosCobro.filter((c) => !c.hito || c.hito.id === e.hito?.id);
   return (
     <form
       className="flex flex-col gap-2 border-b pb-3"
+      aria-label={`Etapa ${e.nombre}`}
       onSubmit={(ev) => {
         ev.preventDefault();
-        alCambiar([
-          {
+        const cambios: CambioCronograma[] = [];
+        const nuevoNombre = nombre.trim() && nombre.trim() !== e.nombre ? nombre.trim() : undefined;
+        const fechasAntes = e.manual ? [e.inicio ?? null, e.fin ?? null] : [null, null];
+        if (nuevoNombre || (inicio || null) !== fechasAntes[0] || (fin || null) !== fechasAntes[1])
+          cambios.push({
             tipo: "etapa",
             etapaId: e.id,
-            ...(nombre.trim() && nombre.trim() !== e.nombre ? { nombre: nombre.trim() } : {}),
+            ...(nuevoNombre ? { nombre: nuevoNombre } : {}),
             inicio: inicio || null,
             fin: fin || null,
-          },
-        ]);
+          });
+        if (!aprobado) {
+          if (hito.trim() && (hito.trim() !== e.hito?.nombre || (cuota || null) !== (e.hito?.cuotaId ?? null)))
+            cambios.push({ tipo: "marcarHito", etapaId: e.id, nombre: hito.trim(), cuotaId: cuota || null });
+          if (!hito.trim() && e.hito) cambios.push({ tipo: "quitarHito", hitoId: e.hito.id });
+        }
+        if (cambios.length) alCambiar(cambios);
       }}
     >
       <Campo etiqueta="Etapa" value={nombre} onChange={(ev) => setNombre(ev.target.value)} />
@@ -326,6 +341,25 @@ function EditorEtapa({
       <p className="text-xs text-tinta/60">
         {e.inicio ? `Hoy: ${diaParaMostrar(e.inicio)} a ${diaParaMostrar(e.fin)}` : "Sin fechas"}. Vacío: las de sus tareas.
       </p>
+      <Campo
+        etiqueta="Hito de la etapa"
+        value={hito}
+        onChange={(ev) => setHito(ev.target.value)}
+        disabled={aprobado}
+        ayuda={aprobado ? "Aprobado: ya no se cambia" : "Se cumple al terminar la etapa. Vacío: sin hito"}
+      />
+      {hito.trim() ? (
+        <Selector
+          etiqueta="Cuota que habilita"
+          value={cuota}
+          onChange={(ev) => setCuota(ev.target.value)}
+          disabled={aprobado}
+          opciones={[
+            { valor: "", texto: "Ninguna" },
+            ...cuotasLibres.map((c) => ({ valor: c.cuotaId, texto: `Cuota ${c.numero}: ${c.concepto}` })),
+          ]}
+        />
+      ) : null}
       <Boton variante="secundario" type="submit">
         Guardar etapa
       </Boton>
