@@ -27,6 +27,24 @@ export type SolicitudSoporte = Esquemas["SolicitudSoporte"];
 export type Pagina<T> = { items: T[]; siguienteCursor: string | null };
 
 /** Extensión `tareas` del error CONTRATISTA_CON_TAREAS. */
+// Spec 004: cobros, cuotas y recibos.
+export type EstadoCuota = Esquemas["EstadoCuota"];
+export type EstadoComprobante = Esquemas["EstadoComprobante"];
+export type CuotaCobro = Esquemas["Cuota"];
+export type DatosTransferencia = Esquemas["DatosTransferencia"];
+export type Comprobante = Esquemas["Comprobante"];
+export type ComprobanteParaRevisar = Esquemas["ComprobanteParaRevisar"];
+export type Pago = Esquemas["Pago"];
+export type Recibo = Esquemas["Recibo"];
+export type PagoRegistrado = Esquemas["PagoRegistrado"];
+export type EstadoDeCuenta = Esquemas["EstadoDeCuenta"];
+export type CuotaDeCuenta = EstadoDeCuenta["presupuestos"][number]["cuotas"][number];
+export type Moroso = Esquemas["Morosos"][number];
+export type PlanEnCurso = Esquemas["PlanEnCurso"];
+export type HistorialPlan = Esquemas["HistorialPlan"];
+export type EjecutadoVsPagado = Esquemas["EjecutadoVsPagado"];
+export type CuentaBancariaEstudio = Esquemas["CuentaBancariaEstudio"];
+
 export type TareaAbierta = { id: string; titulo: string; estado: string };
 
 // ─── Spec 002: clientes, agenda y relevamiento ──────────────────────────────

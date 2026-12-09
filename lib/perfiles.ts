@@ -11,6 +11,8 @@ export const PERFILES_CLIENTES: readonly Perfil[] = ["ARQUITECTA", "ADMINISTRACI
 export const PERFILES_AGENDA: readonly Perfil[] = ["ARQUITECTA"];
 /** Spec 003: catálogo, plantillas y armado de presupuestos, con costos y margen. */
 export const PERFILES_PRESUPUESTOS: readonly Perfil[] = ["ARQUITECTA"];
+/** Spec 004: el portal de pagos del cliente y sus contactos. */
+export const PERFILES_PORTAL: readonly Perfil[] = ["CLIENTE", "CONTACTO"];
 
 export type CampoPerfil = "nombre" | "apellido" | "telefono" | "matricula";
 
