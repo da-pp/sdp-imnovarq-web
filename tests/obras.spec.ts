@@ -67,6 +67,7 @@ test("se acepta un encargo y se valida la seña", async ({ browser }) => {
   await movil.getByRole("link", { name: "Crear mi cuenta" }).click();
   await movil.getByLabel("Contraseña").fill(`clave-obras-${id}`);
   await movil.getByRole("button", { name: "Confirmar y crear cuenta" }).click();
+  await expect(movil).not.toHaveURL(/\/registro/);
   await movil.goto("/mi-obra/pagos");
   const sena = movil.getByRole("listitem", { name: "Cuota 1" });
   await conRecarga(movil, () => expect(sena).toContainText("Para pagar"));
