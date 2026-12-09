@@ -8,13 +8,13 @@ import { Boton } from "@/components/ui/boton";
 import { AreaTexto } from "@/components/ui/campo";
 import { Deslizar } from "@/components/ui/deslizar";
 import { ErrorApi, mensajeDeError, pedir } from "@/lib/api/errores";
-import type { PresupuestoPublico } from "@/lib/api/tipos";
+import type { PresupuestoAceptado, PresupuestoPublico } from "@/lib/api/tipos";
 import { cantidadParaMostrar, montoParaMostrar, porcentajeParaMostrar, previaDeAceptacion, vigenciaEnTexto } from "@/lib/presupuestos";
 import { useSesion } from "@/lib/sesion/sesion";
 import { fechaHora } from "@/lib/textos";
 import { useCarga } from "@/lib/use-carga";
 
-type Siguiente = "CREAR_CUENTA" | "SUBIR_SENA";
+type Aceptado = PresupuestoAceptado;
 
 const ESTADO_CERRADO: Partial<Record<PresupuestoPublico["estado"], string>> = {
   ACEPTADO: "Aceptaste este presupuesto.",
@@ -28,7 +28,7 @@ export function VistaPublica() {
   const { token } = useParams<{ token: string }>();
   const { api, estado: sesion } = useSesion();
   const [elegidas, setElegidas] = useState<string[] | null>(null);
-  const [siguiente, setSiguiente] = useState<Siguiente | null>(null);
+  const [siguiente, setSiguiente] = useState<Aceptado | null>(null);
 
   // Con sesión, la API sabe si el cliente puede responder (D-024): se espera a saberlo.
   const cargar = useCallback(
@@ -81,7 +81,7 @@ export function VistaPublica() {
         </p>
       </header>
 
-      {siguiente ? <Despues siguiente={siguiente} token={token} /> : ESTADO_CERRADO[p.estado] ? <Aviso tipo="exito">{ESTADO_CERRADO[p.estado]}</Aviso> : null}
+      {siguiente ? <Despues r={siguiente} token={token} /> : ESTADO_CERRADO[p.estado] ? <Aviso tipo="exito">{ESTADO_CERRADO[p.estado]}</Aviso> : null}
 
       {p.tipo === "OBRA" ? (
         <section aria-label="Trabajos" className="flex flex-col gap-6">
@@ -262,7 +262,7 @@ function Acciones({
   p: PresupuestoPublico;
   token: string;
   seleccion?: string[];
-  alAceptar: (s: Siguiente) => void;
+  alAceptar: (r: Aceptado) => void;
   alResponder: () => void;
 }) {
   const { api, usuario } = useSesion();
@@ -288,13 +288,13 @@ function Acciones({
 
   const aceptar = () =>
     intentar("aceptar", async () => {
-      const r = await pedir<{ siguiente: Siguiente }>(
+      const r = await pedir<Aceptado>(
         api.POST("/publico/presupuestos/{token}/aceptar", {
           params: { path: { token } },
           body: { aceptaTerminos: true, ...(seleccion ? { partidas: seleccion } : {}) },
         }),
       );
-      alAceptar(r.siguiente);
+      alAceptar(r);
     });
 
   async function pedirCambios(e: FormEvent) {
@@ -382,19 +382,25 @@ function Acciones({
   );
 }
 
-/** CA-15.4: después de aceptar, la cuenta o la seña. */
-function Despues({ siguiente, token }: { siguiente: Siguiente; token: string }) {
+/** CA-15.4 y CA-10.4: después de aceptar, la cuenta, la seña o esperar el plan. */
+function Despues({ r, token }: { r: Aceptado; token: string }) {
   const clase = "etiqueta inline-flex min-h-11 items-center justify-center bg-tinta px-6 py-3 text-marfil hover:bg-salvia";
+  const esperaPlan = "La arquitecta va a confirmar el plan de pagos de lo que aceptaste; te avisamos cuando puedas pagar la seña.";
   return (
     <div role="status" className="flex flex-col gap-3 border-l-2 border-salvia bg-salvia/10 px-4 py-4">
       <p className="text-lg">¡Gracias! Aceptaste el presupuesto.</p>
-      {siguiente === "CREAR_CUENTA" ? (
+      {r.siguiente === "CREAR_CUENTA" ? (
         <>
-          <p className="text-sm">El próximo paso es crear tu cuenta, desde donde vas a pagar la seña y seguir la obra.</p>
+          <p className="text-sm">
+            El próximo paso es crear tu cuenta, desde donde vas a pagar la seña y seguir la obra.
+            {r.planPendiente ? ` ${esperaPlan}` : ""}
+          </p>
           <Link href={`/registro?presupuesto=${encodeURIComponent(token)}`} className={clase}>
             Crear mi cuenta
           </Link>
         </>
+      ) : r.siguiente === "ESPERAR_PLAN" ? (
+        <p className="text-sm">{esperaPlan}</p>
       ) : (
         <>
           <p className="text-sm">El próximo paso es pagar la seña desde tu cuenta.</p>

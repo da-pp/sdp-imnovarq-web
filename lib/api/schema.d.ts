@@ -3004,10 +3004,12 @@ export interface components {
             /** @enum {string} */
             estado: "ACEPTADO";
             /**
-             * @description Sin cuenta: crearla con el link (CA-15.4); con cuenta: la seña
+             * @description Sin cuenta: crearla con el link (CA-15.4); con cuenta: la seña, o esperar a que la Arquitecta confirme el plan si la aceptación fue parcial (CA-10.4)
              * @enum {string}
              */
-            siguiente: "CREAR_CUENTA" | "SUBIR_SENA";
+            siguiente: "CREAR_CUENTA" | "SUBIR_SENA" | "ESPERAR_PLAN";
+            /** @description Aceptación parcial: el plan recalculado espera la confirmación de la Arquitecta */
+            planPendiente: boolean;
         };
         RespuestaClientePresupuesto: {
             /** @enum {string} */

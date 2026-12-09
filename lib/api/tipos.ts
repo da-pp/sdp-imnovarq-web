@@ -74,6 +74,7 @@ export type ClausulaPresupuesto = Presupuesto["clausulas"][number];
 export type ResumenPresupuesto = Esquemas["ResumenPresupuesto"];
 export type PresupuestoCliente = Esquemas["PresupuestoCliente"];
 export type PresupuestoPublico = Esquemas["PresupuestoPublico"];
+export type PresupuestoAceptado = Esquemas["PresupuestoAceptado"];
 export type EnvioPresupuesto = Esquemas["EnvioPresupuesto"];
 export type ComparacionVersiones = Esquemas["ComparacionVersiones"];
 export type AltaPresupuesto = NonNullable<paths["/presupuestos"]["post"]["requestBody"]>["content"]["application/json"];
