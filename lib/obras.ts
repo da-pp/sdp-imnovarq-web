@@ -1,0 +1,89 @@
+// Spec 005: reglas de pantalla de obras, espejo de las del backend.
+import type { EstadoObra } from "@/lib/api/tipos";
+
+export const NOMBRE_ESTADO_OBRA: Record<EstadoObra, string> = {
+  PENDIENTE_DE_INICIO: "Pendiente de inicio",
+  EN_CURSO: "En curso",
+  SUSPENDIDA: "Suspendida",
+  FINALIZADA: "Finalizada",
+  EN_GARANTIA: "En garantía",
+  CERRADA: "Cerrada",
+  CANCELADA: "Cancelada",
+};
+
+export const NOMBRE_PESTANA = {
+  RESUMEN: "Resumen",
+  PRESUPUESTO: "Presupuesto",
+  DISENO: "Diseño",
+  CRONOGRAMA: "Cronograma",
+  TAREAS: "Tareas",
+  FOTOS: "Fotos",
+  PAGOS: "Pagos",
+  MATERIALES: "Materiales",
+  INCIDENCIAS: "Incidencias",
+  DOCUMENTOS: "Documentos",
+  CHAT: "Chat",
+} as const;
+export type Pestana = keyof typeof NOMBRE_PESTANA;
+
+export type AccionObra = "iniciar" | "suspender" | "reanudar" | "cancelar";
+
+/** Las transiciones de la Arquitecta en esta spec (estados.md; finalizar es de la 019). */
+const ACCIONES: Partial<Record<EstadoObra, AccionObra[]>> = {
+  PENDIENTE_DE_INICIO: ["iniciar", "cancelar"],
+  EN_CURSO: ["suspender", "cancelar"],
+  SUSPENDIDA: ["reanudar", "cancelar"],
+};
+
+export function accionesDisponibles(estado: EstadoObra): AccionObra[] {
+  return ACCIONES[estado] ?? [];
+}
+
+/** El checklist de una obra cancelada o cerrada no cambia. */
+export const checklistEditable = (estado: EstadoObra) => estado !== "CANCELADA" && estado !== "CERRADA";
+
+export function agruparPorAmbiente<T extends { ambiente: string }>(items: T[]): [string, T[]][] {
+  const grupos = new Map<string, T[]>();
+  for (const i of items) grupos.set(i.ambiente, [...(grupos.get(i.ambiente) ?? []), i]);
+  return [...grupos.entries()];
+}
+
+export function progresoChecklist(items: { estado: "PENDIENTE" | "COMPLETO" }[]) {
+  return { completos: items.filter((i) => i.estado === "COMPLETO").length, total: items.length };
+}
+
+/** CA-4.2: al menos medidas o modelo. */
+export function validarCompletado(c: { medidas: string; modelo: string }): string | null {
+  return c.medidas.trim() || c.modelo.trim() ? null : "Indicá las medidas o el modelo.";
+}
+
+export const DIAS = ["LUN", "MAR", "MIE", "JUE", "VIE", "SAB", "DOM"] as const;
+export type Dia = (typeof DIAS)[number];
+export const NOMBRE_DIA: Record<Dia, string> = {
+  LUN: "Lun",
+  MAR: "Mar",
+  MIE: "Mié",
+  JUE: "Jue",
+  VIE: "Vie",
+  SAB: "Sáb",
+  DOM: "Dom",
+};
+
+/** CA-2.3: una franja horaria permitida. */
+export function validarFranja(f: { dias: Dia[]; desde: string; hasta: string }): string | null {
+  if (!f.dias.length) return "Elegí al menos un día.";
+  if (!(f.desde < f.hasta)) return "«Hasta» tiene que ser después de «desde».";
+  return null;
+}
+
+export function textoSaldo(sentido: "DEVOLVER" | "COBRAR" | "SALDADO"): string {
+  if (sentido === "DEVOLVER") return "A devolver al cliente";
+  if (sentido === "COBRAR") return "A cobrar al cliente";
+  return "Sin saldo";
+}
+
+/** T027: el avance contado al cliente, sin jerga. */
+export function avanceParaCliente(avancePct: string | null): string {
+  if (avancePct === null) return "Todavía no arrancó el avance de tu obra";
+  return `Tu obra va al ${Math.floor(Number(avancePct))}%`;
+}

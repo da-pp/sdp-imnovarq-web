@@ -15,6 +15,9 @@ export const PERFILES_PRESUPUESTOS: readonly Perfil[] = ["ARQUITECTA"];
 export const PERFILES_PORTAL: readonly Perfil[] = ["CLIENTE", "CONTACTO"];
 /** Spec 004: el panel de cobros de Administración. */
 export const PERFILES_COBROS: readonly Perfil[] = ["ADMINISTRACION"];
+/** Spec 005: las obras del estudio (cada perfil ve las suyas) y el tablero de la Arquitecta. */
+export const PERFILES_OBRAS: readonly Perfil[] = ["ARQUITECTA", "ADMINISTRACION", "DISENADOR", "CONTRATISTA"];
+export const PERFILES_DASHBOARD: readonly Perfil[] = ["ARQUITECTA"];
 
 export type CampoPerfil = "nombre" | "apellido" | "telefono" | "matricula";
 

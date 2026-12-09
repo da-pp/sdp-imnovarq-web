@@ -103,3 +103,15 @@ export type AltaItemPresupuesto = NonNullable<
 export type CambiosItem = NonNullable<paths["/presupuestos/{id}/items/{itemId}"]["patch"]["requestBody"]>["content"]["application/json"];
 export type CambiosPresupuesto = NonNullable<paths["/presupuestos/{id}"]["patch"]["requestBody"]>["content"]["application/json"];
 export type CuotaEditable = NonNullable<paths["/presupuestos/{id}/cuotas"]["put"]["requestBody"]>["content"]["application/json"]["cuotas"][number];
+// Spec 005
+export type Obra = Esquemas["Obra"];
+export type EstadoObra = Esquemas["EstadoObra"];
+export type ObraDeLista = Esquemas["ListaObras"][number];
+export type CarpetaObra = Esquemas["CarpetaObra"];
+export type DashboardObras = Esquemas["DashboardObras"];
+export type FichaTecnica = Esquemas["FichaTecnica"];
+export type HistorialFicha = Esquemas["HistorialFicha"];
+export type ItemChecklist = Esquemas["ItemChecklist"];
+export type CondicionesInicio = Esquemas["CondicionesInicio"];
+export type LiquidacionCancelacion = Esquemas["LiquidacionCancelacion"];
+export type EdicionFicha = NonNullable<paths["/obras/{id}/ficha-tecnica"]["patch"]["requestBody"]>["content"]["application/json"];

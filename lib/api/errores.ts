@@ -76,6 +76,9 @@ const MENSAJES: Record<string, string> = {
   CUOTA_MODIFICADA: "Alguien cambió esto mientras lo mirabas. Recargá y volvé a intentar.",
   COMPROBANTE_YA_REVISADO: "Ese comprobante ya fue validado o rechazado.",
   ARCHIVO_INVALIDO: "El archivo tiene que ser una imagen o un PDF de hasta 10 MB.",
+  // Spec 005
+  OBRA_MODIFICADA: "Alguien cambió la obra mientras la mirabas. Recargá y volvé a intentar.",
+  CONDICIONES_INICIO_INCUMPLIDAS: "Todavía faltan condiciones para iniciar la obra.",
 };
 
 export function mensajeDeError(e: unknown): string {
