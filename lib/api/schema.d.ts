@@ -13941,6 +13941,11 @@ export interface operations {
                     monto: string;
                     /** Format: date */
                     fecha: string;
+                    /**
+                     * Format: binary
+                     * @description Imagen o PDF, hasta 10 MB
+                     */
+                    archivo: string;
                 };
             };
         };
@@ -16615,6 +16620,11 @@ export interface operations {
                 "multipart/form-data": {
                     medidas?: string;
                     modelo?: string;
+                    /**
+                     * Format: binary
+                     * @description Opcional: una imagen de hasta 10 MB
+                     */
+                    foto?: string;
                 };
             };
         };
