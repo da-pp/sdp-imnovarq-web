@@ -52,6 +52,9 @@ export function MiObra() {
           {resumen.fechaFinEstimada ? (
             <p className="text-sm text-tinta/60">Estimamos terminar el {diaParaMostrar(resumen.fechaFinEstimada)}.</p>
           ) : null}
+          <Link href="/mi-obra/cronograma" className="text-sm underline underline-offset-4">
+            Ver las etapas de la obra
+          </Link>
 
           {resumen.pendientes.checklist ? (
             <Aviso tipo="exito">
