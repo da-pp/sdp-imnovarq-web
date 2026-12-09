@@ -12,6 +12,7 @@ const BACKEND = resolve(process.env.BACKEND_DIR ?? "../sdp-imnovarq-backend");
 const arquitecta = credenciales("ARQUITECTA");
 const id = unico();
 const emailCliente = `obra-${id}@pruebas.innovarq`;
+let otroCliente = "";
 let page: Page;
 let cliente: BrowserContext;
 const links: string[] = [];
@@ -45,6 +46,9 @@ test.beforeAll(async ({ browser }) => {
   test.skip(!arquitecta, "Hay otra Arquitecta activa en la base: no se usa para pruebas");
   page = await browser.newPage();
   await ingresar(page, arquitecta!);
+  // Para duplicar a otro cliente (CA-11.1).
+  await crearCliente(page, { nombre: "Otto", apellido: `Copia ${id}`, telefono: telefono() });
+  otroCliente = new URL(page.url()).pathname;
   await crearCliente(page, { nombre: "Olga", apellido: `Obra ${id}`, email: emailCliente, telefono: telefono() });
   cliente = await browser.newContext();
 });
@@ -54,12 +58,13 @@ test.afterAll(async () => {
   await cliente?.close();
 });
 
-test("arma una obra con un ítem del catálogo y uno libre (RF-3, RF-8)", async () => {
+test("arma una obra con un ítem del catálogo y uno libre (RF-6, RF-7)", async () => {
   const ficha = page.url();
   await page.goto("/catalogo");
   await page.getByRole("button", { name: "Nuevo ítem" }).click();
   const nuevo = page.getByRole("form", { name: "Nuevo ítem" });
   await nuevo.getByLabel("Descripción").fill(`Pintura obra ${id}`);
+  await nuevo.getByLabel("Rubro").selectOption({ label: "Pintura" });
   await nuevo.getByLabel("Costo mano de obra").fill("60");
   await nuevo.getByLabel("Precio mano de obra").fill("100");
   await nuevo.getByLabel("Costo materiales").fill("20");
@@ -78,7 +83,13 @@ test("arma una obra con un ítem del catálogo y uno libre (RF-3, RF-8)", async 
   await page.getByRole("textbox", { name: "Nuevo ambiente" }).fill("Baño");
   await page.getByRole("button", { name: "Agregar ambiente" }).click();
   const bano = page.getByRole("region", { name: "Ambiente Baño" });
+  // CA-6.1: el buscador filtra también por rubro.
   await bano.getByLabel("Agregar desde el catálogo").fill(`obra ${id}`);
+  const encontrados = bano.getByRole("list", { name: "Ítems encontrados" });
+  await expect(encontrados.getByRole("button", { name: new RegExp(`Pintura obra ${id}`) })).toBeVisible();
+  await bano.getByLabel("Rubro").selectOption({ label: "Demolición" });
+  await expect(encontrados).toHaveCount(0);
+  await bano.getByLabel("Rubro").selectOption({ label: "Pintura" });
   await bano.getByRole("button", { name: new RegExp(`Pintura obra ${id}`) }).click();
   await total("$ 150,00");
   await bano.getByRole("button", { name: `Editar Pintura obra ${id}` }).click();
@@ -110,7 +121,7 @@ test("con el plan guardado, lo envía (RF-10, RF-12)", async () => {
   await enviar();
 });
 
-test("el cliente pide cambios desde el link (CA-15.3)", async () => {
+test("el cliente pide cambios desde el link (CA-16.1, CA-16.2)", async () => {
   const movil = await abrirComoCliente(links[0]!);
   await movil.getByRole("button", { name: "Pedir cambios" }).click();
   await movil.getByLabel("¿Qué querés cambiar?").fill("Prefiero zócalo de madera");
@@ -164,6 +175,20 @@ test("anulado con motivo, el link lo muestra (RF-18)", async () => {
 
   const movil = await abrirComoCliente(links[2]!);
   await expect(movil.getByText("Este presupuesto fue anulado.")).toBeVisible();
+});
+
+test("duplica el presupuesto para otro cliente (CA-11.1)", async () => {
+  const original = page.url();
+  await page.getByRole("button", { name: "Duplicar", exact: true }).click();
+  const form = page.getByRole("form", { name: "Duplicar el presupuesto" });
+  await form.getByPlaceholder("Buscá por nombre, email o teléfono").fill(`Copia ${id}`);
+  await form.getByRole("button", { name: new RegExp(`Otto Copia ${id}`) }).first().click();
+  await expect(form.getByText(`La copia queda para Otto Copia ${id}.`)).toBeVisible();
+  await form.getByRole("button", { name: "Duplicar" }).click();
+  await expect(page.getByRole("link", { name: "Ficha del cliente" }).filter({ visible: true })).toHaveAttribute("href", otroCliente);
+  await expect(page.getByText(/v1 · Obra/).first()).toBeVisible();
+  await total("$ 2.000,00");
+  await page.goto(original);
 });
 
 test("con la ficha con cuenta, el link pide iniciar sesión para responder (D-024)", async () => {
