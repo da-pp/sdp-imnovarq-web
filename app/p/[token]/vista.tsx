@@ -50,7 +50,9 @@ export function VistaPublica() {
 
   const pendientes = p.partidas.filter((x) => x.estado === "PENDIENTE");
   const seleccion = elegidas ?? pendientes.map((x) => x.id);
-  const elige = p.tipo === "ENCARGO" && p.acciones.puedeAceptar && pendientes.length > 0;
+  // CA-19.1: aceptado en parte, las pendientes vigentes se aceptan después (todas vencen con la versión).
+  const despues = p.tipo === "ENCARGO" && p.acciones.puedeAceptarPendientes && !siguiente;
+  const elige = p.tipo === "ENCARGO" && pendientes.length > 0 && (p.acciones.puedeAceptar || despues);
   const previa = elige ? previaDeAceptacion(p, seleccion) : null;
   const r = p.renglones;
 
@@ -108,7 +110,11 @@ export function VistaPublica() {
         </section>
       ) : (
         <section aria-label="Partidas" className="flex flex-col gap-4">
-          {elige ? <p className="text-sm text-tinta/60">Tildá las partidas que aceptás. Las demás quedan pendientes.</p> : null}
+          {elige ? (
+            <p className="text-sm text-tinta/60">
+              {despues ? "Todavía podés aceptar las partidas que quedaron pendientes." : "Tildá las partidas que aceptás. Las demás quedan pendientes."}
+            </p>
+          ) : null}
           {p.partidas.map((x) => (
             <div key={x.id} className="flex flex-col gap-2 border p-4">
               <div className="flex items-start justify-between gap-3">
@@ -192,6 +198,7 @@ export function VistaPublica() {
           p={p}
           token={token}
           seleccion={elige ? seleccion : undefined}
+          despues={despues}
           alAceptar={(x) => {
             setSiguiente(x);
             void recargar();
@@ -256,12 +263,14 @@ function Acciones({
   p,
   token,
   seleccion,
+  despues,
   alAceptar,
   alResponder,
 }: {
   p: PresupuestoPublico;
   token: string;
   seleccion?: string[];
+  despues: boolean;
   alAceptar: (r: Aceptado) => void;
   alResponder: () => void;
 }) {
@@ -289,10 +298,15 @@ function Acciones({
   const aceptar = () =>
     intentar("aceptar", async () => {
       const r = await pedir<Aceptado>(
-        api.POST("/publico/presupuestos/{token}/aceptar", {
-          params: { path: { token } },
-          body: { aceptaTerminos: true, ...(seleccion ? { partidas: seleccion } : {}) },
-        }),
+        despues
+          ? api.POST("/publico/presupuestos/{token}/partidas/aceptar", {
+              params: { path: { token } },
+              body: { aceptaTerminos: true, partidas: seleccion ?? [] },
+            })
+          : api.POST("/publico/presupuestos/{token}/aceptar", {
+              params: { path: { token } },
+              body: { aceptaTerminos: true, ...(seleccion ? { partidas: seleccion } : {}) },
+            }),
       );
       alAceptar(r);
     });
@@ -305,7 +319,8 @@ function Acciones({
     });
   }
 
-  if (p.requiereSesion && !usuario && (puedeAceptar || puedePedirCambios)) {
+  // Aceptar pendientes siempre exige sesión: la cuenta se creó al aceptar.
+  if (!usuario && (despues || (p.requiereSesion && (puedeAceptar || puedePedirCambios)))) {
     const volver = encodeURIComponent(`/p/${token}`);
     return (
       <section aria-label="Responder" className="flex flex-col gap-3">
@@ -322,7 +337,7 @@ function Acciones({
 
   return (
     <section aria-label="Responder" className="flex flex-col gap-5">
-      {puedeAceptar ? (
+      {puedeAceptar || despues ? (
         <div className="flex flex-col gap-4">
           <label className="flex min-h-11 items-start gap-3 text-sm">
             <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-tinta" checked={terminos} onChange={(e) => setTerminos(e.target.checked)} />

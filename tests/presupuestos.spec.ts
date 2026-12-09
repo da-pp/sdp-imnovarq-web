@@ -2,7 +2,7 @@
 // cuotas y lo envía; el cliente lo abre en el celular sin cuenta, acepta una
 // sola partida deslizando y la Arquitecta confirma el plan recalculado.
 import { type BrowserContext, expect, type Page, test } from "@playwright/test";
-import { crearCliente, credenciales, ingresar, unico } from "./e2e/ingresar";
+import { crearCliente, credenciales, ingresar, telefono, unico } from "./e2e/ingresar";
 
 test.describe.configure({ mode: "serial" });
 
@@ -16,7 +16,7 @@ test.beforeAll(async ({ browser }) => {
   test.skip(!arquitecta, "Hay otra Arquitecta activa en la base: no se usa para pruebas");
   page = await browser.newPage();
   await ingresar(page, arquitecta!);
-  await crearCliente(page, { nombre: "Julia", apellido: `Presupuesto ${id}`, email: `presupuesto-${id}@pruebas.innovarq` });
+  await crearCliente(page, { nombre: "Julia", apellido: `Presupuesto ${id}`, email: `presupuesto-${id}@pruebas.innovarq`, telefono: telefono() });
   // El cliente, sin sesión, en otro contexto.
   cliente = await browser.newContext();
 });
@@ -103,4 +103,29 @@ test("la Arquitecta confirma el plan recalculado (CA-10.4)", async () => {
   await page.getByRole("button", { name: "Confirmar plan" }).click();
   await expect(page.getByText("Plan de cuotas a confirmar")).toBeHidden();
   await expect(page.getByText("$ 180,00").first()).toBeVisible();
+});
+
+test("el cliente crea su cuenta desde el link (CA-15.4)", async () => {
+  const movil = cliente.pages()[0]!;
+  await movil.getByRole("link", { name: "Crear mi cuenta" }).click();
+  await expect(movil.getByLabel("Email")).toHaveValue(`presupuesto-${id}@pruebas.innovarq`);
+  await movil.getByLabel("Contraseña").fill(`clave-presupuesto-${id}`);
+  await movil.getByRole("button", { name: "Confirmar y crear cuenta" }).click();
+  await expect(movil).not.toHaveURL(/\/registro/);
+});
+
+test("con su sesión, acepta después la partida que dejó pendiente (CA-19.1)", async () => {
+  const movil = cliente.pages()[0]!;
+  await movil.goto(new URL(link).pathname);
+  await expect(movil.getByText("Todavía podés aceptar las partidas que quedaron pendientes.")).toBeVisible();
+  await expect(movil.getByRole("checkbox", { name: /Mesa ratona/ })).toBeChecked();
+  await movil.getByRole("checkbox", { name: /Leí y acepto/ }).check();
+  const deslizar = movil.getByRole("slider", { name: "Deslizá para aceptar" });
+  await deslizar.focus();
+  await deslizar.press("End");
+  await expect(movil.getByText(/va a confirmar el plan de pagos/)).toBeVisible();
+  await expect(movil.getByRole("checkbox", { name: /Mesa ratona/ })).toHaveCount(0);
+
+  await page.reload();
+  await expect(page.getByText("El cliente aceptó $ 1.000,00.", { exact: false })).toBeVisible();
 });

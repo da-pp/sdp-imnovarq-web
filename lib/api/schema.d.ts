@@ -1758,6 +1758,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/publico/presupuestos/{token}/partidas/aceptar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Desde el link y con sesión, acepta partidas pendientes y vigentes de un encargo aceptado en parte (CA-19.1)
+         * @description Requiere el permiso `presupuesto-cliente` · `APROBAR` de la matriz (RF-9).
+         */
+        post: operations["PublicoPresupuestosController_aceptarPendientes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/publico/presupuestos/{token}/pedir-cambios": {
         parameters: {
             query?: never;
@@ -2998,6 +3018,8 @@ export interface components {
                 puedeAceptar: boolean;
                 puedePedirCambios: boolean;
                 puedePedirActualizacion: boolean;
+                /** @description Encargo aceptado en parte con partidas pendientes vigentes (CA-19.1); exige sesión */
+                puedeAceptarPendientes: boolean;
             };
         };
         PresupuestoAceptado: {
@@ -12034,6 +12056,98 @@ export interface operations {
                 };
             };
             /** @description `PRESUPUESTO_ANULADO`: El presupuesto fue anulado. `PRESUPUESTO_VENCIDO`: El presupuesto venció. `TRANSICION_INVALIDA`: Transición de estado no permitida. `VERSION_REEMPLAZADA`: Hay una versión más nueva de este presupuesto */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    PublicoPresupuestosController_aceptarPendientes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    aceptaTerminos: boolean;
+                    partidas?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresupuestoAceptado"];
+                };
+            };
+            /** @description `SIN_PARTIDAS_ACEPTADAS`: Elegí al menos una partida. `TERMINOS_REQUERIDOS`: Hay que aceptar los términos. `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `PERMISO_INSUFICIENTE`: Tu acceso no permite aceptar ni pedir cambios. `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `PARTIDA_VENCIDA`: La partida venció. `TRANSICION_INVALIDA`: Transición de estado no permitida */
             409: {
                 headers: {
                     [name: string]: unknown;
