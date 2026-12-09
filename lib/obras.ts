@@ -87,3 +87,34 @@ export function avanceParaCliente(avancePct: string | null): string {
   if (avancePct === null) return "Todavía no arrancó el avance de tu obra";
   return `Tu obra va al ${Math.floor(Number(avancePct))}%`;
 }
+
+/** CA-2.4: solo los campos que cambiaron (el backend registra cada uno en el historial). */
+export function cambiosDeFicha<T extends Record<string, unknown>>(antes: Partial<T>, despues: T): Partial<T> {
+  const cambios: Partial<T> = {};
+  for (const k of Object.keys(despues) as (keyof T)[])
+    if (JSON.stringify(antes[k] ?? null) !== JSON.stringify(despues[k] ?? null)) cambios[k] = despues[k];
+  return cambios;
+}
+
+/** «Plomería, electricidad» → ["Plomería", "electricidad"], sin vacíos ni repetidos. */
+export function listaDeTexto(texto: string): string[] {
+  return [...new Set(texto.split(/[,\n]/).map((t) => t.trim()).filter(Boolean))];
+}
+
+export const NOMBRE_CAMPO_FICHA: Record<string, string> = {
+  direccion: "Dirección",
+  superficieTotal: "Superficie total",
+  superficieIntervenir: "Superficie a intervenir",
+  tipoInmueble: "Tipo de inmueble",
+  piso: "Piso",
+  ascensor: "Ascensor",
+  estructura: "Estructura",
+  estadoPrevio: "Estado previo",
+  servicios: "Servicios",
+  acopio: "Acopio y descarga",
+  horariosPermitidos: "Horarios permitidos",
+  reglamento: "Reglamento del edificio",
+  gremios: "Gremios",
+  permisos: "Permisos",
+  mesesGarantia: "Meses de garantía",
+};

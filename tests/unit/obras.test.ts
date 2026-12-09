@@ -4,6 +4,8 @@ import {
   accionesDisponibles,
   agruparPorAmbiente,
   avanceParaCliente,
+  cambiosDeFicha,
+  listaDeTexto,
   NOMBRE_ESTADO_OBRA,
   NOMBRE_PESTANA,
   progresoChecklist,
@@ -68,5 +70,19 @@ describe("liquidación y lenguaje del cliente", () => {
   it("el avance sin jerga (T027)", () => {
     expect(avanceParaCliente("62.40")).toBe("Tu obra va al 62%");
     expect(avanceParaCliente(null)).toBe("Todavía no arrancó el avance de tu obra");
+  });
+});
+
+describe("edición de la ficha", () => {
+  it("manda solo lo que cambió (CA-2.4)", () => {
+    const antes = { piso: "3", gremios: ["Plomería"], ascensor: null };
+    expect(cambiosDeFicha(antes, { piso: "3", gremios: ["Plomería", "Gas"], ascensor: null })).toEqual({
+      gremios: ["Plomería", "Gas"],
+    });
+    expect(cambiosDeFicha(antes, { piso: "3", gremios: ["Plomería"], ascensor: null })).toEqual({});
+  });
+
+  it("arma listas desde texto", () => {
+    expect(listaDeTexto(" Plomería, electricidad,\nPlomería, ")).toEqual(["Plomería", "electricidad"]);
   });
 });
