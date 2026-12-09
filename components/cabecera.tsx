@@ -28,17 +28,17 @@ export function Cabecera() {
   ];
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-4 bg-tinta px-6 py-4 text-marfil">
+    <header className="flex flex-wrap items-center justify-between gap-4 bg-tinta px-6 py-2 text-marfil">
       <Link href="/" className="etiqueta text-salvia">
         Innovarq
       </Link>
-      <nav aria-label="Principal" className="flex items-center gap-6">
+      <nav aria-label="Principal" className="flex flex-wrap items-center gap-x-6">
         {enlaces.map((e) => (
           <Link
             key={e.href}
             href={e.href}
             aria-current={e.activo ? "page" : undefined}
-            className="etiqueta text-marfil/60 hover:text-marfil aria-[current=page]:text-marfil"
+            className="etiqueta inline-flex min-h-11 items-center whitespace-nowrap text-marfil/60 hover:text-marfil aria-[current=page]:text-marfil"
           >
             {e.texto}
           </Link>
@@ -49,7 +49,7 @@ export function Cabecera() {
             await cerrar();
             router.replace("/login");
           }}
-          className="etiqueta text-marfil/60 hover:text-salvia-hover"
+          className="etiqueta inline-flex min-h-11 items-center whitespace-nowrap text-marfil/60 hover:text-salvia-hover"
         >
           Cerrar sesión
         </button>
