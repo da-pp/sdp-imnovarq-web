@@ -23,6 +23,9 @@ export function gestionaCobros(perfil: Perfil): boolean {
 /** Spec 005: las obras del estudio (cada perfil ve las suyas) y el tablero de la Arquitecta. */
 export const PERFILES_OBRAS: readonly Perfil[] = ["ARQUITECTA", "ADMINISTRACION", "DISENADOR", "CONTRATISTA"];
 export const PERFILES_DASHBOARD: readonly Perfil[] = ["ARQUITECTA"];
+/** Spec 006: la semana de todas las obras y la agenda del contratista (CA-6.5, RF-10). */
+export const PERFILES_SEMANA: readonly Perfil[] = ["ARQUITECTA"];
+export const PERFILES_MI_AGENDA: readonly Perfil[] = ["CONTRATISTA"];
 
 export type CampoPerfil = "nombre" | "apellido" | "telefono" | "matricula";
 
@@ -38,6 +41,7 @@ export function inicioPorPerfil(perfil: Perfil): string {
   if (perfil === "SISTEMA") return "/sistema/usuarios";
   if (perfil === "ARQUITECTA") return "/agenda";
   if (perfil === "ADMINISTRACION") return "/clientes";
+  if (perfil === "CONTRATISTA") return "/mi-agenda";
   return "/perfil";
 }
 
