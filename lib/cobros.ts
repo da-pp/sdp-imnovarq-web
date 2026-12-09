@@ -1,4 +1,4 @@
-import type { CuotaCobro, EstadoComprobante, EstadoCuota } from "./api/tipos";
+import type { CuotaCobro, DisparadorTipo, EstadoComprobante, EstadoCuota } from "./api/tipos";
 import { aCentavos, aDecimalApi, deCentavos } from "./presupuestos";
 
 // Spec 004: reglas de pantalla de cobros. Espejo de la máquina de estados del
@@ -104,3 +104,26 @@ export function agruparPorCuota<C extends { cuota: { id: string }; montoDeclarad
 
 /** Monto de la API → texto editable con coma decimal ("1000.50" → "1000,50"). */
 export const montoEditable = (m: string) => m.replace(".", ",");
+
+type CuotaDelPlan = { numero: number; monto: string; disparadorTipo: DisparadorTipo | (string & {}); disparadorValor?: unknown };
+
+/**
+ * RF-7: el plan en curso completo para la API. Las cuotas que ya no se
+ * editan (pagadas o en validación) conservan su número; las editadas ocupan
+ * los números libres, en el orden en que están en pantalla.
+ */
+export function planConFijas(fijas: CuotaDelPlan[], editadas: CuotaDelPlan[]) {
+  const total = fijas.length + editadas.length;
+  const porNumero = new Map(fijas.map((c) => [c.numero, c]));
+  const pendientes = [...editadas];
+  const plan: { numero: number; monto: string; disparadorTipo: string; disparadorValor?: Record<string, unknown> }[] = [];
+  for (let n = 1; plan.length < total; n++) {
+    const c = porNumero.get(n) ?? pendientes.shift();
+    if (!c) break;
+    const valor = c.disparadorValor as Record<string, unknown> | null | undefined;
+    plan.push({ numero: n, monto: c.monto, disparadorTipo: c.disparadorTipo, ...(valor ? { disparadorValor: valor } : {}) });
+  }
+  return plan;
+}
+
+export const sumaDeMontos = (montos: string[]) => deCentavos(montos.reduce((s, m) => s + aCentavos(m), 0n));

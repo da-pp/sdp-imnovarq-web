@@ -116,6 +116,11 @@ export function Seguimiento() {
       ) : null}
 
       <div className="flex flex-wrap gap-3">
+        {p.estado === "ACEPTADO" ? (
+          <Link href={`/presupuestos/${p.id}/pagos`} className="etiqueta inline-flex min-h-11 items-center border border-tinta px-6 py-3 hover:border-salvia hover:text-salvia">
+            Pagos y plan en curso
+          </Link>
+        ) : null}
         {p.estado === "BORRADOR" ? (
           <Boton cargando={ocupado === "enviar"} onClick={() => void enviar()}>
             Enviar al cliente

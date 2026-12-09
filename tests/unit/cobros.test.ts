@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   admiteComprobante,
   agruparPorCuota,
+  planConFijas,
+  sumaDeMontos,
   admiteHitoCumplido,
   admitePagoManual,
   archivoDeComprobanteInvalido,
@@ -123,5 +125,31 @@ describe("agruparPorCuota", () => {
       ["c1", ["a", "c"], "1000.50", "2031-03-05"],
       ["c2", ["b"], "10.00", "2031-03-01"],
     ]);
+  });
+});
+
+describe("planConFijas", () => {
+  it("las cuotas fijas conservan su número y las editadas ocupan los huecos, en orden (RF-7)", () => {
+    const fijas = [
+      { numero: 1, monto: "100.00", disparadorTipo: "AL_ACEPTAR" as const, disparadorValor: null },
+      { numero: 3, monto: "50.00", disparadorTipo: "HITO_EVENTO" as const, disparadorValor: { hito: "Obra gruesa" } },
+    ];
+    const editadas = [
+      { numero: 99, monto: "20.00", disparadorTipo: "FECHA" as const, disparadorValor: { fecha: "2031-01-01" } },
+      { numero: 99, monto: "30.00", disparadorTipo: "FECHA" as const, disparadorValor: { fecha: "2031-02-01" } },
+    ];
+    expect(planConFijas(fijas, editadas).map((c) => [c.numero, c.monto])).toEqual([
+      [1, "100.00"],
+      [2, "20.00"],
+      [3, "50.00"],
+      [4, "30.00"],
+    ]);
+    expect(planConFijas(fijas, editadas)[0]).not.toHaveProperty("disparadorValor");
+  });
+});
+
+describe("sumaDeMontos", () => {
+  it("suma exacta en centavos", () => {
+    expect(sumaDeMontos(["0.10", "0.20", "1000.05"])).toBe("1000.35");
   });
 });
