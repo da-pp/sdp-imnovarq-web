@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 import { HistorialEstados } from "@/components/obras/historial-estados";
+import { HitosDeCobro } from "@/components/obras/hitos-cobro";
+import { LineaDeTiempoObra } from "@/components/obras/linea-de-tiempo";
 import { Aviso } from "@/components/ui/aviso";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { pedir } from "@/lib/api/errores";
@@ -126,6 +128,18 @@ export function Carpeta() {
 
           {esArquitecta || usuario?.perfil === "ADMINISTRACION" ? <PanelEstado obra={obra} alCambiar={recargar} /> : null}
           <HistorialEstados key={obra.version} obraId={obra.id} />
+        </div>
+      ) : pestana === "CRONOGRAMA" ? (
+        <div className="flex flex-col gap-6">
+          {esArquitecta ? (
+            <p>
+              <Link href={`/obras/${id}/cronograma`} className="underline underline-offset-4">
+                Abrir el Gantt de la obra
+              </Link>
+            </p>
+          ) : null}
+          <LineaDeTiempoObra obraId={obra.id} />
+          {esArquitecta || usuario?.perfil === "ADMINISTRACION" ? <HitosDeCobro obraId={obra.id} /> : null}
         </div>
       ) : pestana === "PAGOS" && obra.presupuestoId && esArquitecta ? (
         <p>
