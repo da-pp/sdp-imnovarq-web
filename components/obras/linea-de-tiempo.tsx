@@ -40,7 +40,7 @@ export function LineaDeTiempoObra({ obraId }: { obraId: string }) {
       <ol aria-label="Etapas de la obra" className="flex flex-col border-l border-tinta/30">
         {datos.etapas.map((e) => (
           <li key={e.id} className="relative flex flex-col gap-1 pb-6 pl-6">
-            <span aria-hidden className="absolute top-1.5 -left-1.5 size-3 rounded-full bg-salvia" />
+            <span aria-hidden className="absolute top-1.5 -left-1.5 size-3 rotate-45 bg-salvia" />
             <h3 className="font-medium">{e.nombre}</h3>
             <p className="text-sm text-tinta/70">
               {e.inicio ? `Del ${diaParaMostrar(e.inicio)} al ${diaParaMostrar(e.fin)}` : "Fechas a definir"}

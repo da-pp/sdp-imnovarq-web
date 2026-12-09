@@ -259,7 +259,7 @@ export function Gantt({ gantt, feriados, seleccionada, alSeleccionar, alCambiar,
                           onPointerDown={(e) => empezar(e, t.id, "enlazar")}
                           onPointerMove={mover}
                           onPointerUp={(e) => soltar(e, t)}
-                          className="absolute top-2 right-0.5 size-2.5 cursor-crosshair rounded-full bg-marfil"
+                          className="absolute top-2.5 right-1 size-2 rotate-45 cursor-crosshair bg-marfil"
                         />
                       </>
                     ) : null}
