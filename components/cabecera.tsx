@@ -25,7 +25,10 @@ export function Cabecera() {
       : []),
     ...(PERFILES_DASHBOARD.includes(usuario.perfil) ? [{ href: "/dashboard", texto: "Tablero", activo: ruta.startsWith("/dashboard") }] : []),
     ...(PERFILES_OBRAS.includes(usuario.perfil) ? [{ href: "/obras", texto: "Obras", activo: ruta.startsWith("/obras") }] : []),
-    ...(PERFILES_PORTAL.includes(usuario.perfil) ? [{ href: "/mi-obra/pagos", texto: "Mis pagos", activo: ruta.startsWith("/mi-obra") }] : []),
+    ...(PERFILES_PORTAL.includes(usuario.perfil) ? [
+          { href: "/mi-obra/checklist", texto: "Datos de mi obra", activo: ruta.startsWith("/mi-obra/checklist") },
+          { href: "/mi-obra/pagos", texto: "Mis pagos", activo: ruta.startsWith("/mi-obra/pagos") },
+        ] : []),
     ...(PERFILES_COBROS.includes(usuario.perfil) ? [{ href: "/administracion/cobros", texto: "Cobros", activo: ruta.startsWith("/administracion") }] : []),
     ...(PERFILES_SISTEMA.includes(usuario.perfil) ? [{ href: "/sistema/usuarios", texto: "Sistema", activo: ruta.startsWith("/sistema") }] : []),
     { href: "/perfil", texto: "Mi perfil", activo: ruta.startsWith("/perfil") },
