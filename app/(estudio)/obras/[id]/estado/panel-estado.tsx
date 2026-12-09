@@ -8,7 +8,10 @@ import { AreaTexto } from "@/components/ui/campo";
 import { Deslizar } from "@/components/ui/deslizar";
 import { ErrorApi, mensajeDeError, pedir } from "@/lib/api/errores";
 import type { CarpetaObra, CondicionesInicio, LiquidacionCancelacion } from "@/lib/api/tipos";
-import { accionesDisponibles, enlaceDeCondicion, textoSaldo } from "@/lib/obras";
+import { abrirArchivo } from "@/components/cobros/abrir-archivo";
+import { diaParaMostrar } from "@/lib/cobros";
+import { accionesDisponibles, enlaceDeCondicion, pendienteDeLiquidacion, textoSaldo } from "@/lib/obras";
+import { RegistrarDevolucion } from "./registrar-devolucion";
 import { montoParaMostrar } from "@/lib/presupuestos";
 import { useSesion } from "@/lib/sesion/sesion";
 import { fechaHora } from "@/lib/textos";
@@ -183,6 +186,7 @@ function Liquidacion({ obraId }: { obraId: string }) {
   );
   const { datos, error, recargar } = useCarga(cargar);
   const [falla, setFalla] = useState<string | null>(null);
+  const [devolviendo, setDevolviendo] = useState<LiquidacionCancelacion["moneda"] | null>(null);
 
   async function confirmar(moneda: LiquidacionCancelacion["moneda"]) {
     setFalla(null);
@@ -216,9 +220,46 @@ function Liquidacion({ obraId }: { obraId: string }) {
             <dt className="font-medium">{textoSaldo(l.sentido)}</dt>
             <dd className="text-right font-medium tabular-nums">{montoParaMostrar(l.saldo.replace("-", ""), l.moneda)}</dd>
           </dl>
+          {l.estado === "SALDADA" ? <p className="text-sm text-salvia">Saldado {fechaHora(l.saldadaEn)}</p> : null}
+          {l.devolucion ? (
+            <p className="text-sm">
+              Devuelto el {diaParaMostrar(l.devolucion.fecha)} ({l.devolucion.medio === "EFECTIVO" ? "efectivo" : "transferencia"}).{" "}
+              <Boton
+                variante="texto"
+                onClick={() => {
+                  const id = l.devolucion!.id;
+                  void abrirArchivo(() => api.GET("/devoluciones/{id}/pdf", { params: { path: { id } }, parseAs: "blob" })).catch((e) =>
+                    setFalla(mensajeDeError(e)),
+                  );
+                }}
+              >
+                Constancia {l.devolucion.numero}
+              </Boton>
+            </p>
+          ) : null}
           {l.estado === "CONFIRMADA" ? (
-            <p className="text-sm text-salvia">Confirmado {fechaHora(l.confirmadoEn)}</p>
-          ) : esAdministracion ? (
+            <>
+              <p className="text-sm text-salvia">Confirmado {fechaHora(l.confirmadoEn)}</p>
+              <p className="text-sm text-tinta/70">{pendienteDeLiquidacion(l)}</p>
+              {esAdministracion && l.sentido === "DEVOLVER" ? (
+                devolviendo === l.moneda ? (
+                  <RegistrarDevolucion
+                    obraId={obraId}
+                    liquidacion={l}
+                    alCerrar={() => setDevolviendo(null)}
+                    alRegistrar={async () => {
+                      setDevolviendo(null);
+                      await recargar();
+                    }}
+                  />
+                ) : (
+                  <Boton variante="secundario" className="self-start" onClick={() => setDevolviendo(l.moneda)}>
+                    Registrar la devolución
+                  </Boton>
+                )
+              ) : null}
+            </>
+          ) : l.estado === "SALDADA" ? null : esAdministracion ? (
             <Deslizar etiqueta={`Deslizá para confirmar el saldo en ${l.moneda}`} alConfirmar={() => void confirmar(l.moneda)} />
           ) : (
             <p className="text-sm text-tinta/60">Pendiente de confirmación de Administración.</p>

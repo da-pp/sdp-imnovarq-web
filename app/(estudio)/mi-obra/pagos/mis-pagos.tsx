@@ -38,7 +38,8 @@ export function MisPagos() {
   const clientes = useCarga(cargarClientes);
   const [elegido, setElegido] = useState<string | null>(null);
 
-  if (clientes.cargando && !clientes.datos) return <p role="status">Cargando…</p>;
+  if (clientes.cargando && !clientes.datos)
+    return <p role="status">Cargando…</p>;
   if (clientes.error) return <Aviso>{clientes.error}</Aviso>;
   const lista = clientes.datos ?? [];
   if (!lista.length)
@@ -83,6 +84,7 @@ function CuentaDelCliente({ clienteId }: { clienteId: string }) {
     [api, clienteId],
   );
   const { datos, error, cargando, recargar } = useCarga(cargar);
+  const [falla, setFalla] = useState<string | null>(null);
 
   if (cargando && !datos) return <p role="status">Cargando…</p>;
   if (error) return <Aviso>{error}</Aviso>;
@@ -90,7 +92,6 @@ function CuentaDelCliente({ clienteId }: { clienteId: string }) {
 
   return (
     <div className="flex flex-col gap-8">
-
       {datos.saldos.length ? (
         <dl aria-label="Saldos" className="grid gap-4 sm:grid-cols-2">
           {datos.saldos.map((s) => (
@@ -121,6 +122,45 @@ function CuentaDelCliente({ clienteId }: { clienteId: string }) {
           pista="Cuando aceptes un presupuesto, acá vas a ver su plan de pagos."
         />
       )}
+
+      {datos.devoluciones.length ? (
+        <section
+          aria-label="Devoluciones"
+          className="flex flex-col gap-2 border p-4"
+        >
+          <h2 className="etiqueta text-tinta/60">Te devolvimos</h2>
+          <ul className="flex flex-col gap-2">
+            {datos.devoluciones.map((d) => (
+              <li
+                key={d.id}
+                className="flex flex-wrap items-center justify-between gap-2 text-sm"
+              >
+                <span>
+                  {diaParaMostrar(d.fecha)} ·{" "}
+                  <span className="tabular-nums">
+                    {montoParaMostrar(d.monto, d.moneda)}
+                  </span>{" "}
+                  por la cancelación de la obra
+                </span>
+                <Boton
+                  variante="texto"
+                  onClick={() =>
+                    void abrirArchivo(() =>
+                      api.GET("/devoluciones/{id}/pdf", {
+                        params: { path: { id: d.id } },
+                        parseAs: "blob",
+                      }),
+                    ).catch((e) => setFalla(mensajeDeError(e)))
+                  }
+                >
+                  Constancia {d.numero}
+                </Boton>
+              </li>
+            ))}
+          </ul>
+          <Aviso>{falla}</Aviso>
+        </section>
+      ) : null}
 
       {datos.presupuestos.map((p) => (
         <section

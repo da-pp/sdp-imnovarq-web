@@ -82,6 +82,21 @@ export function textoSaldo(sentido: "DEVOLVER" | "COBRAR" | "SALDADO"): string {
   return "Sin saldo";
 }
 
+/**
+ * T036: qué falta para saldar una liquidación confirmada. Si el cliente
+ * debe, paga la cuota «Saldo por cancelación»; si el estudio devuelve,
+ * Administración registra la devolución.
+ */
+export function pendienteDeLiquidacion(l: {
+  estado: "PROPUESTA" | "CONFIRMADA" | "SALDADA";
+  sentido: "DEVOLVER" | "COBRAR" | "SALDADO";
+}): string | null {
+  if (l.estado !== "CONFIRMADA") return null;
+  return l.sentido === "COBRAR"
+    ? "Se generó la cuota «Saldo por cancelación»: el cliente la paga desde Mis pagos."
+    : "Falta registrar la devolución al cliente.";
+}
+
 /** T027: el avance contado al cliente, sin jerga. */
 export function avanceParaCliente(avancePct: string | null): string {
   if (avancePct === null) return "Todavía no arrancó el avance de tu obra";

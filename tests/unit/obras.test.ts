@@ -11,6 +11,7 @@ import {
   NOMBRE_ESTADO_OBRA,
   NOMBRE_PESTANA,
   progresoChecklist,
+  pendienteDeLiquidacion,
   textoSaldo,
   validarCompletado,
   validarFranja,
@@ -67,6 +68,13 @@ describe("liquidación y lenguaje del cliente", () => {
     expect(textoSaldo("DEVOLVER")).toBe("A devolver al cliente");
     expect(textoSaldo("COBRAR")).toBe("A cobrar al cliente");
     expect(textoSaldo("SALDADO")).toBe("Sin saldo");
+  });
+
+  it("dice qué falta para saldar (T036)", () => {
+    expect(pendienteDeLiquidacion({ estado: "CONFIRMADA", sentido: "COBRAR" })).toContain("Saldo por cancelación");
+    expect(pendienteDeLiquidacion({ estado: "CONFIRMADA", sentido: "DEVOLVER" })).toBe("Falta registrar la devolución al cliente.");
+    expect(pendienteDeLiquidacion({ estado: "SALDADA", sentido: "DEVOLVER" })).toBeNull();
+    expect(pendienteDeLiquidacion({ estado: "PROPUESTA", sentido: "COBRAR" })).toBeNull();
   });
 
   it("el avance sin jerga (T027)", () => {

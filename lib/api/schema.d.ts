@@ -2623,10 +2623,50 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Administración confirma el saldo propuesto de una moneda (CA-7.2); repetir no cambia nada
+         * Administración confirma el saldo propuesto de una moneda (CA-7.2): si el cliente debe, se crea la cuota «Saldo por cancelación»; con saldo cero queda saldada (T036). Repetir no cambia nada
          * @description Requiere el permiso `comprobantes-recibos` · `APROBAR` de la matriz (RF-9).
          */
         post: operations["CancelacionController_confirmar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/obras/{id}/liquidacion-cancelacion/devolucion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Administración registra la devolución del saldo a favor del cliente, por el total: la liquidación queda saldada y se emite la constancia DEV-AAAA-NNNN (T036)
+         * @description Requiere el permiso `comprobantes-recibos` · `APROBAR` de la matriz (RF-9).
+         */
+        post: operations["CancelacionController_devolver"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/devoluciones/{id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Descarga la constancia de devolución (T036): el estudio y el cliente dueño
+         * @description Requiere el permiso `comprobantes-recibos` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["DevolucionesController_pdf"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4184,6 +4224,22 @@ export interface components {
         EstadoDeCuenta: {
             /** Format: uuid */
             clienteId: string;
+            /** @description Saldos devueltos por obras canceladas (005, T036) */
+            devoluciones: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                obraId: string;
+                numero: string;
+                /** @description Decimal exacto con 2 decimales, como texto */
+                monto: string;
+                /** @enum {string} */
+                moneda: "ARS" | "USD";
+                /** @enum {string} */
+                medio: "TRANSFERENCIA" | "EFECTIVO";
+                /** Format: date */
+                fecha: string;
+            }[];
             presupuestos: {
                 /** Format: uuid */
                 id: string;
@@ -4392,6 +4448,21 @@ export interface components {
                 enlace: string;
             }[];
         };
+        Devolucion: {
+            /** Format: uuid */
+            id: string;
+            /** @description DEV-AAAA-NNNN */
+            numero: string;
+            monto: string;
+            /** @enum {string} */
+            moneda: "ARS" | "USD";
+            /** @enum {string} */
+            medio: "TRANSFERENCIA" | "EFECTIVO";
+            /** Format: date */
+            fecha: string;
+            /** Format: date-time */
+            registradaEn: string;
+        };
         LiquidacionCancelacion: {
             /** Format: uuid */
             id: string;
@@ -4406,9 +4477,17 @@ export interface components {
             /** @enum {string} */
             sentido: "DEVOLVER" | "COBRAR" | "SALDADO";
             /** @enum {string} */
-            estado: "PROPUESTA" | "CONFIRMADA";
+            estado: "PROPUESTA" | "CONFIRMADA" | "SALDADA";
             /** Format: date-time */
             confirmadoEn: string | null;
+            /**
+             * Format: uuid
+             * @description Cuota «Saldo por cancelación» si el cliente debe (T036)
+             */
+            cuotaId: string | null;
+            /** Format: date-time */
+            saldadaEn: string | null;
+            devolucion: components["schemas"]["Devolucion"] | null;
         };
         LiquidacionesCancelacion: components["schemas"]["LiquidacionCancelacion"][];
         ListaObras: {
@@ -17567,6 +17646,178 @@ export interface operations {
                 };
             };
             /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    CancelacionController_devolver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** @enum {string} */
+                    moneda: "ARS" | "USD";
+                    /** @enum {string} */
+                    medio: "TRANSFERENCIA" | "EFECTIVO";
+                    /** Format: date */
+                    fecha: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiquidacionCancelacion"];
+                };
+            };
+            /** @description `ARCHIVO_INVALIDO`: El archivo debe ser una imagen o un PDF de hasta 10 MB. `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    DevolucionesController_pdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description La constancia de devolución en PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
             403: {
                 headers: {
                     [name: string]: unknown;
