@@ -52,3 +52,36 @@ export type TipoInmueble = NonNullable<Relevamiento["tipoInmueble"]>;
 export type Archivo = Esquemas["Archivo"];
 export type Prellenado = Esquemas["PrellenadoRegistroCliente"];
 export type CambiosRelevamiento = NonNullable<paths["/relevamientos/{id}"]["patch"]["requestBody"]>["content"]["application/json"];
+
+// ─── Spec 003: catálogo y presupuestos ──────────────────────────────────────
+export type Rubro = Esquemas["Rubro"];
+export type ItemCatalogo = Esquemas["ItemCatalogo"];
+export type VistaPreviaAumento = Esquemas["VistaPreviaAumento"];
+export type AumentoMasivo = Esquemas["AumentoMasivo"];
+export type CampoAumento = VistaPreviaAumento["ejemplos"][number]["campo"];
+export type Clausula = Esquemas["Clausula"];
+export type Plantilla = Esquemas["Plantilla"];
+export type Presupuesto = Esquemas["Presupuesto"];
+export type EstadoPresupuesto = Presupuesto["estado"];
+export type TipoPresupuesto = Presupuesto["tipo"];
+export type Moneda = Presupuesto["moneda"];
+export type AmbientePresupuestoVista = Presupuesto["ambientes"][number];
+export type ItemPresupuestoVista = AmbientePresupuestoVista["items"][number];
+export type Partida = Esquemas["Partida"];
+export type CuotaPlan = Esquemas["CuotaPlan"];
+export type DisparadorTipo = CuotaPlan["disparadorTipo"];
+export type ClausulaPresupuesto = Presupuesto["clausulas"][number];
+export type ResumenPresupuesto = Esquemas["ResumenPresupuesto"];
+export type PresupuestoCliente = Esquemas["PresupuestoCliente"];
+export type PresupuestoPublico = Esquemas["PresupuestoPublico"];
+export type PresupuestoAceptado = Esquemas["PresupuestoAceptado"];
+export type EnvioPresupuesto = Esquemas["EnvioPresupuesto"];
+export type ComparacionVersiones = Esquemas["ComparacionVersiones"];
+export type AltaPresupuesto = NonNullable<paths["/presupuestos"]["post"]["requestBody"]>["content"]["application/json"];
+export type OrigenPresupuesto = AltaPresupuesto["origen"];
+export type AltaItemPresupuesto = NonNullable<
+  paths["/presupuestos/{id}/ambientes/{ambienteId}/items"]["post"]["requestBody"]
+>["content"]["application/json"];
+export type CambiosItem = NonNullable<paths["/presupuestos/{id}/items/{itemId}"]["patch"]["requestBody"]>["content"]["application/json"];
+export type CambiosPresupuesto = NonNullable<paths["/presupuestos/{id}"]["patch"]["requestBody"]>["content"]["application/json"];
+export type CuotaEditable = NonNullable<paths["/presupuestos/{id}/cuotas"]["put"]["requestBody"]>["content"]["application/json"]["cuotas"][number];

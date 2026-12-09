@@ -83,6 +83,11 @@ jobs:
       REDIS_URL: redis://localhost:6379
       JWT_ACCESS_SECRET: secreto-de-ci-web-con-al-menos-32-caracteres
       WEB_URL: http://localhost:3000
+      # La suite entera sale de una IP y pasa los límites por minuto; los 429
+      # se prueban en los e2e del backend.
+      THROTTLE_LIMITE_GENERAL: "100000"
+      THROTTLE_LIMITE_AUTH: "100000"
+      THROTTLE_LIMITE_LINK: "100000"
       # Web
       NEXT_PUBLIC_API_URL: http://localhost:3001/api/v1
       BACKEND_DIR: backend

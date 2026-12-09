@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { PERFILES_AGENDA, PERFILES_CLIENTES, PERFILES_SISTEMA } from "@/lib/perfiles";
+import { PERFILES_AGENDA, PERFILES_CLIENTES, PERFILES_PRESUPUESTOS, PERFILES_SISTEMA } from "@/lib/perfiles";
 import { useSesion } from "@/lib/sesion/sesion";
 
 /** Barra superior de las áreas con sesión. */
@@ -17,22 +17,28 @@ export function Cabecera() {
     ...(PERFILES_CLIENTES.includes(usuario.perfil)
       ? [{ href: "/clientes", texto: "Clientes", activo: ruta.startsWith("/clientes") || ruta.startsWith("/relevamientos") }]
       : []),
+    ...(PERFILES_PRESUPUESTOS.includes(usuario.perfil)
+      ? [
+          { href: "/presupuestos", texto: "Presupuestos", activo: ruta.startsWith("/presupuestos") },
+          { href: "/catalogo", texto: "Catálogo", activo: ruta.startsWith("/catalogo") },
+        ]
+      : []),
     ...(PERFILES_SISTEMA.includes(usuario.perfil) ? [{ href: "/sistema/usuarios", texto: "Sistema", activo: ruta.startsWith("/sistema") }] : []),
     { href: "/perfil", texto: "Mi perfil", activo: ruta.startsWith("/perfil") },
   ];
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-4 bg-tinta px-6 py-4 text-marfil">
+    <header className="flex flex-wrap items-center justify-between gap-4 bg-tinta px-6 py-2 text-marfil">
       <Link href="/" className="etiqueta text-salvia">
         Innovarq
       </Link>
-      <nav aria-label="Principal" className="flex items-center gap-6">
+      <nav aria-label="Principal" className="flex flex-wrap items-center gap-x-6">
         {enlaces.map((e) => (
           <Link
             key={e.href}
             href={e.href}
             aria-current={e.activo ? "page" : undefined}
-            className="etiqueta text-marfil/60 hover:text-marfil aria-[current=page]:text-marfil"
+            className="etiqueta inline-flex min-h-11 items-center whitespace-nowrap text-marfil/60 hover:text-marfil aria-[current=page]:text-marfil"
           >
             {e.texto}
           </Link>
@@ -43,7 +49,7 @@ export function Cabecera() {
             await cerrar();
             router.replace("/login");
           }}
-          className="etiqueta text-marfil/60 hover:text-salvia-hover"
+          className="etiqueta inline-flex min-h-11 items-center whitespace-nowrap text-marfil/60 hover:text-salvia-hover"
         >
           Cerrar sesión
         </button>

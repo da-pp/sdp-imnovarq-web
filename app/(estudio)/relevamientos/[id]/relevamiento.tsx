@@ -59,6 +59,12 @@ export function DetalleRelevamiento() {
       <header className="pb-2">
         <h1 className="text-3xl sm:text-4xl">{r.direccion}</h1>
         <p className="mt-1 text-sm text-tinta/55">Relevamiento del {fechaHora(r.createdAt)}</p>
+        <Link
+          href={`/presupuestos/nuevo?cliente=${r.clienteId}&relevamiento=${r.id}`}
+          className="etiqueta mt-3 inline-flex min-h-11 items-center border border-tinta px-5 py-3 hover:border-salvia hover:text-salvia"
+        >
+          Presupuestar este relevamiento
+        </Link>
       </header>
 
       <Inmueble r={r} alGuardar={guardar} />

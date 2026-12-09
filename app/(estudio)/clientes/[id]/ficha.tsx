@@ -35,6 +35,7 @@ const NOMBRE_EVENTO: Record<EventoLineaDeTiempo["tipo"], string> = {
 
 function enlaceEvento(e: EventoLineaDeTiempo): string | null {
   if (e.tipo === "RELEVAMIENTO") return `/relevamientos/${e.id}`;
+  if (e.tipo === "PRESUPUESTO") return `/presupuestos/${e.id}`;
   if (e.tipo === "CITA") return `/agenda?vista=dia&fecha=${claveDia(new Date(e.fecha))}`;
   return null;
 }
@@ -103,6 +104,9 @@ export function FichaDeCliente() {
                 </Link>
                 <Link href={`/relevamientos/nuevo?cliente=${ficha.id}`} className="etiqueta inline-flex min-h-11 items-center border border-tinta px-5 py-3 hover:border-salvia hover:text-salvia">
                   Nuevo relevamiento
+                </Link>
+                <Link href={`/presupuestos/nuevo?cliente=${ficha.id}`} className="etiqueta inline-flex min-h-11 items-center border border-tinta px-5 py-3 hover:border-salvia hover:text-salvia">
+                  Nuevo presupuesto
                 </Link>
               </>
             ) : null}

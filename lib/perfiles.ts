@@ -9,6 +9,8 @@ export const PERFILES_SISTEMA: readonly Perfil[] = ["SISTEMA", "ARQUITECTA"];
 /** Spec 002: la lista de clientes (Administración, solo la ficha) y la agenda con los relevamientos. */
 export const PERFILES_CLIENTES: readonly Perfil[] = ["ARQUITECTA", "ADMINISTRACION"];
 export const PERFILES_AGENDA: readonly Perfil[] = ["ARQUITECTA"];
+/** Spec 003: catálogo, plantillas y armado de presupuestos, con costos y margen. */
+export const PERFILES_PRESUPUESTOS: readonly Perfil[] = ["ARQUITECTA"];
 
 export type CampoPerfil = "nombre" | "apellido" | "telefono" | "matricula";
 
