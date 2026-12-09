@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SelectorCliente } from "@/app/(estudio)/agenda/selector-cliente";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { Aviso } from "@/components/ui/aviso";
@@ -29,7 +30,7 @@ export function Seguimiento() {
   const [error, setError] = useState<string | null>(null);
   const [envio, setEnvio] = useState<EnvioPresupuesto | null>(null);
   const [ocupado, setOcupado] = useState<string | null>(null);
-  const [panel, setPanel] = useState<"anular" | "plantilla" | "versiones" | null>(null);
+  const [panel, setPanel] = useState<"anular" | "plantilla" | "versiones" | "duplicar" | null>(null);
 
   async function accion(nombre: string, f: () => Promise<void>) {
     setOcupado(nombre);
@@ -157,11 +158,7 @@ export function Seguimiento() {
             Regenerar a precios actuales
           </Boton>
         ) : null}
-        <Boton
-          variante="secundario"
-          cargando={ocupado === "duplicar"}
-          onClick={() => void irA("duplicar", () => pedir(api.POST("/presupuestos/{id}/duplicar", { params: { path: { id: p.id } }, body: {} })))}
-        >
+        <Boton variante="secundario" onClick={() => setPanel(panel === "duplicar" ? null : "duplicar")}>
           Duplicar
         </Boton>
         <Boton variante="texto" onClick={() => setPanel(panel === "plantilla" ? null : "plantilla")}>
@@ -195,10 +192,47 @@ export function Seguimiento() {
       ) : null}
 
       <Aviso>{error}</Aviso>
+      {panel === "duplicar" ? (
+        <Duplicar
+          ocupado={ocupado === "duplicar"}
+          alCerrar={() => setPanel(null)}
+          alDuplicar={(clienteId) =>
+            void irA("duplicar", () =>
+              pedir(api.POST("/presupuestos/{id}/duplicar", { params: { path: { id: p.id } }, body: clienteId ? { clienteId } : {} })),
+            )
+          }
+        />
+      ) : null}
       {panel === "anular" ? <Anular alCerrar={() => setPanel(null)} /> : null}
       {panel === "plantilla" ? <ComoPlantilla alCerrar={() => setPanel(null)} /> : null}
       {panel === "versiones" ? <Versiones /> : null}
     </section>
+  );
+}
+
+/** CA-11.1: copia en Borrador para el mismo cliente o para otro. */
+function Duplicar({ ocupado, alCerrar, alDuplicar }: { ocupado: boolean; alCerrar: () => void; alDuplicar: (clienteId?: string) => void }) {
+  const [cliente, setCliente] = useState<{ id: string; nombre: string } | null>(null);
+  return (
+    <form
+      aria-label="Duplicar el presupuesto"
+      className="flex max-w-xl flex-col gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        alDuplicar(cliente?.id);
+      }}
+    >
+      <SelectorCliente valor={cliente} alElegir={setCliente} />
+      <p className="text-sm text-tinta/60">{cliente ? `La copia queda para ${cliente.nombre}.` : "Sin elegir, la copia queda para el mismo cliente."}</p>
+      <div className="flex gap-3">
+        <Boton type="submit" cargando={ocupado}>
+          Duplicar
+        </Boton>
+        <Boton type="button" variante="secundario" onClick={alCerrar}>
+          Cancelar
+        </Boton>
+      </div>
+    </form>
   );
 }
 

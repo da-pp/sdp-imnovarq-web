@@ -115,7 +115,7 @@ function Ambiente({
   alError: (e: string | null) => void;
 }) {
   const { api } = useSesion();
-  const { p, editable, ejecutar } = useEditor();
+  const { p, rubros, editable, ejecutar } = useEditor();
   const [libre, setLibre] = useState(false);
   const [editando, setEditando] = useState<string | null>(null);
   const totales = p.totales.porAmbiente.find((x) => x.id === a.id);
@@ -265,7 +265,7 @@ function Ambiente({
           />
         ) : (
           <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_auto]">
-            <BuscadorItems alElegir={(i) => void agregarDelCatalogo(i.id)} />
+            <BuscadorItems rubros={rubros} alElegir={(i) => void agregarDelCatalogo(i.id)} />
             <Boton variante="secundario" onClick={() => setLibre(true)}>
               Ítem libre
             </Boton>
