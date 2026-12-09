@@ -234,3 +234,24 @@ export function moverItem(orden: Orden, itemId: string, destinoId: string, indic
     return { ...a, items };
   });
 }
+
+type DatosDeSeleccion = {
+  tipo: TipoPresupuesto;
+  partidas: { id: string; precio: string; estado: "PENDIENTE" | "ACEPTADA" }[];
+  renglones: { imprevistos: { porcentaje: string } | null; iva: { porcentaje: string } | null };
+  cuotas: { monto: string }[];
+};
+
+/**
+ * CA-15.2: total y cuotas de un encargo con las partidas que el cliente
+ * tildó. Es una vista previa: la API recalcula al aceptar. Devuelve null
+ * cuando valen los números de la API (obra, o todas las partidas elegidas).
+ */
+export function previaDeAceptacion(p: DatosDeSeleccion, elegidas: string[]): { total: string; cuotas: string[] } | null {
+  if (p.tipo !== "ENCARGO") return null;
+  const pendientes = p.partidas.filter((x) => x.estado === "PENDIENTE");
+  if (pendientes.every((x) => elegidas.includes(x.id))) return null;
+  const precios = p.partidas.filter((x) => x.estado === "ACEPTADA" || elegidas.includes(x.id)).map((x) => x.precio);
+  const { total } = totalDeSeleccion(precios, p.renglones.imprevistos?.porcentaje ?? "0", p.renglones.iva?.porcentaje ?? null);
+  return { total, cuotas: repartirEnProporcion(p.cuotas.map((c) => c.monto), total) };
+}

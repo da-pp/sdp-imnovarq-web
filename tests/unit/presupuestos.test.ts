@@ -13,6 +13,7 @@ import {
   variablesDesconocidas,
   vigenciaEnTexto,
 } from "@/lib/presupuestos";
+import { previaDeAceptacion } from "@/lib/presupuestos";
 
 describe("montoParaMostrar", () => {
   it("pesos y dólares con miles y centavos, sin float", () => {
@@ -172,5 +173,33 @@ describe("moverItem (CA-6.4)", () => {
     const { moverItem } = await import("@/lib/presupuestos");
     expect(moverItem(orden, "a", "baño", 0)).toBe(orden);
     expect(moverItem(orden, "x", "baño", 0)).toBe(orden);
+  });
+});
+
+describe("previaDeAceptacion (CA-15.2)", () => {
+  const base = {
+    tipo: "ENCARGO" as const,
+    partidas: [
+      { id: "a", precio: "600.00", estado: "PENDIENTE" as const },
+      { id: "b", precio: "400.00", estado: "PENDIENTE" as const },
+    ],
+    renglones: { imprevistos: { porcentaje: "10.00", monto: "100.00" }, iva: null, total: "1100.00" },
+    cuotas: [{ monto: "330.00" }, { monto: "770.00" }],
+  };
+
+  it("con todo elegido usa los números de la API", () => {
+    expect(previaDeAceptacion(base, ["a", "b"])).toBeNull();
+  });
+
+  it("recalcula total y cuotas con lo elegido", () => {
+    expect(previaDeAceptacion(base, ["a"])).toEqual({ total: "660.00", cuotas: ["198.00", "462.00"] });
+  });
+
+  it("sin nada elegido, total cero", () => {
+    expect(previaDeAceptacion(base, [])).toEqual({ total: "0.00", cuotas: ["0.00", "0.00"] });
+  });
+
+  it("una obra no tiene selección", () => {
+    expect(previaDeAceptacion({ ...base, tipo: "OBRA", partidas: [] }, [])).toBeNull();
   });
 });
