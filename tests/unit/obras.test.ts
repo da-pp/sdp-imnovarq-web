@@ -6,6 +6,7 @@ import {
   avanceParaCliente,
   cambiosDeFicha,
   enlaceDeCondicion,
+  estadoParaCliente,
   listaDeTexto,
   NOMBRE_ESTADO_OBRA,
   NOMBRE_PESTANA,
@@ -71,6 +72,11 @@ describe("liquidación y lenguaje del cliente", () => {
   it("el avance sin jerga (T027)", () => {
     expect(avanceParaCliente("62.40")).toBe("Tu obra va al 62%");
     expect(avanceParaCliente(null)).toBe("Todavía no arrancó el avance de tu obra");
+  });
+
+  it("cada estado tiene su frase para el cliente", () => {
+    for (const e of Object.keys(NOMBRE_ESTADO_OBRA)) expect(estadoParaCliente(e as never)).toMatch(/.$/);
+    expect(estadoParaCliente("SUSPENDIDA")).toContain("pausa");
   });
 });
 

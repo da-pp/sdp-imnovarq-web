@@ -129,3 +129,23 @@ export function enlaceDeCondicion(enlace: string): string {
   const pestana = m[2] === "diseno" ? "DISENO" : m[2].toUpperCase();
   return pestana in NOMBRE_PESTANA ? `/obras/${m[1]}?pestana=${pestana}` : enlace;
 }
+
+/** T027: el estado de la obra en palabras del cliente. */
+export function estadoParaCliente(estado: EstadoObra): string {
+  switch (estado) {
+    case "PENDIENTE_DE_INICIO":
+      return "Estamos preparando todo para empezar.";
+    case "EN_CURSO":
+      return "Tu obra está en marcha.";
+    case "SUSPENDIDA":
+      return "La obra está en pausa por ahora. Te avisamos cuando se retome.";
+    case "FINALIZADA":
+      return "¡Terminamos! Estamos cerrando los últimos detalles.";
+    case "EN_GARANTIA":
+      return "Tu obra está terminada y en garantía.";
+    case "CERRADA":
+      return "Tu obra está terminada.";
+    case "CANCELADA":
+      return "La obra se canceló.";
+  }
+}

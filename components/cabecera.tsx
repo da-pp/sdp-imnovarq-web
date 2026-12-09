@@ -26,6 +26,7 @@ export function Cabecera() {
     ...(PERFILES_DASHBOARD.includes(usuario.perfil) ? [{ href: "/dashboard", texto: "Tablero", activo: ruta.startsWith("/dashboard") }] : []),
     ...(PERFILES_OBRAS.includes(usuario.perfil) ? [{ href: "/obras", texto: "Obras", activo: ruta.startsWith("/obras") }] : []),
     ...(PERFILES_PORTAL.includes(usuario.perfil) ? [
+          { href: "/mi-obra", texto: "Mi obra", activo: ruta === "/mi-obra" },
           { href: "/mi-obra/checklist", texto: "Datos de mi obra", activo: ruta.startsWith("/mi-obra/checklist") },
           { href: "/mi-obra/pagos", texto: "Mis pagos", activo: ruta.startsWith("/mi-obra/pagos") },
         ] : []),
