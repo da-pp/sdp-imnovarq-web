@@ -153,7 +153,8 @@ export function PaginaCronograma() {
       </div>
     );
 
-  const editable = ["PENDIENTE_DE_INICIO", "EN_CURSO", "SUSPENDIDA"].includes(obra.estado);
+  // Suspendida, el plan queda congelado hasta reanudar (N-026).
+  const editable = ["PENDIENTE_DE_INICIO", "EN_CURSO"].includes(obra.estado);
   const mostrado = vista ?? gantt;
 
   /** Suma cambios a la propuesta y la simula (con espera, por el teclado). */
@@ -217,6 +218,12 @@ export function PaginaCronograma() {
         </div>
       </dl>
 
+      {obra.estado === "SUSPENDIDA" ? (
+        <Aviso tipo="exito">
+          La obra está suspendida: el cronograma queda congelado. Al reanudarla, las tareas pendientes se corren lo que
+          duró la suspensión.
+        </Aviso>
+      ) : null}
       {pendientes.length ? (
         <div role="region" aria-label="Cambios sin guardar" className="flex flex-wrap items-center gap-3 border border-tinta p-3">
           <p className="grow text-sm">
