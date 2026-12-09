@@ -97,6 +97,7 @@ function Editor({ obraId, ficha, alGuardar }: { obraId: string; ficha: FichaTecn
     otras: ficha.reglamento.otras ?? "",
   });
   const [franjas, setFranjas] = useState<Franja[]>(ficha.horariosPermitidos as Franja[]);
+  const [ruido, setRuido] = useState<Franja[] | null>((ficha.franjasRuido as Franja[] | null) ?? null);
   const [permisos, setPermisos] = useState<Permiso[]>(ficha.permisos ?? []);
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
@@ -112,6 +113,8 @@ function Editor({ obraId, ficha, alGuardar }: { obraId: string; ficha: FichaTecn
     setAviso(null);
     const franjaMala = franjas.map(validarFranja).find(Boolean);
     if (franjaMala) return setError(`Horarios: ${franjaMala}`);
+    const ruidoMala = (ruido ?? []).map(validarFranja).find(Boolean);
+    if (ruidoMala) return setError(`Ruido: ${ruidoMala}`);
     const meses = Number(f.mesesGarantia);
     if (!Number.isInteger(meses) || meses < 0 || meses > 120)
       return setErrores({ mesesGarantia: "Entre 0 y 120 meses." });
@@ -128,6 +131,7 @@ function Editor({ obraId, ficha, alGuardar }: { obraId: string; ficha: FichaTecn
       servicios,
       acopio: texto(f.acopio),
       horariosPermitidos: franjas,
+      franjasRuido: ruido,
       reglamento: reg,
       gremios: listaDeTexto(f.gremios),
       permisos: permisos.filter((p) => p.descripcion.trim()).map((p) => ({ ...p, descripcion: p.descripcion.trim() })),
@@ -217,34 +221,19 @@ function Editor({ obraId, ficha, alGuardar }: { obraId: string; ficha: FichaTecn
       </Seccion>
 
       <Seccion titulo="Horarios permitidos" descripcion="Recortan los turnos de los gremios y las entregas de materiales.">
-        {franjas.map((fr, i) => (
-          <fieldset key={i} className="flex flex-wrap items-end gap-3 border p-3" aria-label={`Franja ${i + 1}`}>
-            <div className="flex flex-wrap gap-2">
-              {DIAS.map((d) => (
-                <label key={d} className="flex items-center gap-1 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={fr.dias.includes(d)}
-                    onChange={(e) =>
-                      setFranjas(franjas.map((x, j) => (j === i ? { ...x, dias: e.target.checked ? [...x.dias, d] : x.dias.filter((y) => y !== d) } : x)))
-                    }
-                  />
-                  {NOMBRE_DIA[d]}
-                </label>
-              ))}
-            </div>
-            <Campo etiqueta="Desde" type="time" value={fr.desde} onChange={(e) => setFranjas(franjas.map((x, j) => (j === i ? { ...x, desde: e.target.value } : x)))} />
-            <Campo etiqueta="Hasta" type="time" value={fr.hasta} onChange={(e) => setFranjas(franjas.map((x, j) => (j === i ? { ...x, hasta: e.target.value } : x)))} />
-            <Boton type="button" variante="secundario" onClick={() => setFranjas(franjas.filter((_, j) => j !== i))}>
-              Quitar
-            </Boton>
-          </fieldset>
-        ))}
-        <div>
-          <Boton type="button" variante="secundario" onClick={() => setFranjas([...franjas, { dias: ["LUN", "MAR", "MIE", "JUE", "VIE"], desde: "08:00", hasta: "18:00" }])}>
-            Agregar franja
-          </Boton>
-        </div>
+        <EditorFranjas franjas={franjas} alCambiar={setFranjas} />
+      </Seccion>
+
+      <Seccion titulo="Horarios de ruido" descripcion="Las tareas ruidosas del cronograma solo se agendan en estas franjas.">
+        <label className="flex min-h-11 items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={ruido !== null}
+            onChange={(e) => setRuido(e.target.checked ? [{ dias: ["LUN", "MAR", "MIE", "JUE", "VIE"], desde: "09:00", hasta: "18:00" }] : null)}
+          />
+          El edificio restringe el ruido
+        </label>
+        {ruido !== null ? <EditorFranjas franjas={ruido} alCambiar={setRuido} /> : null}
       </Seccion>
 
       <Seccion titulo="Reglamento del edificio">
@@ -408,5 +397,40 @@ function Historial({ historial }: { historial: HistorialFicha }) {
         <p className="text-sm text-tinta/60">Todavía no hubo cambios.</p>
       )}
     </Seccion>
+  );
+}
+
+/** Lista editable de franjas por día y hora (horarios permitidos y de ruido). */
+function EditorFranjas({ franjas, alCambiar }: { franjas: Franja[]; alCambiar: (f: Franja[]) => void }) {
+  const cambiar = (i: number, c: Partial<Franja>) => alCambiar(franjas.map((x, j) => (j === i ? { ...x, ...c } : x)));
+  return (
+    <>
+      {franjas.map((fr, i) => (
+        <fieldset key={i} className="flex flex-wrap items-end gap-3 border p-3" aria-label={`Franja ${i + 1}`}>
+          <div className="flex flex-wrap gap-2">
+            {DIAS.map((d) => (
+              <label key={d} className="flex items-center gap-1 text-sm">
+                <input
+                  type="checkbox"
+                  checked={fr.dias.includes(d)}
+                  onChange={(e) => cambiar(i, { dias: e.target.checked ? [...fr.dias, d] : fr.dias.filter((y) => y !== d) })}
+                />
+                {NOMBRE_DIA[d]}
+              </label>
+            ))}
+          </div>
+          <Campo etiqueta="Desde" type="time" value={fr.desde} onChange={(e) => cambiar(i, { desde: e.target.value })} />
+          <Campo etiqueta="Hasta" type="time" value={fr.hasta} onChange={(e) => cambiar(i, { hasta: e.target.value })} />
+          <Boton type="button" variante="secundario" onClick={() => alCambiar(franjas.filter((_, j) => j !== i))}>
+            Quitar
+          </Boton>
+        </fieldset>
+      ))}
+      <div>
+        <Boton type="button" variante="secundario" onClick={() => alCambiar([...franjas, { dias: ["LUN", "MAR", "MIE", "JUE", "VIE"], desde: "08:00", hasta: "18:00" }])}>
+          Agregar franja
+        </Boton>
+      </div>
+    </>
   );
 }
