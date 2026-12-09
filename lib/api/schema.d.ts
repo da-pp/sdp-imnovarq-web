@@ -2733,6 +2733,229 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/obras/{id}/cronograma": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * El Gantt de la obra: tareas por etapa, dependencias, ruta crítica, conflictos y desvío contra la línea base (RF-6)
+         * @description Requiere el permiso `cronograma-gantt` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["CronogramaController_ver"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/obras/{id}/cronograma/cambios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aplica un lote de cambios y recalcula la obra (RF-1 a RF-6, CA-8.2); con simular, valida y devuelve el resultado sin guardar (CA-6.2)
+         * @description Requiere el permiso `cronograma-gantt` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["CronogramaController_cambiar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/obras/{id}/cronograma/generar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Genera la propuesta de cronograma de una obra que no lo tiene (obras previas a la 006; RF-1)
+         * @description Requiere el permiso `cronograma-gantt` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["CronogramaController_generar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/obras/{id}/cronograma/lineas-base": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Historial de líneas base de la obra (RF-7)
+         * @description Requiere el permiso `cronograma-gantt` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["LineaBaseController_historial"];
+        put?: never;
+        /**
+         * Nueva línea base por un adicional aprobado, con motivo (CA-7.2); obra en curso
+         * @description Requiere el permiso `cronograma-gantt` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["LineaBaseController_alta"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/feriados": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Feriados que saltea el cronograma (CA-2.1); lo lee todo el personal */
+        get: operations["FeriadosController_listar"];
+        put?: never;
+        /**
+         * Alta de un feriado (Sistema; auditado): recalcula las obras afectadas
+         * @description Requiere el permiso `configuracion` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["FeriadosController_alta"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/feriados/{fecha}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Quita un feriado (Sistema; auditado)
+         * @description Requiere el permiso `configuracion` · `EDITAR` de la matriz (RF-9).
+         */
+        delete: operations["FeriadosController_baja"];
+        options?: never;
+        head?: never;
+        /**
+         * Cambia la descripción o el día de un feriado (Sistema; auditado)
+         * @description Requiere el permiso `configuracion` · `EDITAR` de la matriz (RF-9).
+         */
+        patch: operations["FeriadosController_editar"];
+        trace?: never;
+    };
+    "/obras/{id}/cronograma/hitos/{hitoId}/aprobar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aprueba un hito (auditado); su cuota se habilita y se avisa al cliente (CA-9.2)
+         * @description Requiere el permiso `cronograma-gantt` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["HitosController_aprobar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/obras/{id}/cronograma/hitos-cobro": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cuotas por hito del cronograma con fecha prevista, estado y monto (Administración y Arquitecta) */
+        get: operations["HitosController_deCobro"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/obras/{id}/cronograma/linea-de-tiempo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Línea de tiempo por etapas con avance, hitos y fin estimado, sin tareas ni costos (CA-8.3); el diseñador, sin hitos
+         * @description Requiere el permiso `cronograma-etapas-hitos` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["VistasPorPerfilController_lineaDeTiempo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cronograma/semana": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Turnos de todas las obras y entregas de la semana (CA-6.5)
+         * @description Requiere el permiso `cronograma-gantt` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["VistasPorPerfilController_semana"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mi-agenda": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Agenda del contratista por día (CA-10.1): con la tarea aceptada, turno, dirección y horarios; si no, obra y fecha */
+        get: operations["VistasPorPerfilController_miAgenda"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/salud": {
         parameters: {
             query?: never;
@@ -2755,7 +2978,7 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /** @enum {string} */
-        CodigoError: "VALIDACION" | "SOLICITUD_INVALIDA" | "NO_AUTENTICADO" | "SIN_PERMISO" | "NO_ENCONTRADO" | "CONFLICTO" | "DEMASIADOS_INTENTOS" | "ERROR_INTERNO" | "CREDENCIALES_INVALIDAS" | "DOSFA_REQUERIDO" | "CODIGO_INVALIDO" | "CUENTA_INHABILITADA" | "SOPORTE_SOLO_LECTURA" | "CUENTA_BLOQUEADA" | "TOKEN_INVALIDO" | "EMAIL_DUPLICADO" | "CUENTA_EXISTENTE" | "ULTIMA_ARQUITECTA" | "CONTRATISTA_CON_TAREAS" | "TRANSICION_INVALIDA" | "PERMISO_NO_EDITABLE" | "METODO_INGRESO_UNICO" | "NOTIFICACION_OBLIGATORIA" | "CLIENTE_DUPLICADO" | "CLIENTE_NO_ACTIVO" | "CLIENTE_INACTIVO" | "CONTACTO_REQUERIDO" | "ID_EN_USO" | "RUBRO_DUPLICADO" | "ITEM_INACTIVO" | "PRESUPUESTO_NO_EDITABLE" | "PRESUPUESTO_MODIFICADO" | "VARIABLE_DESCONOCIDA" | "VARIABLES_SIN_VALOR" | "PLANTILLA_INCOMPATIBLE" | "RELEVAMIENTO_DE_OTRO_CLIENTE" | "TIPO_INCOMPATIBLE" | "SENA_REQUERIDA" | "PLAN_NO_SUMA_TOTAL" | "PRESUPUESTO_VACIO" | "PRESUPUESTO_VENCIDO" | "PRESUPUESTO_ANULADO" | "VERSION_REEMPLAZADA" | "VERSION_ANTERIOR_ACEPTADA" | "NO_SON_VERSIONES" | "TERMINOS_REQUERIDOS" | "SIN_PARTIDAS_ACEPTADAS" | "PARTIDA_VENCIDA" | "SESION_REQUERIDA" | "PERMISO_INSUFICIENTE" | "CUOTA_NO_HABILITADA" | "MONTO_INSUFICIENTE" | "CUOTA_PAGADA_NO_EDITABLE" | "RECIBO_ANULADO" | "CUOTA_MODIFICADA" | "COMPROBANTE_YA_REVISADO" | "ARCHIVO_INVALIDO" | "OBRA_MODIFICADA" | "CONDICIONES_INICIO_INCUMPLIDAS";
+        CodigoError: "VALIDACION" | "SOLICITUD_INVALIDA" | "NO_AUTENTICADO" | "SIN_PERMISO" | "NO_ENCONTRADO" | "CONFLICTO" | "DEMASIADOS_INTENTOS" | "ERROR_INTERNO" | "CREDENCIALES_INVALIDAS" | "DOSFA_REQUERIDO" | "CODIGO_INVALIDO" | "CUENTA_INHABILITADA" | "SOPORTE_SOLO_LECTURA" | "CUENTA_BLOQUEADA" | "TOKEN_INVALIDO" | "EMAIL_DUPLICADO" | "CUENTA_EXISTENTE" | "ULTIMA_ARQUITECTA" | "CONTRATISTA_CON_TAREAS" | "TRANSICION_INVALIDA" | "PERMISO_NO_EDITABLE" | "METODO_INGRESO_UNICO" | "NOTIFICACION_OBLIGATORIA" | "CLIENTE_DUPLICADO" | "CLIENTE_NO_ACTIVO" | "CLIENTE_INACTIVO" | "CONTACTO_REQUERIDO" | "ID_EN_USO" | "RUBRO_DUPLICADO" | "ITEM_INACTIVO" | "PRESUPUESTO_NO_EDITABLE" | "PRESUPUESTO_MODIFICADO" | "VARIABLE_DESCONOCIDA" | "VARIABLES_SIN_VALOR" | "PLANTILLA_INCOMPATIBLE" | "RELEVAMIENTO_DE_OTRO_CLIENTE" | "TIPO_INCOMPATIBLE" | "SENA_REQUERIDA" | "PLAN_NO_SUMA_TOTAL" | "PRESUPUESTO_VACIO" | "PRESUPUESTO_VENCIDO" | "PRESUPUESTO_ANULADO" | "VERSION_REEMPLAZADA" | "VERSION_ANTERIOR_ACEPTADA" | "NO_SON_VERSIONES" | "TERMINOS_REQUERIDOS" | "SIN_PARTIDAS_ACEPTADAS" | "PARTIDA_VENCIDA" | "SESION_REQUERIDA" | "PERMISO_INSUFICIENTE" | "CUOTA_NO_HABILITADA" | "MONTO_INSUFICIENTE" | "CUOTA_PAGADA_NO_EDITABLE" | "RECIBO_ANULADO" | "CUOTA_MODIFICADA" | "COMPROBANTE_YA_REVISADO" | "ARCHIVO_INVALIDO" | "OBRA_MODIFICADA" | "CONDICIONES_INICIO_INCUMPLIDAS" | "CRONOGRAMA_MODIFICADO" | "CRONOGRAMA_YA_GENERADO" | "DEPENDENCIA_CIRCULAR" | "DEPENDENCIA_ENTRE_OBRAS" | "CONFLICTO_CONTRATISTA" | "TAREA_SIN_TURNOS" | "CUOTA_NO_VINCULABLE" | "HITO_YA_APROBADO" | "FERIADO_DUPLICADO";
         ErrorDeCampo: {
             /** @example email */
             campo: string;
@@ -4359,6 +4582,12 @@ export interface components {
                 descripcion: string;
                 otorgado: boolean;
             }[];
+            /** @description Franjas con ruido permitido (006): null = sin restricción, [] = nunca */
+            franjasRuido: {
+                dias: ("LUN" | "MAR" | "MIE" | "JUE" | "VIE" | "SAB" | "DOM")[];
+                desde: string;
+                hasta: string;
+            }[] | null;
             mesesGarantia: number;
             /** @description Fotos y adjuntos del relevamiento */
             fotos: components["schemas"]["ArchivoDeFicha"][];
@@ -4605,6 +4834,256 @@ export interface components {
             obras: number;
             total: string;
         }[];
+        Cronograma: {
+            /** Format: uuid */
+            obraId: string;
+            /** @description Para el bloqueo optimista de los cambios */
+            version: number;
+            /** Format: date */
+            inicioPrevisto: string;
+            /** Format: date */
+            fin: string | null;
+            /** @description Toda tarea tiene duración e inicio (CA-1.8) */
+            armado: boolean;
+            etapas: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                orden: number;
+                /** Format: date */
+                inicio: string | null;
+                /** Format: date */
+                fin: string | null;
+                manual: boolean;
+                hito: components["schemas"]["HitoAprobado"] | null;
+            }[];
+            tareas: {
+                /** Format: uuid */
+                id: string;
+                titulo: string;
+                /** Format: uuid */
+                etapaId: string;
+                /** Format: uuid */
+                rubroId: string | null;
+                ambiente: string | null;
+                orden: number;
+                /** @description null: sin duración, se carga a mano */
+                duracionHoras: string | null;
+                /** @description Horas, decimal exacto como texto */
+                duracionCalculada: string | null;
+                /** @enum {string} */
+                modalidad: "TURNO_MANANA" | "TURNO_TARDE" | "DIA_COMPLETO";
+                ruidosa: boolean;
+                contratista: {
+                    /** Format: uuid */
+                    id: string;
+                    nombre: string;
+                } | null;
+                /** Format: date */
+                noAntesDe: string | null;
+                /** Format: date */
+                inicio: string | null;
+                /** Format: date */
+                fin: string | null;
+                turnos: {
+                    /** Format: date */
+                    fecha: string;
+                    /** @enum {string} */
+                    turno: "M" | "T" | "S";
+                    horas: number;
+                }[];
+                /** @enum {string|null} */
+                desplazadaPor: "DEPENDENCIA" | "MATERIALES" | "RESTRICCION" | null;
+                critica: boolean;
+                /** @description De la ejecución (spec 007) */
+                estado: string | null;
+                itemIds: string[];
+                hito: components["schemas"]["HitoAprobado"] | null;
+                /** @description Días de obra contra la línea base vigente */
+                desvioDias: number | null;
+            }[];
+            dependencias: {
+                /** Format: uuid */
+                predecesoraId: string;
+                /** Format: uuid */
+                sucesoraId: string;
+            }[];
+            rutaCritica: string[];
+            conflictos: {
+                /** Format: uuid */
+                tareaId: string;
+                /** Format: uuid */
+                contratistaId: string;
+                /** Format: date */
+                fecha: string;
+                /** @enum {string} */
+                turno: "M" | "T" | "S";
+                /** Format: uuid */
+                obraId: string;
+                /** Format: uuid */
+                tareaAjenaId: string;
+            }[];
+            lineaBase: {
+                numero: number;
+                /** @enum {string} */
+                tipo: "INICIO" | "SUSPENSION" | "ADICIONAL";
+                /** Format: date-time */
+                fecha: string;
+                /** Format: date */
+                finEstimado: string | null;
+                desvioDias: number | null;
+            } | null;
+        };
+        LineasBase: {
+            /** Format: uuid */
+            id: string;
+            numero: number;
+            /** @enum {string} */
+            tipo: "INICIO" | "SUSPENSION" | "ADICIONAL";
+            /** @description Interno */
+            motivo: string;
+            /** @description Texto por tipo que ve el cliente (plan S4) */
+            motivoCliente: string;
+            /** Format: date-time */
+            fecha: string;
+            /** Format: date */
+            finEstimado: string | null;
+        }[];
+        Feriado: {
+            /** Format: date */
+            fecha: string;
+            descripcion: string;
+        };
+        Feriados: components["schemas"]["Feriado"][];
+        HitoAprobado: {
+            /** Format: uuid */
+            id: string;
+            nombre: string;
+            /** Format: uuid */
+            cuotaId: string | null;
+            /** Format: date-time */
+            aprobadoEn: string | null;
+        };
+        HitosDeCobro: {
+            /** Format: uuid */
+            cuotaId: string;
+            numero: number;
+            concepto: string;
+            /** @description Decimal exacto como texto */
+            monto: string;
+            /** @enum {string} */
+            moneda: "ARS" | "USD";
+            estado: string;
+            hito: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                /** Format: date-time */
+                aprobadoEn: string | null;
+            } | null;
+            /**
+             * Format: date
+             * @description Fin planificado de la tarea o la etapa del hito
+             */
+            fechaPrevista: string | null;
+        }[];
+        LineaDeTiempo: {
+            /** Format: uuid */
+            obraId: string;
+            nombre: string;
+            estado: string;
+            /** Format: date */
+            fin: string | null;
+            etapas: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                orden: number;
+                /** Format: date */
+                inicio: string | null;
+                /** Format: date */
+                fin: string | null;
+                /** @description % con dos decimales (spec 007); null = sin datos */
+                avance: string | null;
+                /** @description No viene para el diseñador */
+                hitos?: {
+                    /** Format: uuid */
+                    id: string;
+                    nombre: string;
+                    /** Format: date */
+                    fecha: string | null;
+                    aprobado: boolean;
+                }[];
+            }[];
+            cambios: {
+                /** Format: date-time */
+                fecha: string;
+                /** Format: date */
+                finEstimado: string | null;
+                /** @description Texto por tipo (plan S4) */
+                motivo: string;
+            }[];
+        };
+        SemanaObras: {
+            /** Format: date */
+            desde: string;
+            /** Format: date */
+            hasta: string;
+            turnos: {
+                /** Format: date */
+                fecha: string;
+                /** @enum {string} */
+                turno: "M" | "T" | "S";
+                horas: number;
+                /** Format: uuid */
+                obraId: string;
+                obra: string;
+                /** Format: uuid */
+                tareaId: string;
+                tarea: string;
+                contratista: {
+                    /** Format: uuid */
+                    id: string;
+                    nombre: string;
+                } | null;
+            }[];
+            entregas: {
+                /** Format: uuid */
+                obraId: string;
+                obra: string | null;
+                /** Format: date */
+                fecha: string;
+                descripcion: string;
+            }[];
+        };
+        AgendaContratista: {
+            /** Format: date */
+            desde: string;
+            /** Format: date */
+            hasta: string;
+            dias: {
+                /** Format: date */
+                fecha: string;
+                items: ({
+                    /** @enum {boolean} */
+                    confirmada: true;
+                    /** Format: uuid */
+                    obraId: string;
+                    obra: string;
+                    /** Format: uuid */
+                    tareaId: string;
+                    tarea: string;
+                    /** @enum {string} */
+                    turno: "M" | "T" | "S";
+                    direccion: string | null;
+                    horariosPermitidos: unknown[];
+                } | {
+                    /** @enum {boolean} */
+                    confirmada: false;
+                    obra: string;
+                })[];
+            }[];
+        };
     };
     responses: never;
     parameters: never;
@@ -15897,6 +16376,11 @@ export interface operations {
                         desde: string;
                         hasta: string;
                     }[];
+                    franjasRuido?: {
+                        dias: ("LUN" | "MAR" | "MIE" | "JUE" | "VIE" | "SAB" | "DOM")[];
+                        desde: string;
+                        hasta: string;
+                    }[] | null;
                     reglamento?: {
                         ruido?: string;
                         cargaDescarga?: string;
@@ -17994,6 +18478,1241 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DashboardObras"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    CronogramaController_ver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Cronograma"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    CronogramaController_cambiar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    version: number;
+                    cambios: ({
+                        /** @enum {string} */
+                        tipo: "mover";
+                        /** Format: uuid */
+                        tareaId: string;
+                        /** Format: date */
+                        noAntesDe: string | null;
+                    } | {
+                        /** @enum {string} */
+                        tipo: "duracion";
+                        /** Format: uuid */
+                        tareaId: string;
+                        horas: string | null;
+                    } | {
+                        /** @enum {string} */
+                        tipo: "modalidad";
+                        /** Format: uuid */
+                        tareaId: string;
+                        /** @enum {string} */
+                        modalidad: "TURNO_MANANA" | "TURNO_TARDE" | "DIA_COMPLETO";
+                    } | {
+                        /** @enum {string} */
+                        tipo: "ruidosa";
+                        /** Format: uuid */
+                        tareaId: string;
+                        ruidosa: boolean;
+                    } | {
+                        /** @enum {string} */
+                        tipo: "contratista";
+                        /** Format: uuid */
+                        tareaId: string;
+                        /** Format: uuid */
+                        contratistaId: string | null;
+                    } | {
+                        /** @enum {string} */
+                        tipo: "crear";
+                        /** Format: uuid */
+                        id?: string;
+                        titulo: string;
+                        /** Format: uuid */
+                        etapaId: string;
+                        horas?: string | null;
+                        /** @enum {string} */
+                        modalidad?: "TURNO_MANANA" | "TURNO_TARDE" | "DIA_COMPLETO";
+                    } | {
+                        /** @enum {string} */
+                        tipo: "eliminar";
+                        /** Format: uuid */
+                        tareaId: string;
+                    } | {
+                        /** @enum {string} */
+                        tipo: "renombrar";
+                        /** Format: uuid */
+                        tareaId: string;
+                        titulo: string;
+                    } | {
+                        /** @enum {string} */
+                        tipo: "asignarItems";
+                        /** Format: uuid */
+                        tareaId: string;
+                        itemIds: string[];
+                    } | {
+                        /** @enum {string} */
+                        tipo: "dependencia";
+                        /** Format: uuid */
+                        predecesoraId: string;
+                        /** Format: uuid */
+                        sucesoraId: string;
+                        quitar?: boolean;
+                    } | {
+                        /** @enum {string} */
+                        tipo: "crearEtapa";
+                        /** Format: uuid */
+                        id?: string;
+                        nombre: string;
+                    } | {
+                        /** @enum {string} */
+                        tipo: "etapa";
+                        /** Format: uuid */
+                        etapaId: string;
+                        nombre?: string;
+                        /** Format: date */
+                        inicio?: string | null;
+                        /** Format: date */
+                        fin?: string | null;
+                        orden?: number;
+                    } | {
+                        /** @enum {string} */
+                        tipo: "moverTarea";
+                        /** Format: uuid */
+                        tareaId: string;
+                        /** Format: uuid */
+                        etapaId: string;
+                        orden?: number;
+                    } | {
+                        /** @enum {string} */
+                        tipo: "marcarHito";
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: uuid */
+                        tareaId?: string;
+                        /** Format: uuid */
+                        etapaId?: string;
+                        nombre: string;
+                        /** Format: uuid */
+                        cuotaId?: string | null;
+                    } | {
+                        /** @enum {string} */
+                        tipo: "quitarHito";
+                        /** Format: uuid */
+                        hitoId: string;
+                    } | {
+                        /** @enum {string} */
+                        tipo: "inicioPrevisto";
+                        /** Format: date */
+                        fecha: string;
+                    })[];
+                    simular?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Cronograma"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `CONFLICTO_CONTRATISTA`: El contratista ya tiene otra obra en ese turno. `CRONOGRAMA_MODIFICADO`: El cronograma cambió mientras lo mirabas: volvé a cargarlo. `HITO_YA_APROBADO`: El hito ya está aprobado. `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `CUOTA_NO_VINCULABLE`: Esa cuota no se puede vincular al hito. `DEPENDENCIA_CIRCULAR`: Esa dependencia forma un círculo entre tareas. `DEPENDENCIA_ENTRE_OBRAS`: Las dependencias son entre tareas de la misma obra. `TAREA_SIN_TURNOS`: La tarea no entra en ningún turno disponible */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    CronogramaController_generar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Cronograma"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `CRONOGRAMA_YA_GENERADO`: La obra ya tiene cronograma. `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    LineaBaseController_historial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineasBase"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    LineaBaseController_alta: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    motivo: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineasBase"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    FeriadosController_listar: {
+        parameters: {
+            query?: {
+                anio?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Feriados"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    FeriadosController_alta: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date */
+                    fecha: string;
+                    descripcion: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Feriado"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `FERIADO_DUPLICADO`: Ya hay un feriado en esa fecha */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    FeriadosController_baja: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fecha: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sin contenido */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    FeriadosController_editar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fecha: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date */
+                    fecha?: string;
+                    descripcion?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Feriado"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `FERIADO_DUPLICADO`: Ya hay un feriado en esa fecha */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    HitosController_aprobar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                hitoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HitoAprobado"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `HITO_YA_APROBADO`: El hito ya está aprobado. `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    HitosController_deCobro: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HitosDeCobro"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    VistasPorPerfilController_lineaDeTiempo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineaDeTiempo"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    VistasPorPerfilController_semana: {
+        parameters: {
+            query: {
+                desde: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SemanaObras"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    VistasPorPerfilController_miAgenda: {
+        parameters: {
+            query: {
+                desde: string;
+                hasta: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgendaContratista"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
                 };
             };
             /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
