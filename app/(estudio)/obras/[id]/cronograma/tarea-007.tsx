@@ -58,7 +58,7 @@ export function SeccionTarea007({ obraId, gantt, tarea: t, editable, alCambiar, 
       </div>
       {aviso ? <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso> : null}
 
-      <Monto tarea={t} editable={editable && planificada} alCambiar={alCambiar} />
+      <Monto tarea={t} editable={editable && (planificada || t.estado === "RECHAZADA")} alCambiar={alCambiar} />
 
       {planificada && t.contratista && editable ? (
         <EnviarUna obraId={obraId} tarea={t} alListo={alRecargar} alAviso={setAviso} />
