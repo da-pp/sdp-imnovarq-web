@@ -26,6 +26,8 @@ export const PERFILES_DASHBOARD: readonly Perfil[] = ["ARQUITECTA"];
 /** Spec 006: la semana de todas las obras y la agenda del contratista (CA-6.5, RF-10). */
 export const PERFILES_SEMANA: readonly Perfil[] = ["ARQUITECTA"];
 export const PERFILES_MI_AGENDA: readonly Perfil[] = ["CONTRATISTA"];
+/** Spec 007: las tareas del contratista (RF-3 a RF-8). */
+export const PERFILES_MIS_TAREAS: readonly Perfil[] = ["CONTRATISTA"];
 
 export type CampoPerfil = "nombre" | "apellido" | "telefono" | "matricula";
 
