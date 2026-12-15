@@ -3376,7 +3376,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Galería de la obra: fotos publicadas, más recientes primero, filtrables por etapa; sin tarea, monto ni ubicación (RF-10)
+         * Galería de la obra: fotos publicadas, más recientes primero, filtrables por etapa y paginadas; sin tarea, monto ni ubicación (RF-10)
          * @description Requiere el permiso `evidencias` · `LEER` de la matriz (RF-9).
          */
         get: operations["GaleriaController_listar"];
@@ -22591,6 +22591,10 @@ export interface operations {
         parameters: {
             query?: {
                 etapaId?: string;
+                /** @description Fotos por página (1 a 200, 60 por defecto) */
+                limite?: number;
+                /** @description Id de la última foto recibida: devuelve las siguientes */
+                antesDe?: string;
             };
             header?: never;
             path: {

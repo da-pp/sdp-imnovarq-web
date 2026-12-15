@@ -11,6 +11,9 @@ import { diaParaMostrar } from "@/lib/cobros";
 import { useSesion } from "@/lib/sesion/sesion";
 import { useCarga } from "@/lib/use-carga";
 
+/** Fotos por página de la galería (plan §9: no cargar todo de una vez). */
+const POR_PAGINA = 60;
+
 /**
  * RF-10 (CA-10.1 a 10.3): fotos publicadas de la obra, las más recientes
  * primero, filtrables por etapa. Igual para cliente, contacto, Diseñador y
@@ -18,14 +21,32 @@ import { useCarga } from "@/lib/use-carga";
  */
 export function GaleriaObra({ obraId }: { obraId: string }) {
   const { api } = useSesion();
-  const cargar = useCallback(() => pedir<FotoGaleria[]>(api.GET("/obras/{id}/galeria", { params: { path: { id: obraId }, query: {} } })), [api, obraId]);
-  const { datos, error, cargando } = useCarga(cargar);
+  const pagina = useCallback(
+    (antesDe?: string) =>
+      pedir<FotoGaleria[]>(api.GET("/obras/{id}/galeria", { params: { path: { id: obraId }, query: { limite: POR_PAGINA, ...(antesDe && { antesDe }) } } })),
+    [api, obraId],
+  );
+  const cargar = useCallback(() => pagina(), [pagina]);
+  const { datos: primera, error, cargando } = useCarga(cargar);
+  const [mas, setMas] = useState<{ fotos: FotoGaleria[]; fin: boolean; error: string | null; cargando: boolean }>({ fotos: [], fin: false, error: null, cargando: false });
   const [etapa, setEtapa] = useState("");
   const [abierta, setAbierta] = useState<number | null>(null);
 
-  if (cargando && !datos) return <p role="status">Cargando…</p>;
+  if (cargando && !primera) return <p role="status">Cargando…</p>;
   if (error) return <Aviso>{error}</Aviso>;
-  if (!datos) return null;
+  if (!primera) return null;
+  const vistos = new Set(primera.map((f) => f.id));
+  const datos = [...primera, ...mas.fotos.filter((f) => !vistos.has(f.id))];
+  const hayMas = !mas.fin && (mas.fotos.length ? mas.fotos.length % POR_PAGINA === 0 : primera.length === POR_PAGINA);
+  const verMas = async () => {
+    setMas((m) => ({ ...m, cargando: true, error: null }));
+    try {
+      const nuevas = await pagina(datos[datos.length - 1]?.id);
+      setMas((m) => ({ fotos: [...m.fotos, ...nuevas], fin: nuevas.length < POR_PAGINA, error: null, cargando: false }));
+    } catch (e) {
+      setMas((m) => ({ ...m, error: e instanceof Error ? e.message : "No se pudieron cargar más fotos", cargando: false }));
+    }
+  };
   if (!datos.length) return <EstadoVacio titulo="Todavía no hay fotos" pista="A medida que se aprueban los trabajos, las fotos aparecen acá." />;
 
   const etapas = [...new Map(datos.filter((f) => f.etapa).map((f) => [f.etapa!.id, f.etapa!.nombre])).entries()];
@@ -54,6 +75,12 @@ export function GaleriaObra({ obraId }: { obraId: string }) {
           </li>
         ))}
       </ul>
+      {mas.error ? <Aviso>{mas.error}</Aviso> : null}
+      {hayMas ? (
+        <Boton variante="secundario" onClick={() => void verMas()} cargando={mas.cargando}>
+          Ver más fotos
+        </Boton>
+      ) : null}
       {abierta !== null && fotos[abierta] ? (
         <Visor obraId={obraId} fotos={fotos} indice={abierta} alMover={setAbierta} alCerrar={() => setAbierta(null)} />
       ) : null}
