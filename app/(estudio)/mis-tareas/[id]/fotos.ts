@@ -8,6 +8,12 @@ import { leerExif } from "@/lib/exif";
 import { comprimir, tipoParaSubir } from "@/lib/subidas";
 import { metadatosFoto, type UbicacionDispositivo } from "@/lib/tareas";
 
+const ENDPOINT = `${BASE_URL_POR_DEFECTO}/archivos/subidas`;
+
+/** Identifica la foto original en esta tarea para retomar su subida (CA-5.1). */
+export const huellaFoto = (tareaId: string, f: Pick<File, "name" | "size" | "lastModified">) =>
+  `innovarq-foto:${tareaId}:${f.name}:${f.size}:${f.lastModified}`;
+
 /** Ubicación del celular, si la da en pocos segundos; si no, sin ubicación. */
 export function ubicacionDispositivo(): Promise<UbicacionDispositivo | null> {
   if (typeof navigator === "undefined" || !navigator.geolocation) return Promise.resolve(null);
@@ -41,7 +47,12 @@ export async function subirFoto(o: {
   if (!tipo || !tipo.comprimir) throw new Error("Solo fotos JPEG, PNG o WebP.");
   const exif = o.archivo.type === "image/jpeg" ? leerExif(await o.archivo.slice(0, 128 * 1024).arrayBuffer()) : null;
   const archivo = await comprimir(o.archivo).catch(() => o.archivo);
-  const fotoId = crypto.randomUUID();
+  const huella = huellaFoto(o.tareaId, o.archivo);
+  // Si la misma foto quedó a medias (se cerró o recargó la página), se retoma
+  // con su mismo fotoId: la huella sale del original, no del comprimido.
+  const previas = await new Upload(archivo, { endpoint: ENDPOINT, fingerprint: async () => huella }).findPreviousUploads().catch(() => []);
+  const previa = previas.find((p) => p.metadata?.fotoId);
+  const fotoId = previa?.metadata.fotoId ?? crypto.randomUUID();
   const metadata = metadatosFoto({
     tareaId: o.tareaId,
     fotoId,
@@ -53,10 +64,11 @@ export async function subirFoto(o: {
   });
   await new Promise<void>((ok, mal) => {
     const subida = new Upload(archivo, {
-      endpoint: `${BASE_URL_POR_DEFECTO}/archivos/subidas`,
+      endpoint: ENDPOINT,
       chunkSize: 5 * 1024 * 1024,
       retryDelays: [0, 2_000, 5_000, 15_000, 30_000],
       metadata,
+      fingerprint: async () => huella,
       storeFingerprintForResuming: true,
       removeFingerprintOnSuccess: true,
       onBeforeRequest: (req) => {
@@ -67,6 +79,7 @@ export async function subirFoto(o: {
       onError: (e) => mal(new Error(textoErrorFoto(e))),
       onSuccess: () => ok(),
     });
+    if (previa) subida.resumeFromPreviousUpload(previa);
     subida.start();
   });
   return fotoId;

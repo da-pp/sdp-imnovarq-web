@@ -170,12 +170,27 @@ test("con la obra iniciada, inicia, sube dos fotos y entrega (RF-4, RF-5)", asyn
   await expect(celular.getByText("En revisión").first()).toBeVisible();
 });
 
-test("la Arquitecta destilda una foto, califica y aprueba (RF-6)", async () => {
+test("la Arquitecta recorre las fotos con el teclado, destilda una, califica y aprueba (RF-6)", async () => {
   test.setTimeout(60_000);
+  // CA-6.2: con movimiento reducido el sello aparece sin animación.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`${obraUrl}/tareas`);
   await page.getByRole("link").filter({ hasText: tarea }).click();
   const revision = page.getByRole("region", { name: "Revisión" });
   await expect(revision.getByText("Revestimiento terminado")).toBeVisible();
+
+  // CA-6.1: visor con ← → y Escape.
+  await revision.getByRole("button", { name: /^Ver / }).first().click();
+  await expect(page.getByRole("dialog", { name: "Foto 1 de 2" })).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("dialog", { name: "Foto 2 de 2" })).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("dialog", { name: "Foto 1 de 2" })).toBeVisible();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByRole("dialog", { name: "Foto 2 de 2" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
   const publicar = revision.getByRole("checkbox", { name: "Publicar" });
   await expect(publicar).toHaveCount(2);
   await publicar.first().uncheck();
@@ -186,6 +201,10 @@ test("la Arquitecta destilda una foto, califica y aprueba (RF-6)", async () => {
   await aprobar.press("End");
   await expect(page.getByText("Tarea aprobada. 1 foto publicada para el cliente.")).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "Aprobada" }).first()).toBeVisible();
+  const sello = page.locator(".sello");
+  await expect(sello).toBeVisible();
+  const duracion = await sello.evaluate((el) => parseFloat(getComputedStyle(el).animationDuration));
+  expect(duracion).toBeLessThan(0.01);
 });
 
 test("el cliente ve solo la foto publicada en su galería, sin montos (RF-10)", async () => {
