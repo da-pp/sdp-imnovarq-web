@@ -2956,6 +2956,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/obras/{id}/tareas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tareas de la obra con estado, contratista, monto, fechas y ronda; Administración, solo aprobadas o pagadas (plan §6)
+         * @description Requiere el permiso `tareas` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["ListaTareasController_listar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tareas/a-pagar": {
         parameters: {
             query?: never;
@@ -5858,6 +5878,31 @@ export interface components {
             monto: string;
             /** Format: date-time */
             aprobadaEn: string | null;
+        }[];
+        TareasDeObra: {
+            /** Format: uuid */
+            id: string;
+            titulo: string;
+            /** @enum {string} */
+            estado: "PLANIFICADA" | "ASIGNADA" | "ACEPTADA" | "RECHAZADA" | "EN_CURSO" | "BLOQUEADA" | "EN_REVISION" | "CON_CORRECCIONES" | "APROBADA" | "PAGADA" | "CANCELADA";
+            /** Format: uuid */
+            etapaId: string;
+            contratista: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                apellido: string;
+            } | null;
+            monto: string | null;
+            /** Format: date */
+            inicio: string | null;
+            /** Format: date */
+            fin: string | null;
+            /** Format: date-time */
+            inicioReal: string | null;
+            /** Format: date-time */
+            aprobadaEn: string | null;
+            ronda: number;
         }[];
     };
     responses: never;
@@ -20537,6 +20582,84 @@ export interface operations {
             };
             /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    ListaTareasController_listar: {
+        parameters: {
+            query?: {
+                estado?: "PLANIFICADA" | "ASIGNADA" | "ACEPTADA" | "RECHAZADA" | "EN_CURSO" | "BLOQUEADA" | "EN_REVISION" | "CON_CORRECCIONES" | "APROBADA" | "PAGADA" | "CANCELADA";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TareasDeObra"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

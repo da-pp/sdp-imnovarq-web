@@ -6,7 +6,7 @@ import { useCallback } from "react";
 import { Aviso } from "@/components/ui/aviso";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { pedir } from "@/lib/api/errores";
-import type { CarpetaObra, Cronograma, EstadoTarea, TareaGantt } from "@/lib/api/tipos";
+import type { CarpetaObra, EstadoTarea, TareaDeObra } from "@/lib/api/tipos";
 import { diaParaMostrar } from "@/lib/cobros";
 import { useSesion } from "@/lib/sesion/sesion";
 import { claseEstado, NOMBRE_ESTADO_TAREA } from "@/lib/tareas";
@@ -28,18 +28,18 @@ export function TareasDeObra() {
   const { id } = useParams<{ id: string }>();
   const cargar = useCallback(async () => {
     const path = { params: { path: { id } } };
-    const [{ obra }, gantt] = await Promise.all([
+    const [{ obra }, tareas] = await Promise.all([
       pedir<CarpetaObra>(api.GET("/obras/{id}", path)),
-      pedir<Cronograma>(api.GET("/obras/{id}/cronograma", path)).catch(() => null),
+      pedir<TareaDeObra[]>(api.GET("/obras/{id}/tareas", path)),
     ]);
-    return { obra, tareas: gantt?.tareas ?? [] };
+    return { obra, tareas };
   }, [api, id]);
   const { datos, error, cargando } = useCarga(cargar);
 
   if (cargando && !datos) return <p role="status">Cargando…</p>;
   if (error) return <Aviso>{error}</Aviso>;
   if (!datos) return null;
-  const de = (estados: EstadoTarea[]) => datos.tareas.filter((t) => t.estado && estados.includes(t.estado as EstadoTarea));
+  const de = (estados: EstadoTarea[]) => datos.tareas.filter((t) => estados.includes(t.estado));
 
   return (
     <div className="flex flex-col gap-6">
@@ -71,15 +71,16 @@ export function TareasDeObra() {
   );
 }
 
-function Fila({ obraId, tarea: t }: { obraId: string; tarea: TareaGantt }) {
-  const e = t.estado as EstadoTarea;
+function Fila({ obraId, tarea: t }: { obraId: string; tarea: TareaDeObra }) {
+  const e = t.estado;
   return (
     <li>
       <Link href={`/obras/${obraId}/tareas/${t.id}`} className="flex min-h-11 flex-wrap items-center gap-3 border p-3 hover:border-tinta">
         <span className={`etiqueta px-2 py-0.5 ${claseEstado(e)}`}>{NOMBRE_ESTADO_TAREA[e]}</span>
         <span className="grow">{t.titulo}</span>
         <span className="text-sm text-tinta/70">
-          {t.contratista?.nombre ?? "Sin contratista"}
+          {t.contratista ? `${t.contratista.nombre} ${t.contratista.apellido}` : "Sin contratista"}
+          {t.ronda > 1 ? ` · ronda ${t.ronda}` : ""}
           {t.fin ? ` · fin ${diaParaMostrar(t.fin)}` : ""}
         </span>
       </Link>

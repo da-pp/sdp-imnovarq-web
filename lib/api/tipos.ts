@@ -144,5 +144,6 @@ export type CandidatosDeTarea = Esquemas["CandidatosDeTarea"];
 export type ResultadoEnvio = Esquemas["ResultadoEnvioAsignaciones"];
 export type FotoGaleria = Esquemas["GaleriaDeObra"][number];
 export type TareaAPagar = Esquemas["TareasAPagar"][number];
+export type TareaDeObra = Esquemas["TareasDeObra"][number];
 export type PlanoTarea = Esquemas["PlanoDeTarea"];
 export type TransicionTarea = Esquemas["TransicionDeTarea"];
