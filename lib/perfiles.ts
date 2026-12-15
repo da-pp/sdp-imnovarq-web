@@ -28,6 +28,8 @@ export const PERFILES_SEMANA: readonly Perfil[] = ["ARQUITECTA"];
 export const PERFILES_MI_AGENDA: readonly Perfil[] = ["CONTRATISTA"];
 /** Spec 007: las tareas del contratista (RF-3 a RF-8). */
 export const PERFILES_MIS_TAREAS: readonly Perfil[] = ["CONTRATISTA"];
+/** Spec 007 (CA-6.2): tareas aprobadas a pagar (pagos-contratistas LEER). */
+export const PERFILES_A_PAGAR: readonly Perfil[] = ["ADMINISTRACION", "ARQUITECTA"];
 
 export type CampoPerfil = "nombre" | "apellido" | "telefono" | "matricula";
 

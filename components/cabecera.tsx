@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { PERFILES_AGENDA, PERFILES_CLIENTES, PERFILES_COBROS, PERFILES_DASHBOARD, PERFILES_MI_AGENDA, PERFILES_MIS_TAREAS, PERFILES_OBRAS, PERFILES_PORTAL, PERFILES_PRESUPUESTOS, PERFILES_SEMANA, PERFILES_SISTEMA } from "@/lib/perfiles";
+import { PERFILES_AGENDA, PERFILES_CLIENTES, PERFILES_COBROS, PERFILES_DASHBOARD, PERFILES_MI_AGENDA, PERFILES_A_PAGAR, PERFILES_MIS_TAREAS, PERFILES_OBRAS, PERFILES_PORTAL, PERFILES_PRESUPUESTOS, PERFILES_SEMANA, PERFILES_SISTEMA } from "@/lib/perfiles";
 import { useSesion } from "@/lib/sesion/sesion";
 
 /** Barra superior de las áreas con sesión. */
@@ -34,7 +34,8 @@ export function Cabecera() {
           { href: "/mi-obra/galeria", texto: "Fotos", activo: ruta.startsWith("/mi-obra/galeria") },
           { href: "/mi-obra/pagos", texto: "Mis pagos", activo: ruta.startsWith("/mi-obra/pagos") },
         ] : []),
-    ...(PERFILES_COBROS.includes(usuario.perfil) ? [{ href: "/administracion/cobros", texto: "Cobros", activo: ruta.startsWith("/administracion") }] : []),
+    ...(PERFILES_COBROS.includes(usuario.perfil) ? [{ href: "/administracion/cobros", texto: "Cobros", activo: ruta.startsWith("/administracion/cobros") }] : []),
+    ...(PERFILES_A_PAGAR.includes(usuario.perfil) ? [{ href: "/administracion/a-pagar", texto: "A pagar", activo: ruta.startsWith("/administracion/a-pagar") }] : []),
     ...(PERFILES_SISTEMA.includes(usuario.perfil) ? [{ href: "/sistema/usuarios", texto: "Sistema", activo: ruta.startsWith("/sistema") }] : []),
     { href: "/perfil", texto: "Mi perfil", activo: ruta.startsWith("/perfil") },
   ];
