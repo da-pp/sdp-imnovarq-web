@@ -134,3 +134,15 @@ export type HitoDeCobro = Esquemas["HitosDeCobro"][number];
 export type LineaDeTiempo = Esquemas["LineaDeTiempo"];
 export type SemanaObras = Esquemas["SemanaObras"];
 export type AgendaContratista = Esquemas["AgendaContratista"];
+
+// Spec 007
+export type DetalleTarea = Esquemas["DetalleDeTarea"];
+export type EstadoTarea = DetalleTarea["estado"];
+export type TareaMia = Esquemas["MisTareas"][number];
+export type FotosDeTarea = Esquemas["FotosDeTarea"];
+export type CandidatosDeTarea = Esquemas["CandidatosDeTarea"];
+export type ResultadoEnvio = Esquemas["ResultadoEnvioAsignaciones"];
+export type FotoGaleria = Esquemas["GaleriaDeObra"][number];
+export type TareaAPagar = Esquemas["TareasAPagar"][number];
+export type PlanoTarea = Esquemas["PlanoDeTarea"];
+export type TransicionTarea = Esquemas["TransicionDeTarea"];

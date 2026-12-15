@@ -2956,6 +2956,478 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tareas/a-pagar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tareas aprobadas a pagar, con monto, obra, contratista y fecha de aprobación (CA-6.2)
+         * @description Requiere el permiso `pagos-contratistas` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["PagosController_aPagar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tareas/{id}/planos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Planos de la tarea (CA-1.2, CA-3.1)
+         * @description Requiere el permiso `tareas` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["PlanosController_listar"];
+        put?: never;
+        /**
+         * Adjunta un plano a la tarea (CA-1.2)
+         * @description Requiere el permiso `tareas` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["PlanosController_subir"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tareas/{id}/planos/{archivoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Un plano de la tarea
+         * @description Requiere el permiso `tareas` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["PlanosController_descargar"];
+        put?: never;
+        post?: never;
+        /**
+         * Borra un plano de la tarea
+         * @description Requiere el permiso `tareas` · `EDITAR` de la matriz (RF-9).
+         */
+        delete: operations["PlanosController_borrar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/obras/{id}/tareas/enviar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Envía las asignaciones de las tareas con contratista previsto (todas o las pedidas): pasan a Asignada y se notifica (CA-2.0, CA-2.2, CA-2.3)
+         * @description Requiere el permiso `tareas` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["AsignacionController_enviar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tareas/{id}/candidatos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Contratistas para la tarea con calificación, % de correcciones, atraso y disponibilidad (CA-2.1)
+         * @description Requiere el permiso `calificacion-contratistas` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["AsignacionController_candidatos"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tareas/{id}/reasignar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reasigna la tarea a otro contratista, con motivo; ambos reciben aviso (RF-9, CA-2.4)
+         * @description Requiere el permiso `tareas` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["AsignacionController_reasignar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mis-tareas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Las tareas enviadas al contratista; arriba las que esperan su respuesta (RF-3)
+         * @description Requiere el permiso `tareas` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["EjecucionController_mias"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tareas/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Detalle de la tarea según quién pide: el contratista ve alcance sin precios, dirección y horarios (CA-3.1); Administración, lo necesario para pagar
+         * @description Requiere el permiso `tareas` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["EjecucionController_detalle"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tareas/{id}/aceptar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acepta la tarea con sus pedidos de material o "No necesito materiales"; se abre la carpeta de la obra (CA-3.2, CA-3.5)
+         * @description Requiere el permiso `tareas` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["EjecucionController_aceptar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tareas/{id}/rechazar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rechaza la tarea con motivo; avisa a la Arquitecta (CA-3.3)
+         * @description Requiere el permiso `tareas` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["EjecucionController_rechazar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tareas/{id}/iniciar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Marca el inicio real; la obra tiene que estar en curso (CA-4.1, CA-4.2)
+         * @description Requiere el permiso `tareas` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["EjecucionController_iniciar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tareas/{id}/bloquear": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bloquea la tarea en curso con motivo (contratista o Arquitecta); el cronograma se mueve (CA-8.3, CA-8.4)
+         * @description Requiere el permiso `tareas` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["EjecucionController_bloquear"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tareas/{id}/desbloquear": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Desbloquea la tarea; solo la Arquitecta (CA-8.3)
+         * @description Requiere el permiso `tareas` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["EjecucionController_desbloquear"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tareas/{id}/fotos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fotos por ronda y las cargadas sin entregar; la ubicación, solo para la Arquitecta (CA-6.1, CA-6.6)
+         * @description Requiere el permiso `evidencias` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["EvidenciasController_listar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tareas/{id}/fotos/{fotoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Una foto de la tarea
+         * @description Requiere el permiso `evidencias` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["EvidenciasController_foto"];
+        put?: never;
+        post?: never;
+        /**
+         * Borra una foto todavía sin entregar
+         * @description Requiere el permiso `evidencias` · `EDITAR` de la matriz (RF-9).
+         */
+        delete: operations["EvidenciasController_borrar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tareas/{id}/fotos/{fotoId}/miniatura": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Miniatura de una foto de la tarea
+         * @description Requiere el permiso `evidencias` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["EvidenciasController_miniatura"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tareas/{id}/entregas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Entrega la ronda n (o la corrección) con comentario y fotos; pasa a En revisión. Idempotente por id (CA-5.1, CA-5.2, CA-7.1)
+         * @description Requiere el permiso `evidencias` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["EvidenciasController_entregar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tareas/{id}/aprobar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aprueba la última ronda: publica las fotos elegidas, califica al contratista, aprueba el hito y avisa (CA-6.2, CA-6.3, CA-6.5)
+         * @description Requiere el permiso `evidencias` · `APROBAR` de la matriz (RF-9).
+         */
+        post: operations["RevisionController_aprobar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tareas/{id}/pedir-correcciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Devuelve la tarea al contratista con un comentario; el cliente no lo ve (CA-6.4)
+         * @description Requiere el permiso `evidencias` · `APROBAR` de la matriz (RF-9).
+         */
+        post: operations["RevisionController_pedirCorrecciones"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/obras/{id}/galeria": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Galería de la obra: fotos publicadas, más recientes primero, filtrables por etapa; sin tarea, monto ni ubicación (RF-10)
+         * @description Requiere el permiso `evidencias` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["GaleriaController_listar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/obras/{id}/galeria/contratistas/{usuarioId}/foto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Foto de perfil del contratista (CA-10.2); llega con los legajos (010)
+         * @description Requiere el permiso `evidencias` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["GaleriaController_fotoContratista"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/obras/{id}/galeria/{fotoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Una foto publicada de la obra
+         * @description Requiere el permiso `evidencias` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["GaleriaController_foto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/obras/{id}/galeria/{fotoId}/miniatura": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Miniatura de una foto publicada
+         * @description Requiere el permiso `evidencias` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["GaleriaController_miniatura"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/salud": {
         parameters: {
             query?: never;
@@ -2978,7 +3450,7 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /** @enum {string} */
-        CodigoError: "VALIDACION" | "SOLICITUD_INVALIDA" | "NO_AUTENTICADO" | "SIN_PERMISO" | "NO_ENCONTRADO" | "CONFLICTO" | "DEMASIADOS_INTENTOS" | "ERROR_INTERNO" | "CREDENCIALES_INVALIDAS" | "DOSFA_REQUERIDO" | "CODIGO_INVALIDO" | "CUENTA_INHABILITADA" | "SOPORTE_SOLO_LECTURA" | "CUENTA_BLOQUEADA" | "TOKEN_INVALIDO" | "EMAIL_DUPLICADO" | "CUENTA_EXISTENTE" | "ULTIMA_ARQUITECTA" | "CONTRATISTA_CON_TAREAS" | "TRANSICION_INVALIDA" | "PERMISO_NO_EDITABLE" | "METODO_INGRESO_UNICO" | "NOTIFICACION_OBLIGATORIA" | "CLIENTE_DUPLICADO" | "CLIENTE_NO_ACTIVO" | "CLIENTE_INACTIVO" | "CONTACTO_REQUERIDO" | "ID_EN_USO" | "RUBRO_DUPLICADO" | "ITEM_INACTIVO" | "PRESUPUESTO_NO_EDITABLE" | "PRESUPUESTO_MODIFICADO" | "VARIABLE_DESCONOCIDA" | "VARIABLES_SIN_VALOR" | "PLANTILLA_INCOMPATIBLE" | "RELEVAMIENTO_DE_OTRO_CLIENTE" | "TIPO_INCOMPATIBLE" | "SENA_REQUERIDA" | "PLAN_NO_SUMA_TOTAL" | "PRESUPUESTO_VACIO" | "PRESUPUESTO_VENCIDO" | "PRESUPUESTO_ANULADO" | "VERSION_REEMPLAZADA" | "VERSION_ANTERIOR_ACEPTADA" | "NO_SON_VERSIONES" | "TERMINOS_REQUERIDOS" | "SIN_PARTIDAS_ACEPTADAS" | "PARTIDA_VENCIDA" | "SESION_REQUERIDA" | "PERMISO_INSUFICIENTE" | "CUOTA_NO_HABILITADA" | "MONTO_INSUFICIENTE" | "CUOTA_PAGADA_NO_EDITABLE" | "RECIBO_ANULADO" | "CUOTA_MODIFICADA" | "COMPROBANTE_YA_REVISADO" | "ARCHIVO_INVALIDO" | "OBRA_MODIFICADA" | "CONDICIONES_INICIO_INCUMPLIDAS" | "CRONOGRAMA_MODIFICADO" | "CRONOGRAMA_YA_GENERADO" | "DEPENDENCIA_CIRCULAR" | "DEPENDENCIA_ENTRE_OBRAS" | "CONFLICTO_CONTRATISTA" | "TAREA_SIN_TURNOS" | "CUOTA_NO_VINCULABLE" | "HITO_YA_APROBADO" | "FERIADO_DUPLICADO";
+        CodigoError: "VALIDACION" | "SOLICITUD_INVALIDA" | "NO_AUTENTICADO" | "SIN_PERMISO" | "NO_ENCONTRADO" | "CONFLICTO" | "DEMASIADOS_INTENTOS" | "ERROR_INTERNO" | "CREDENCIALES_INVALIDAS" | "DOSFA_REQUERIDO" | "CODIGO_INVALIDO" | "CUENTA_INHABILITADA" | "SOPORTE_SOLO_LECTURA" | "CUENTA_BLOQUEADA" | "TOKEN_INVALIDO" | "EMAIL_DUPLICADO" | "CUENTA_EXISTENTE" | "ULTIMA_ARQUITECTA" | "CONTRATISTA_CON_TAREAS" | "TRANSICION_INVALIDA" | "PERMISO_NO_EDITABLE" | "METODO_INGRESO_UNICO" | "NOTIFICACION_OBLIGATORIA" | "CLIENTE_DUPLICADO" | "CLIENTE_NO_ACTIVO" | "CLIENTE_INACTIVO" | "CONTACTO_REQUERIDO" | "ID_EN_USO" | "RUBRO_DUPLICADO" | "ITEM_INACTIVO" | "PRESUPUESTO_NO_EDITABLE" | "PRESUPUESTO_MODIFICADO" | "VARIABLE_DESCONOCIDA" | "VARIABLES_SIN_VALOR" | "PLANTILLA_INCOMPATIBLE" | "RELEVAMIENTO_DE_OTRO_CLIENTE" | "TIPO_INCOMPATIBLE" | "SENA_REQUERIDA" | "PLAN_NO_SUMA_TOTAL" | "PRESUPUESTO_VACIO" | "PRESUPUESTO_VENCIDO" | "PRESUPUESTO_ANULADO" | "VERSION_REEMPLAZADA" | "VERSION_ANTERIOR_ACEPTADA" | "NO_SON_VERSIONES" | "TERMINOS_REQUERIDOS" | "SIN_PARTIDAS_ACEPTADAS" | "PARTIDA_VENCIDA" | "SESION_REQUERIDA" | "PERMISO_INSUFICIENTE" | "CUOTA_NO_HABILITADA" | "MONTO_INSUFICIENTE" | "CUOTA_PAGADA_NO_EDITABLE" | "RECIBO_ANULADO" | "CUOTA_MODIFICADA" | "COMPROBANTE_YA_REVISADO" | "ARCHIVO_INVALIDO" | "OBRA_MODIFICADA" | "CONDICIONES_INICIO_INCUMPLIDAS" | "CRONOGRAMA_MODIFICADO" | "CRONOGRAMA_YA_GENERADO" | "DEPENDENCIA_CIRCULAR" | "DEPENDENCIA_ENTRE_OBRAS" | "CONFLICTO_CONTRATISTA" | "TAREA_SIN_TURNOS" | "CUOTA_NO_VINCULABLE" | "HITO_YA_APROBADO" | "FERIADO_DUPLICADO" | "CONTRATISTA_NO_HABILITADO" | "REASIGNACION_REQUERIDA" | "TAREA_MODIFICADA" | "FOTO_REQUERIDA" | "MATERIALES_NO_ENTREGADOS" | "CANTIDADES_NO_CUADRAN";
         ErrorDeCampo: {
             /** @example email */
             campo: string;
@@ -4895,12 +5367,27 @@ export interface components {
                 /** @enum {string|null} */
                 desplazadaPor: "DEPENDENCIA" | "MATERIALES" | "RESTRICCION" | null;
                 critica: boolean;
-                /** @description De la ejecución (spec 007) */
+                /** @description Estado de la tarea (spec 007) */
                 estado: string | null;
+                /**
+                 * Format: date
+                 * @description 007 CA-4.2: día en que el contratista la inició
+                 */
+                inicioReal: string | null;
+                /**
+                 * Format: date
+                 * @description 007 CA-6.2: día en que se aprobó
+                 */
+                aprobadaEn: string | null;
+                /** @description 007 CA-1.3: monto interno, solo para la Arquitecta */
+                montoContratista: string | null;
+                montoEditado: boolean;
                 itemIds: string[];
                 hito: components["schemas"]["HitoAprobado"] | null;
                 /** @description Días de obra contra la línea base vigente */
                 desvioDias: number | null;
+                /** @description 007 CA-11.2: días de obra entre el fin de la línea base (o del plan) y la aprobación */
+                desvioRealDias: number | null;
             }[];
             dependencias: {
                 /** Format: uuid */
@@ -5084,6 +5571,294 @@ export interface components {
                 })[];
             }[];
         };
+        PlanoDeTarea: {
+            /** Format: uuid */
+            id: string;
+            nombre: string;
+            mime: string;
+            bytes: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        PlanosDeTarea: components["schemas"]["PlanoDeTarea"][];
+        ResultadoEnvioAsignaciones: {
+            enviadas: {
+                /** Format: uuid */
+                tareaId: string;
+                /** Format: uuid */
+                contratistaId: string;
+            }[];
+            noEnviadas: {
+                /** Format: uuid */
+                tareaId: string;
+                /** @enum {string} */
+                motivo: "SIN_CONTRATISTA" | "YA_ENVIADA" | "CONTRATISTA_INACTIVO" | "CONTRATISTA_NO_HABILITADO" | "CONFLICTO_CONTRATISTA";
+                detalle?: unknown;
+            }[];
+            /** @description false = ART y seguro sin verificar hasta la spec 010 (CA-2.2) */
+            habilitacionVerificada: boolean;
+        };
+        TareaReasignada: {
+            /** Format: uuid */
+            tareaId: string;
+            /** @enum {string} */
+            estado: "PLANIFICADA" | "ASIGNADA" | "ACEPTADA" | "RECHAZADA" | "EN_CURSO" | "BLOQUEADA" | "EN_REVISION" | "CON_CORRECCIONES" | "APROBADA" | "PAGADA" | "CANCELADA";
+            /** Format: uuid */
+            contratistaId: string;
+        };
+        CandidatosDeTarea: {
+            /** Format: uuid */
+            id: string;
+            nombre: string;
+            apellido: string;
+            /** @description Promedio interno, 1 a 5 con un decimal */
+            calificacion: string | null;
+            pctCorrecciones: string | null;
+            diasAtraso: number;
+            disponible: boolean;
+            diasOcupados: string[];
+            habilitado: boolean;
+            habilitacionVerificada: boolean;
+            previsto: boolean;
+        }[];
+        TransicionDeTarea: {
+            /** Format: uuid */
+            tareaId: string;
+            /** @enum {string} */
+            estado: "PLANIFICADA" | "ASIGNADA" | "ACEPTADA" | "RECHAZADA" | "EN_CURSO" | "BLOQUEADA" | "EN_REVISION" | "CON_CORRECCIONES" | "APROBADA" | "PAGADA" | "CANCELADA";
+            version: number;
+        };
+        MisTareas: {
+            /** Format: uuid */
+            id: string;
+            titulo: string;
+            /** @enum {string} */
+            estado: "PLANIFICADA" | "ASIGNADA" | "ACEPTADA" | "RECHAZADA" | "EN_CURSO" | "BLOQUEADA" | "EN_REVISION" | "CON_CORRECCIONES" | "APROBADA" | "PAGADA" | "CANCELADA";
+            version: number;
+            obra: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+            };
+            direccion: string | null;
+            /** Format: date */
+            inicio: string | null;
+            /** Format: date */
+            fin: string | null;
+            montoContratista: string | null;
+            /** Format: date-time */
+            enviadaEn: string | null;
+        }[];
+        DetalleDeTarea: {
+            /** Format: uuid */
+            id: string;
+            titulo: string;
+            /** @enum {string} */
+            estado: "PLANIFICADA" | "ASIGNADA" | "ACEPTADA" | "RECHAZADA" | "EN_CURSO" | "BLOQUEADA" | "EN_REVISION" | "CON_CORRECCIONES" | "APROBADA" | "PAGADA" | "CANCELADA";
+            version: number;
+            obra: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+            };
+            contratista: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                apellido: string;
+            } | null;
+            montoContratista: string | null;
+            /** Format: date-time */
+            aprobadaEn: string | null;
+            /** Format: date-time */
+            pagadaEn: string | null;
+            etapa?: string | null;
+            /** Format: date */
+            inicio?: string | null;
+            /** Format: date */
+            fin?: string | null;
+            modalidad?: string;
+            duracionHoras?: string | null;
+            /** Format: date-time */
+            inicioReal?: string | null;
+            /** @description Sin precios del presupuesto (CA-3.1) */
+            alcance?: {
+                /** Format: uuid */
+                itemId: string;
+                descripcion: string;
+                unidad: string;
+                cantidad: string;
+            }[];
+            direccion?: string | null;
+            horariosPermitidos?: unknown;
+            bloqueo?: {
+                motivo: string;
+                /** Format: date-time */
+                desde: string;
+            } | null;
+            asignacion?: {
+                /** Format: date-time */
+                enviadaEn: string;
+                respuesta: string | null;
+                /** Format: date-time */
+                respondidaEn: string | null;
+                motivoRechazo: string | null;
+                sinMateriales: boolean | null;
+                pedidos: {
+                    /** Format: uuid */
+                    id: string;
+                    material: string;
+                    cantidad: string;
+                    unidad: string | null;
+                    /** Format: date */
+                    fechaNecesaria: string;
+                }[];
+            } | null;
+            /** @description Solo la Arquitecta */
+            montoEditado?: boolean;
+            /** @description Solo la Arquitecta (CA-9.2) */
+            historialAsignaciones?: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                contratistaId: string;
+                contratista: {
+                    nombre: string;
+                    apellido: string;
+                };
+                /** Format: date-time */
+                enviadaEn: string;
+                respuesta: string | null;
+                motivoRechazo: string | null;
+                /** Format: date-time */
+                cerradaEn: string | null;
+                motivoCierre: string | null;
+            }[];
+            historialEstados?: {
+                /** @enum {string|null} */
+                de: "PLANIFICADA" | "ASIGNADA" | "ACEPTADA" | "RECHAZADA" | "EN_CURSO" | "BLOQUEADA" | "EN_REVISION" | "CON_CORRECCIONES" | "APROBADA" | "PAGADA" | "CANCELADA" | null;
+                /** @enum {string} */
+                a: "PLANIFICADA" | "ASIGNADA" | "ACEPTADA" | "RECHAZADA" | "EN_CURSO" | "BLOQUEADA" | "EN_REVISION" | "CON_CORRECCIONES" | "APROBADA" | "PAGADA" | "CANCELADA";
+                motivo: string | null;
+                /** Format: date-time */
+                fecha: string;
+            }[];
+        };
+        FotosDeTarea: {
+            rondas: {
+                /** Format: uuid */
+                id: string;
+                ronda: number;
+                /** @enum {string} */
+                tipo: "ENTREGA" | "CORRECCION";
+                comentario: string;
+                /** Format: date-time */
+                entregadaEn: string;
+                revision: {
+                    /** @enum {string} */
+                    resultado: "APROBADA" | "CON_CORRECCIONES";
+                    comentario: string | null;
+                    /** Format: date-time */
+                    fecha: string;
+                } | null;
+                fotos: {
+                    /** Format: uuid */
+                    id: string;
+                    nombre: string;
+                    mime: string;
+                    bytes: number;
+                    miniatura: boolean;
+                    /** Format: date-time */
+                    tomadaEn: string;
+                    /** @enum {string} */
+                    origenFecha: "EXIF" | "DISPOSITIVO" | "SERVIDOR";
+                    publicada: boolean;
+                    /** @description Solo para la Arquitecta (CA-6.6) */
+                    ubicacion?: {
+                        latitud: string;
+                        longitud: string;
+                        precisionM: number | null;
+                        origen: string | null;
+                    } | null;
+                }[];
+            }[];
+            sinEntregar: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                mime: string;
+                bytes: number;
+                miniatura: boolean;
+                /** Format: date-time */
+                tomadaEn: string;
+                /** @enum {string} */
+                origenFecha: "EXIF" | "DISPOSITIVO" | "SERVIDOR";
+                publicada: boolean;
+                /** @description Solo para la Arquitecta (CA-6.6) */
+                ubicacion?: {
+                    latitud: string;
+                    longitud: string;
+                    precisionM: number | null;
+                    origen: string | null;
+                } | null;
+            }[];
+        };
+        EntregaDeTarea: {
+            /** Format: uuid */
+            tareaId: string;
+            /** @enum {string} */
+            estado: "PLANIFICADA" | "ASIGNADA" | "ACEPTADA" | "RECHAZADA" | "EN_CURSO" | "BLOQUEADA" | "EN_REVISION" | "CON_CORRECCIONES" | "APROBADA" | "PAGADA" | "CANCELADA";
+            version: number;
+            ronda: number;
+        };
+        TareaAprobada: {
+            /** Format: uuid */
+            tareaId: string;
+            /** @enum {string} */
+            estado: "PLANIFICADA" | "ASIGNADA" | "ACEPTADA" | "RECHAZADA" | "EN_CURSO" | "BLOQUEADA" | "EN_REVISION" | "CON_CORRECCIONES" | "APROBADA" | "PAGADA" | "CANCELADA";
+            version: number;
+            /** @description Días de obra entre el fin planificado y hoy (CA-7.2) */
+            atrasoDias: number;
+            hitoAprobado: boolean;
+        };
+        GaleriaDeObra: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            fecha: string;
+            etapa: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+            } | null;
+            contratista: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                apellido: string;
+                tieneFoto: boolean;
+            } | null;
+            miniatura: boolean;
+        }[];
+        TareasAPagar: {
+            /** Format: uuid */
+            tareaId: string;
+            titulo: string;
+            obra: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+            };
+            contratista: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                apellido: string;
+            } | null;
+            monto: string;
+            /** Format: date-time */
+            aprobadaEn: string | null;
+        }[];
     };
     responses: never;
     parameters: never;
@@ -18667,7 +19442,43 @@ export interface operations {
                         tipo: "asignarItems";
                         /** Format: uuid */
                         tareaId: string;
-                        itemIds: string[];
+                        itemIds?: string[];
+                        items?: {
+                            /** Format: uuid */
+                            itemId: string;
+                            cantidad: string;
+                        }[];
+                    } | {
+                        /** @enum {string} */
+                        tipo: "unir";
+                        tareaIds: string[];
+                        /** Format: uuid */
+                        id?: string;
+                        titulo: string;
+                        /** Format: uuid */
+                        etapaId?: string;
+                    } | {
+                        /** @enum {string} */
+                        tipo: "dividir";
+                        /** Format: uuid */
+                        tareaId: string;
+                        partes: {
+                            /** Format: uuid */
+                            id?: string;
+                            titulo: string;
+                            items: {
+                                /** Format: uuid */
+                                itemId: string;
+                                cantidad: string;
+                            }[];
+                            horas?: string | null;
+                        }[];
+                    } | {
+                        /** @enum {string} */
+                        tipo: "monto";
+                        /** Format: uuid */
+                        tareaId: string;
+                        monto: string | null;
                     } | {
                         /** @enum {string} */
                         tipo: "dependencia";
@@ -19726,6 +20537,2215 @@ export interface operations {
             };
             /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    PagosController_aPagar: {
+        parameters: {
+            query?: {
+                contratistaId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TareasAPagar"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    PlanosController_listar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanosDeTarea"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    PlanosController_subir: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description Imagen o PDF, hasta 10 MB
+                     */
+                    archivo: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanoDeTarea"];
+                };
+            };
+            /** @description `ARCHIVO_INVALIDO`: El archivo debe ser una imagen o un PDF de hasta 10 MB. `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    PlanosController_descargar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                archivoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description El archivo, con su tipo (Content-Type) y nombre */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    PlanosController_borrar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                archivoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Plano borrado */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    AsignacionController_enviar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    tareaIds?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoEnvioAsignaciones"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    AsignacionController_candidatos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidatosDeTarea"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    AsignacionController_reasignar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    contratistaId: string;
+                    motivo: string;
+                    /** @description Versión de la tarea leída (bloqueo optimista) */
+                    version: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TareaReasignada"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `CONFLICTO_CONTRATISTA`: El contratista ya tiene otra obra en ese turno. `TAREA_MODIFICADA`: La tarea cambió mientras la mirabas; recargala. `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `CONTRATISTA_NO_HABILITADO`: El contratista no está habilitado (ART o seguro vencidos) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    EjecucionController_mias: {
+        parameters: {
+            query?: {
+                estado?: "PLANIFICADA" | "ASIGNADA" | "ACEPTADA" | "RECHAZADA" | "EN_CURSO" | "BLOQUEADA" | "EN_REVISION" | "CON_CORRECCIONES" | "APROBADA" | "PAGADA" | "CANCELADA";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MisTareas"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    EjecucionController_detalle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetalleDeTarea"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    EjecucionController_aceptar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Versión de la tarea leída (bloqueo optimista) */
+                    version: number;
+                    /** @enum {boolean} */
+                    sinMateriales: true;
+                } | {
+                    /** @description Versión de la tarea leída (bloqueo optimista) */
+                    version: number;
+                    pedidos: {
+                        /** Format: uuid */
+                        id?: string;
+                        material: string;
+                        cantidad: string;
+                        unidad?: string;
+                        /** Format: date */
+                        fechaNecesaria: string;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransicionDeTarea"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `TAREA_MODIFICADA`: La tarea cambió mientras la mirabas; recargala. `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    EjecucionController_rechazar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Versión de la tarea leída (bloqueo optimista) */
+                    version: number;
+                    motivo: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransicionDeTarea"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `TAREA_MODIFICADA`: La tarea cambió mientras la mirabas; recargala. `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    EjecucionController_iniciar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Versión de la tarea leída (bloqueo optimista) */
+                    version: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransicionDeTarea"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `MATERIALES_NO_ENTREGADOS`: Los materiales de la tarea todavía no se entregaron. `TAREA_MODIFICADA`: La tarea cambió mientras la mirabas; recargala. `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    EjecucionController_bloquear: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Versión de la tarea leída (bloqueo optimista) */
+                    version: number;
+                    motivo: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransicionDeTarea"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `TAREA_MODIFICADA`: La tarea cambió mientras la mirabas; recargala. `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    EjecucionController_desbloquear: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Versión de la tarea leída (bloqueo optimista) */
+                    version: number;
+                    comentario?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransicionDeTarea"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `TAREA_MODIFICADA`: La tarea cambió mientras la mirabas; recargala. `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    EvidenciasController_listar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FotosDeTarea"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    EvidenciasController_foto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                fotoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description La foto sin EXIF (o su miniatura WebP) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    EvidenciasController_borrar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                fotoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Foto borrada */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    EvidenciasController_miniatura: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                fotoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description La foto sin EXIF (o su miniatura WebP) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    EvidenciasController_entregar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    id: string;
+                    /** @description Versión de la tarea leída (bloqueo optimista) */
+                    version: number;
+                    comentario: string;
+                    fotoIds: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntregaDeTarea"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `TAREA_MODIFICADA`: La tarea cambió mientras la mirabas; recargala. `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `FOTO_REQUERIDA`: Subí al menos una foto */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    RevisionController_aprobar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Versión de la tarea leída (bloqueo optimista) */
+                    version: number;
+                    publicar: string[];
+                    calificacion: {
+                        calidad: number;
+                        puntualidad: number;
+                        limpieza: number;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TareaAprobada"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `TAREA_MODIFICADA`: La tarea cambió mientras la mirabas; recargala. `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    RevisionController_pedirCorrecciones: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Versión de la tarea leída (bloqueo optimista) */
+                    version: number;
+                    comentario: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransicionDeTarea"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `TAREA_MODIFICADA`: La tarea cambió mientras la mirabas; recargala. `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    GaleriaController_listar: {
+        parameters: {
+            query?: {
+                etapaId?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GaleriaDeObra"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    GaleriaController_fotoContratista: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                usuarioId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description La foto publicada, sin EXIF (o su miniatura WebP) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    GaleriaController_foto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                fotoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description La foto publicada, sin EXIF (o su miniatura WebP) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    GaleriaController_miniatura: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                fotoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description La foto publicada, sin EXIF (o su miniatura WebP) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
