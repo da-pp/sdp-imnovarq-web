@@ -6,7 +6,7 @@ import { Boton } from "@/components/ui/boton";
 import { Selector } from "@/components/ui/campo";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { pedir } from "@/lib/api/errores";
-import type { FotoGaleria } from "@/lib/api/tipos";
+import type { EtapaDeGaleria, FotoGaleria } from "@/lib/api/tipos";
 import { diaParaMostrar } from "@/lib/cobros";
 import { useSesion } from "@/lib/sesion/sesion";
 import { useCarga } from "@/lib/use-carga";
@@ -21,50 +21,71 @@ const POR_PAGINA = 60;
  */
 export function GaleriaObra({ obraId }: { obraId: string }) {
   const { api } = useSesion();
+  // Las etapas salen del backend (las que tienen fotos publicadas), no de las fotos ya cargadas.
+  const cargarEtapas = useCallback(
+    () => pedir<EtapaDeGaleria[]>(api.GET("/obras/{id}/galeria/etapas", { params: { path: { id: obraId } } })),
+    [api, obraId],
+  );
+  const { datos: etapas } = useCarga(cargarEtapas);
+  const [etapa, setEtapa] = useState("");
+
+  return (
+    <div className="flex flex-col gap-4">
+      {etapas && etapas.length > 1 ? (
+        <Selector
+          etiqueta="Etapa"
+          value={etapa}
+          onChange={(e) => setEtapa(e.target.value)}
+          opciones={[{ valor: "", texto: "Todas" }, ...etapas.map((e) => ({ valor: e.id, texto: e.nombre }))]}
+        />
+      ) : null}
+      {/* Cambiar de etapa vuelve a la primera página. */}
+      <Fotos key={etapa} obraId={obraId} etapaId={etapa || undefined} />
+    </div>
+  );
+}
+
+/** Fotos de la galería, de a `POR_PAGINA`, filtradas por etapa en el backend. */
+function Fotos({ obraId, etapaId }: { obraId: string; etapaId?: string }) {
+  const { api } = useSesion();
   const pagina = useCallback(
     (antesDe?: string) =>
-      pedir<FotoGaleria[]>(api.GET("/obras/{id}/galeria", { params: { path: { id: obraId }, query: { limite: POR_PAGINA, ...(antesDe && { antesDe }) } } })),
-    [api, obraId],
+      pedir<FotoGaleria[]>(
+        api.GET("/obras/{id}/galeria", {
+          params: { path: { id: obraId }, query: { limite: POR_PAGINA, ...(etapaId && { etapaId }), ...(antesDe && { antesDe }) } },
+        }),
+      ),
+    [api, obraId, etapaId],
   );
   const cargar = useCallback(() => pagina(), [pagina]);
   const { datos: primera, error, cargando } = useCarga(cargar);
   const [mas, setMas] = useState<{ fotos: FotoGaleria[]; fin: boolean; error: string | null; cargando: boolean }>({ fotos: [], fin: false, error: null, cargando: false });
-  const [etapa, setEtapa] = useState("");
   const [abierta, setAbierta] = useState<number | null>(null);
 
   if (cargando && !primera) return <p role="status">Cargando…</p>;
   if (error) return <Aviso>{error}</Aviso>;
   if (!primera) return null;
   const vistos = new Set(primera.map((f) => f.id));
-  const datos = [...primera, ...mas.fotos.filter((f) => !vistos.has(f.id))];
+  const fotos = [...primera, ...mas.fotos.filter((f) => !vistos.has(f.id))];
   const hayMas = !mas.fin && (mas.fotos.length ? mas.fotos.length % POR_PAGINA === 0 : primera.length === POR_PAGINA);
   const verMas = async () => {
     setMas((m) => ({ ...m, cargando: true, error: null }));
     try {
-      const nuevas = await pagina(datos[datos.length - 1]?.id);
+      const nuevas = await pagina(fotos[fotos.length - 1]?.id);
       setMas((m) => ({ fotos: [...m.fotos, ...nuevas], fin: nuevas.length < POR_PAGINA, error: null, cargando: false }));
     } catch (e) {
       setMas((m) => ({ ...m, error: e instanceof Error ? e.message : "No se pudieron cargar más fotos", cargando: false }));
     }
   };
-  if (!datos.length) return <EstadoVacio titulo="Todavía no hay fotos" pista="A medida que se aprueban los trabajos, las fotos aparecen acá." />;
-
-  const etapas = [...new Map(datos.filter((f) => f.etapa).map((f) => [f.etapa!.id, f.etapa!.nombre])).entries()];
-  const fotos = etapa ? datos.filter((f) => f.etapa?.id === etapa) : datos;
+  if (!fotos.length)
+    return etapaId ? (
+      <EstadoVacio titulo="Esta etapa no tiene fotos" pista="Elegí otra etapa o mirá todas." />
+    ) : (
+      <EstadoVacio titulo="Todavía no hay fotos" pista="A medida que se aprueban los trabajos, las fotos aparecen acá." />
+    );
 
   return (
-    <div className="flex flex-col gap-4">
-      {etapas.length > 1 ? (
-        <Selector
-          etiqueta="Etapa"
-          value={etapa}
-          onChange={(e) => {
-            setEtapa(e.target.value);
-            setAbierta(null);
-          }}
-          opciones={[{ valor: "", texto: "Todas" }, ...etapas.map(([valor, texto]) => ({ valor, texto }))]}
-        />
-      ) : null}
+    <>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {fotos.map((f, i) => (
           <li key={f.id} className="flex flex-col gap-1">
@@ -84,7 +105,7 @@ export function GaleriaObra({ obraId }: { obraId: string }) {
       {abierta !== null && fotos[abierta] ? (
         <Visor obraId={obraId} fotos={fotos} indice={abierta} alMover={setAbierta} alCerrar={() => setAbierta(null)} />
       ) : null}
-    </div>
+    </>
   );
 }
 
