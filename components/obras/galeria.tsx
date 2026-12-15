@@ -1,0 +1,145 @@
+"use client";
+
+import { type KeyboardEvent, useCallback, useEffect, useState } from "react";
+import { Aviso } from "@/components/ui/aviso";
+import { Boton } from "@/components/ui/boton";
+import { Selector } from "@/components/ui/campo";
+import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { pedir } from "@/lib/api/errores";
+import type { FotoGaleria } from "@/lib/api/tipos";
+import { diaParaMostrar } from "@/lib/cobros";
+import { useSesion } from "@/lib/sesion/sesion";
+import { useCarga } from "@/lib/use-carga";
+
+/**
+ * RF-10 (CA-10.1 a 10.3): fotos publicadas de la obra, las más recientes
+ * primero, filtrables por etapa. Igual para cliente, contacto, Diseñador y
+ * la Arquitecta: del contratista, solo nombre, apellido y foto.
+ */
+export function GaleriaObra({ obraId }: { obraId: string }) {
+  const { api } = useSesion();
+  const cargar = useCallback(() => pedir<FotoGaleria[]>(api.GET("/obras/{id}/galeria", { params: { path: { id: obraId }, query: {} } })), [api, obraId]);
+  const { datos, error, cargando } = useCarga(cargar);
+  const [etapa, setEtapa] = useState("");
+  const [abierta, setAbierta] = useState<number | null>(null);
+
+  if (cargando && !datos) return <p role="status">Cargando…</p>;
+  if (error) return <Aviso>{error}</Aviso>;
+  if (!datos) return null;
+  if (!datos.length) return <EstadoVacio titulo="Todavía no hay fotos" pista="A medida que se aprueban los trabajos, las fotos aparecen acá." />;
+
+  const etapas = [...new Map(datos.filter((f) => f.etapa).map((f) => [f.etapa!.id, f.etapa!.nombre])).entries()];
+  const fotos = etapa ? datos.filter((f) => f.etapa?.id === etapa) : datos;
+
+  return (
+    <div className="flex flex-col gap-4">
+      {etapas.length > 1 ? (
+        <Selector
+          etiqueta="Etapa"
+          value={etapa}
+          onChange={(e) => {
+            setEtapa(e.target.value);
+            setAbierta(null);
+          }}
+          opciones={[{ valor: "", texto: "Todas" }, ...etapas.map(([valor, texto]) => ({ valor, texto }))]}
+        />
+      ) : null}
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {fotos.map((f, i) => (
+          <li key={f.id} className="flex flex-col gap-1">
+            <button type="button" onClick={() => setAbierta(i)} aria-label={`Ver la foto del ${diaParaMostrar(f.fecha.slice(0, 10))}`}>
+              <Imagen obraId={obraId} foto={f} miniatura />
+            </button>
+            <Pie foto={f} />
+          </li>
+        ))}
+      </ul>
+      {abierta !== null && fotos[abierta] ? (
+        <Visor obraId={obraId} fotos={fotos} indice={abierta} alMover={setAbierta} alCerrar={() => setAbierta(null)} />
+      ) : null}
+    </div>
+  );
+}
+
+function Pie({ foto: f }: { foto: FotoGaleria }) {
+  return (
+    <p className="flex items-center gap-2 text-xs text-tinta/70">
+      {f.contratista ? (
+        <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-salvia text-[0.6rem] text-blanco">
+          {`${f.contratista.nombre[0] ?? ""}${f.contratista.apellido[0] ?? ""}`.toUpperCase()}
+        </span>
+      ) : null}
+      <span>
+        {diaParaMostrar(f.fecha.slice(0, 10))}
+        {f.etapa ? ` · ${f.etapa.nombre}` : ""}
+        {f.contratista ? ` · ${f.contratista.nombre} ${f.contratista.apellido}` : ""}
+      </span>
+    </p>
+  );
+}
+
+function Visor(p: { obraId: string; fotos: FotoGaleria[]; indice: number; alMover: (i: number) => void; alCerrar: () => void }) {
+  const f = p.fotos[p.indice];
+  const n = p.fotos.length;
+  function tecla(e: KeyboardEvent) {
+    if (e.key === "ArrowRight") p.alMover((p.indice + 1) % n);
+    else if (e.key === "ArrowLeft") p.alMover((p.indice - 1 + n) % n);
+    else if (e.key === "Escape") p.alCerrar();
+    else return;
+    e.preventDefault();
+  }
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Foto ${p.indice + 1} de ${n}`}
+      tabIndex={-1}
+      ref={(el) => el?.focus()}
+      onKeyDown={tecla}
+      className="fixed inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-tinta/90 p-4 text-marfil"
+    >
+      <Imagen obraId={p.obraId} foto={f} />
+      <Pie foto={f} />
+      <div className="flex gap-3">
+        <Boton variante="secundario" aria-label="Anterior" onClick={() => p.alMover((p.indice - 1 + n) % n)}>
+          ←
+        </Boton>
+        <Boton variante="secundario" aria-label="Siguiente" onClick={() => p.alMover((p.indice + 1) % n)}>
+          →
+        </Boton>
+        <Boton variante="texto" onClick={p.alCerrar}>
+          Cerrar
+        </Boton>
+      </div>
+    </div>
+  );
+}
+
+function Imagen({ obraId, foto, miniatura = false }: { obraId: string; foto: FotoGaleria; miniatura?: boolean }) {
+  const { api } = useSesion();
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    let u: string | null = null;
+    let vivo = true;
+    const params = { params: { path: { id: obraId, fotoId: foto.id } }, parseAs: "blob" as const };
+    void (miniatura && foto.miniatura ? api.GET("/obras/{id}/galeria/{fotoId}/miniatura", params) : api.GET("/obras/{id}/galeria/{fotoId}", params))
+      .then((r) => {
+        if (!vivo || !r.data) return;
+        u = URL.createObjectURL(r.data as Blob);
+        setUrl(u);
+      })
+      .catch(() => undefined);
+    return () => {
+      vivo = false;
+      if (u) URL.revokeObjectURL(u);
+    };
+  }, [api, obraId, foto.id, foto.miniatura, miniatura]);
+  const alt = `Foto de la obra del ${diaParaMostrar(foto.fecha.slice(0, 10))}`;
+  const clase = miniatura ? "aspect-square w-full object-cover" : "max-h-[75vh] max-w-full object-contain";
+  return url ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={url} alt={alt} className={clase} />
+  ) : (
+    <div className={`${miniatura ? "aspect-square w-full" : "h-64 w-64"} bg-tinta/10`} aria-label={alt} />
+  );
+}

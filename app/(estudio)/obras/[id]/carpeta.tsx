@@ -5,6 +5,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 import { HistorialEstados } from "@/components/obras/historial-estados";
 import { HitosDeCobro } from "@/components/obras/hitos-cobro";
+import { GaleriaObra } from "@/components/obras/galeria";
 import { LineaDeTiempoObra } from "@/components/obras/linea-de-tiempo";
 import { Aviso } from "@/components/ui/aviso";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
@@ -141,6 +142,8 @@ export function Carpeta() {
           <LineaDeTiempoObra obraId={obra.id} />
           {esArquitecta || usuario?.perfil === "ADMINISTRACION" ? <HitosDeCobro obraId={obra.id} /> : null}
         </div>
+      ) : pestana === "FOTOS" && (esArquitecta || usuario?.perfil === "DISENADOR") ? (
+        <GaleriaObra obraId={obra.id} />
       ) : pestana === "TAREAS" && esArquitecta ? (
         <p>
           <Link href={`/obras/${id}/tareas`} className="underline underline-offset-4">

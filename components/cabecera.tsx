@@ -31,6 +31,7 @@ export function Cabecera() {
     ...(PERFILES_PORTAL.includes(usuario.perfil) ? [
           { href: "/mi-obra", texto: "Mi obra", activo: ruta === "/mi-obra" || ruta.startsWith("/mi-obra/cronograma") },
           { href: "/mi-obra/checklist", texto: "Datos de mi obra", activo: ruta.startsWith("/mi-obra/checklist") },
+          { href: "/mi-obra/galeria", texto: "Fotos", activo: ruta.startsWith("/mi-obra/galeria") },
           { href: "/mi-obra/pagos", texto: "Mis pagos", activo: ruta.startsWith("/mi-obra/pagos") },
         ] : []),
     ...(PERFILES_COBROS.includes(usuario.perfil) ? [{ href: "/administracion/cobros", texto: "Cobros", activo: ruta.startsWith("/administracion") }] : []),
