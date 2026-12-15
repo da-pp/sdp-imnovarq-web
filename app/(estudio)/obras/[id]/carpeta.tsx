@@ -141,6 +141,12 @@ export function Carpeta() {
           <LineaDeTiempoObra obraId={obra.id} />
           {esArquitecta || usuario?.perfil === "ADMINISTRACION" ? <HitosDeCobro obraId={obra.id} /> : null}
         </div>
+      ) : pestana === "TAREAS" && esArquitecta ? (
+        <p>
+          <Link href={`/obras/${id}/tareas`} className="underline underline-offset-4">
+            Ver y revisar las tareas de la obra
+          </Link>
+        </p>
       ) : pestana === "PAGOS" && obra.presupuestoId && esArquitecta ? (
         <p>
           <Link href={`/presupuestos/${obra.presupuestoId}/pagos`} className="underline underline-offset-4">
