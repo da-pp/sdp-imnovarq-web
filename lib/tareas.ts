@@ -61,7 +61,7 @@ const DEL_CONTRATISTA: Partial<Record<EstadoTarea, AccionContratista[]>> = {
 export const accionesContratista = (e: EstadoTarea): AccionContratista[] => DEL_CONTRATISTA[e] ?? [];
 
 /** Se puede reasignar: enviada y sin aprobar (CA-9.1). */
-export const reasignable = (e: EstadoTarea) =>
+export const reasignable = (e: EstadoTarea | string) =>
   ["ASIGNADA", "ACEPTADA", "RECHAZADA", "EN_CURSO", "BLOQUEADA", "EN_REVISION", "CON_CORRECCIONES"].includes(e);
 
 /** Orden de "Mis tareas": arriba lo que espera su respuesta (RF-3). */

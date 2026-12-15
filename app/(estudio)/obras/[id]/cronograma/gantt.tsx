@@ -1,7 +1,8 @@
 "use client";
 
 import { type KeyboardEvent, type PointerEvent, useRef, useState } from "react";
-import type { CambioCronograma, Cronograma, TareaGantt } from "@/lib/api/tipos";
+import type { CambioCronograma, Cronograma, EstadoTarea, TareaGantt } from "@/lib/api/tipos";
+import { claseEstado } from "@/lib/tareas";
 import {
   diaCorto,
   diaSemana,
@@ -235,7 +236,7 @@ export function Gantt({ gantt, feriados, seleccionada, alSeleccionar, alCambiar,
                     onPointerCancel={() => setArrastre(null)}
                     onKeyDown={(e) => teclado(e, t)}
                     className={`absolute top-1.5 flex h-7 touch-none items-center overflow-hidden px-1 text-xs text-marfil select-none ${
-                      t.critica ? "bg-tinta" : "bg-salvia"
+                      t.estado && t.estado !== "PLANIFICADA" ? claseEstado(t.estado as EstadoTarea) : t.critica ? "bg-tinta" : "bg-salvia"
                     } ${seleccionada === t.id ? "ring-2 ring-tinta ring-offset-1" : ""} ${editable ? "cursor-grab" : ""}`}
                     style={{
                       left: NOMBRES + izquierda + desplazar,

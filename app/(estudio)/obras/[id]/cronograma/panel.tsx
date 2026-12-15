@@ -21,8 +21,11 @@ import {
   NOMBRE_MODALIDAD,
   validarHoras,
 } from "@/lib/cronograma";
+import { EnviarAsignaciones, SeccionTarea007 } from "./tarea-007";
 
 type Props = {
+  obraId: string;
+  alRecargar: () => Promise<void> | void;
   gantt: Cronograma;
   tarea: TareaGantt | null;
   obraEstado: EstadoObra;
@@ -44,7 +47,17 @@ export function Panel(p: Props) {
   );
 }
 
-function PanelTarea({ gantt, tarea: t, contratistas, hitosCobro, editable, alCambiar, alCerrar }: Props & { tarea: TareaGantt }) {
+function PanelTarea({
+  obraId,
+  alRecargar,
+  gantt,
+  tarea: t,
+  contratistas,
+  hitosCobro,
+  editable,
+  alCambiar,
+  alCerrar,
+}: Props & { tarea: TareaGantt }) {
   const [titulo, setTitulo] = useState(t.titulo);
   const [horas, setHoras] = useState(t.duracionHoras ? String(Number(t.duracionHoras)).replace(".", ",") : "");
   const [modalidad, setModalidad] = useState<Modalidad>(t.modalidad);
@@ -99,6 +112,8 @@ function PanelTarea({ gantt, tarea: t, contratistas, hitosCobro, editable, alCam
       {t.duracionCalculada ? (
         <p className="text-xs text-tinta/60">Calculada desde el presupuesto: {jornadasTexto(t.duracionCalculada)}.</p>
       ) : null}
+
+      <SeccionTarea007 obraId={obraId} gantt={gantt} tarea={t} editable={editable} alCambiar={alCambiar} alRecargar={alRecargar} />
 
       <fieldset disabled={!editable} className="flex flex-col gap-3">
         <Campo etiqueta="Nombre" value={titulo} onChange={(e) => setTitulo(e.target.value)} />
@@ -217,7 +232,7 @@ function PanelTarea({ gantt, tarea: t, contratistas, hitosCobro, editable, alCam
   );
 }
 
-function PanelEtapas({ gantt, obraEstado, editable, hitosCobro, alCambiar }: Props) {
+function PanelEtapas({ obraId, alRecargar, gantt, obraEstado, editable, hitosCobro, alCambiar }: Props) {
   const [nuevaEtapa, setNuevaEtapa] = useState("");
   const [nuevaTarea, setNuevaTarea] = useState("");
   const [etapaTarea, setEtapaTarea] = useState(gantt.etapas[0]?.id ?? "");
@@ -229,6 +244,7 @@ function PanelEtapas({ gantt, obraEstado, editable, hitosCobro, alCambiar }: Pro
         <p className="etiqueta text-salvia">Etapas</p>
         <p className="text-sm text-tinta/70">Elegí una tarea en el Gantt para editarla.</p>
       </div>
+      {editable ? <EnviarAsignaciones obraId={obraId} gantt={gantt} alListo={alRecargar} /> : null}
       <fieldset disabled={!editable} className="flex flex-col gap-4">
         {gantt.etapas.map((e) => (
           <EditorEtapa key={e.id} etapa={e} hitosCobro={hitosCobro} alCambiar={alCambiar} />
