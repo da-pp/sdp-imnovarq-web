@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Aviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
-import { AreaTexto, Selector } from "@/components/ui/campo";
+import { AreaTexto, Campo, Selector } from "@/components/ui/campo";
 import { Deslizar } from "@/components/ui/deslizar";
 import { ErrorApi, mensajeDeError, pedir } from "@/lib/api/errores";
 import type { AmbienteDeResumen, DetalleVersionDiseno, MarcadorDiseno } from "@/lib/api/tipos";
@@ -19,6 +19,7 @@ export type Mensaje = { tipo?: "exito" | "error"; texto: string } | null;
 export function Borrador({
   obraId,
   detalle,
+  primera,
   ambienteId,
   token,
   alCambiar,
@@ -27,6 +28,8 @@ export function Borrador({
 }: {
   obraId: string;
   detalle: DetalleVersionDiseno;
+  /** Ninguna versión del ambiente se publicó todavía: va a la Arquitecta (CA-1.3). */
+  primera: boolean;
   ambienteId: string | null;
   token: () => string | null;
   alCambiar: () => void;
@@ -38,7 +41,10 @@ export function Borrador({
   const [error, setError] = useState<string | null>(null);
   const [resuelve, setResuelve] = useState<string[]>([]);
   const [enviando, setEnviando] = useState(false);
-  const primera = detalle.numero === null || detalle.numero === 1;
+  const [titulo, setTitulo] = useState(detalle.titulo);
+  const [notas, setNotas] = useState(detalle.notas ?? "");
+  const [guardando, setGuardando] = useState(false);
+  const cambiado = titulo.trim() !== detalle.titulo || notas.trim() !== (detalle.notas ?? "");
   const cargarAbiertas = useCallback(
     () =>
       ambienteId && !primera
@@ -90,6 +96,27 @@ export function Borrador({
     alCambiar();
   }
 
+  /** CA-1.1: título y notas del borrador, con la versión vigente. */
+  async function guardarTexto(e: React.FormEvent) {
+    e.preventDefault();
+    if (!titulo.trim()) return;
+    setGuardando(true);
+    setError(null);
+    try {
+      await pedir(
+        api.PATCH("/diseno/versiones/{vid}", {
+          params: { path: { vid: detalle.id } },
+          body: { version: detalle.version, titulo: titulo.trim(), notas: notas.trim() || null },
+        }),
+      );
+      alCambiar();
+    } catch (err) {
+      setError(mensajeDeError(err));
+    } finally {
+      setGuardando(false);
+    }
+  }
+
   async function publicar() {
     setEnviando(true);
     setError(null);
@@ -125,6 +152,26 @@ export function Borrador({
 
   return (
     <div className="flex flex-col gap-3 border p-4">
+      <form onSubmit={guardarTexto} aria-label="Título y notas" className="flex flex-col gap-2">
+        <Campo etiqueta="Título" value={titulo} maxLength={150} onChange={(e) => setTitulo(e.target.value)} />
+        <AreaTexto
+          etiqueta="Notas para el cliente (opcional)"
+          value={notas}
+          maxLength={2000}
+          onChange={(e) => setNotas(e.target.value)}
+        />
+        {cambiado ? (
+          <Boton
+            type="submit"
+            variante="secundario"
+            className="self-start"
+            cargando={guardando}
+            disabled={!titulo.trim()}
+          >
+            Guardar título y notas
+          </Boton>
+        ) : null}
+      </form>
       <label className="flex flex-col gap-1">
         <span className="etiqueta">Subir imágenes, PDF o modelos (DWG, DXF, SKP)</span>
         <input
@@ -193,6 +240,7 @@ type Faltante = { itemId: string; concepto: string };
 export function AccionesVersion({
   detalle,
   ambiente,
+  puedeEscribir,
   rol,
   alCambiar,
   alAprobar,
@@ -200,6 +248,7 @@ export function AccionesVersion({
 }: {
   detalle: DetalleVersionDiseno;
   ambiente: AmbienteDeResumen;
+  puedeEscribir: boolean;
   rol: RolDiseno;
   alCambiar: () => void;
   alAprobar: () => void;
@@ -249,7 +298,7 @@ export function AccionesVersion({
     }
   }
 
-  if (ambiente.estado !== "ABIERTO") return null;
+  if (ambiente.estado !== "ABIERTO" || !puedeEscribir) return null;
   if (rol === "ARQ" && detalle.estado === "POR_LIBERAR")
     return (
       <div className="flex flex-col gap-3 border p-4">

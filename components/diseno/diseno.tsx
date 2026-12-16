@@ -101,6 +101,7 @@ export function Diseno({ obraId, clienteId }: { obraId: string; clienteId?: stri
         clienteId={clienteId}
         ambiente={ambiente}
         cerrado={datos.cerrado}
+        puedeEscribir={datos.puedeEscribir}
         rol={rol}
         mensaje={mensaje}
         avisar={setMensaje}
@@ -115,6 +116,7 @@ function PanelAmbiente({
   clienteId,
   ambiente,
   cerrado,
+  puedeEscribir,
   rol,
   mensaje,
   avisar: setMensaje,
@@ -124,6 +126,8 @@ function PanelAmbiente({
   clienteId?: string;
   ambiente: AmbienteDeResumen;
   cerrado: boolean;
+  /** false para el contacto Solo lectura o con la obra terminada. */
+  puedeEscribir: boolean;
   rol: RolDiseno;
   mensaje: Mensaje;
   avisar: (m: Mensaje) => void;
@@ -164,7 +168,7 @@ function PanelAmbiente({
         ) : null}
       </header>
       {mensaje ? <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso> : null}
-      {rol === "ARQ" ? (
+      {rol === "ARQ" && puedeEscribir ? (
         <AccionesAmbiente
           obraId={obraId}
           clienteId={clienteId}
@@ -178,7 +182,7 @@ function PanelAmbiente({
       {ambiente.estado === "EXCLUIDO" ? (
         <p className="text-tinta/70">Sin diseño{ambiente.motivoExclusion ? `: ${ambiente.motivoExclusion}` : ""}.</p>
       ) : null}
-      {rol === "DIS" && ambiente.estado === "ABIERTO" && versiones && !enCurso ? (
+      {rol === "DIS" && puedeEscribir && ambiente.estado === "ABIERTO" && versiones && !enCurso ? (
         <NuevaVersion
           obraId={obraId}
           ambiente={ambiente.nombre}
@@ -192,7 +196,9 @@ function PanelAmbiente({
           obraId={obraId}
           version={actual}
           anterior={indice > 0 && versiones ? versiones[indice - 1] : null}
+          otras={(versiones ?? []).filter((v) => v.id !== actual.id && v.numero !== null && v.estado !== "BORRADOR")}
           ambiente={ambiente}
+          puedeEscribir={puedeEscribir}
           rol={rol}
           alCambiar={alCambiar}
           avisar={setMensaje}
@@ -217,6 +223,7 @@ function NuevaVersion({
 }) {
   const { api } = useSesion();
   const [titulo, setTitulo] = useState("");
+  const [notas, setNotas] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   async function crear(e: React.FormEvent) {
@@ -227,7 +234,12 @@ function NuevaVersion({
       await pedir(
         api.POST("/obras/{id}/diseno/versiones", {
           params: { path: { id: obraId } },
-          body: { id: crypto.randomUUID(), ambiente, titulo: titulo.trim() || `Propuesta ${ambiente}` },
+          body: {
+            id: crypto.randomUUID(),
+            ambiente,
+            titulo: titulo.trim() || `Propuesta ${ambiente}`,
+            ...(notas.trim() ? { notas: notas.trim() } : {}),
+          },
         }),
       );
       alCrear();
@@ -245,6 +257,13 @@ function NuevaVersion({
         onChange={(e) => setTitulo(e.target.value)}
         className="min-w-64 flex-1"
       />
+      <AreaTexto
+        etiqueta="Notas para el cliente (opcional)"
+        value={notas}
+        maxLength={2000}
+        onChange={(e) => setNotas(e.target.value)}
+        className="w-full"
+      />
       <Boton type="submit" cargando={enviando}>
         Nueva versión
       </Boton>
@@ -257,7 +276,9 @@ function DetalleVersion({
   obraId,
   version,
   anterior,
+  otras,
   ambiente,
+  puedeEscribir,
   rol,
   alCambiar,
   avisar,
@@ -265,7 +286,10 @@ function DetalleVersion({
   obraId: string;
   version: VersionDiseno;
   anterior: VersionDiseno | null;
+  /** Versiones publicadas del ambiente para comparar (CA-5.1). */
+  otras: VersionDiseno[];
   ambiente: AmbienteDeResumen;
+  puedeEscribir: boolean;
   rol: RolDiseno;
   alCambiar: () => void;
   avisar: (m: Mensaje) => void;
@@ -285,9 +309,10 @@ function DetalleVersion({
   const [seleccionado, setSeleccionado] = useState<string | null>(null);
   const [nuevo, setNuevo] = useState<PuntoNuevo | null>(null);
   const [comparar, setComparar] = useState(false);
+  const [contra, setContra] = useState<string | null>(null);
   const [sello, setSello] = useState(false);
   const d = detalle.datos;
-  const abierto = ambiente.estado === "ABIERTO";
+  const abierto = ambiente.estado === "ABIERTO" && puedeEscribir;
   const puedeMarcar =
     abierto &&
     ((rol === "CLI" && version.estado === "PUBLICADA") ||
@@ -301,6 +326,7 @@ function DetalleVersion({
   if (!d) return <p role="status">Cargando la versión…</p>;
   const ms = marcadores.datos ?? [];
   const marcador = ms.find((m) => m.id === seleccionado) ?? null;
+  const comparable = otras.find((v) => v.id === contra) ?? anterior ?? otras.at(-1) ?? null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -325,6 +351,7 @@ function DetalleVersion({
         <Borrador
           obraId={obraId}
           detalle={d}
+          primera={(d.numero === null || d.numero === 1) && !otras.some((v) => v.numero !== null)}
           ambienteId={ambiente.id}
           token={token}
           alCambiar={() => detalle.recargar()}
@@ -333,13 +360,23 @@ function DetalleVersion({
         />
       ) : null}
 
-      {anterior?.numero && d.archivos.length ? (
-        <Boton variante="texto" className="self-start" onClick={() => setComparar((c) => !c)}>
-          {comparar ? "Volver a la versión" : `Comparar con la v${anterior.numero}`}
-        </Boton>
+      {comparable?.numero && d.archivos.length ? (
+        <div className="flex flex-wrap items-end gap-3">
+          <Boton variante="texto" onClick={() => setComparar((c) => !c)}>
+            {comparar ? "Volver a la versión" : "Comparar versiones"}
+          </Boton>
+          {comparar && otras.length > 1 ? (
+            <Selector
+              etiqueta="Comparar con"
+              value={comparable.id}
+              onChange={(e) => setContra(e.target.value)}
+              opciones={otras.map((v) => ({ valor: v.id, texto: `v${v.numero} · ${v.titulo}` }))}
+            />
+          ) : null}
+        </div>
       ) : null}
-      {comparar && anterior ? (
-        <CompararCon anteriorId={anterior.id} despues={d} />
+      {comparar && comparable ? (
+        <CompararCon key={comparable.id} anteriorId={comparable.id} despues={d} />
       ) : (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-2">
@@ -422,6 +459,7 @@ function DetalleVersion({
       <AccionesVersion
         detalle={d}
         ambiente={ambiente}
+        puedeEscribir={puedeEscribir}
         rol={rol}
         alCambiar={alCambiar}
         alAprobar={() => setSello(true)}
