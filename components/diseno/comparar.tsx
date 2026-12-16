@@ -1,20 +1,59 @@
 "use client";
-// Spec 008 (T024, CA-5.2): dos versiones del mismo ambiente, lado a lado o
-// superpuestas con un deslizador. Compara la primera imagen de cada una.
-import { useState } from "react";
-import type { DetalleVersionDiseno } from "@/lib/api/tipos";
+// Spec 008 (T024, T029, CA-5.1): dos versiones del mismo ambiente, lado a
+// lado o superpuestas con un deslizador. Compara la primera imagen de cada una
+// o, si no tiene, la primera página de su primer PDF.
+import { useEffect, useState } from "react";
+import type { ArchivoVersionDiseno, DetalleVersionDiseno } from "@/lib/api/tipos";
 import { corteDeslizador } from "@/lib/diseno";
 import { useArchivo } from "./archivos";
+import { abrirPdf } from "./visor";
 
 type Modo = "LADO" | "DESLIZADOR";
 
-const primeraImagen = (v: DetalleVersionDiseno) => v.archivos.find((a) => a.tipo === "IMAGEN") ?? null;
+const comparable = (v: DetalleVersionDiseno): ArchivoVersionDiseno | null =>
+  v.archivos.find((a) => a.tipo === "IMAGEN") ?? v.archivos.find((a) => a.tipo === "PDF") ?? null;
+
+/** URL de una imagen para comparar: la imagen misma o la página 1 del PDF dibujada. */
+function useComparable(v: DetalleVersionDiseno): { url: string | null } | null {
+  const archivo = comparable(v);
+  const a = useArchivo(v.id, archivo?.id ?? null);
+  const [pagina, setPagina] = useState<{ url: string | null } | null>(null);
+  const esPdf = archivo?.tipo === "PDF";
+  useEffect(() => {
+    if (!esPdf || !a?.blob) return;
+    let vivo = true;
+    let url: string | null = null;
+    void (async () => {
+      try {
+        const pdf = await abrirPdf(a.blob!);
+        const p = await pdf.getPage(1);
+        const viewport = p.getViewport({ scale: 2 });
+        const lienzo = document.createElement("canvas");
+        lienzo.width = viewport.width;
+        lienzo.height = viewport.height;
+        await p.render({ canvas: lienzo, viewport }).promise;
+        const blob = await new Promise<Blob | null>((ok) => lienzo.toBlob(ok, "image/png"));
+        url = blob ? URL.createObjectURL(blob) : null;
+        if (vivo) setPagina({ url });
+      } catch {
+        if (vivo) setPagina({ url: null });
+      }
+    })();
+    return () => {
+      vivo = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [esPdf, a]);
+  if (!archivo) return { url: null };
+  if (esPdf) return a && !a.blob ? { url: null } : pagina;
+  return a ? { url: a.url } : null;
+}
 
 export function Comparar({ antes, despues }: { antes: DetalleVersionDiseno; despues: DetalleVersionDiseno }) {
   const [modo, setModo] = useState<Modo>("LADO");
   const [corte, setCorte] = useState(50);
-  const a = useArchivo(antes.id, primeraImagen(antes)?.id ?? null);
-  const d = useArchivo(despues.id, primeraImagen(despues)?.id ?? null);
+  const a = useComparable(antes);
+  const d = useComparable(despues);
   const titulo = (v: DetalleVersionDiseno) => `Versión ${v.numero}`;
 
   return (

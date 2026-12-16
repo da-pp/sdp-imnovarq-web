@@ -187,7 +187,7 @@ type PaginaPdfJs = {
 };
 
 /** pdf.js se carga solo en el navegador y solo si hay un PDF. */
-async function abrirPdf(blob: Blob): Promise<Pdf> {
+export async function abrirPdf(blob: Blob): Promise<Pdf> {
   const pdfjs = await import("pdfjs-dist");
   pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
   return pdfjs.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise as unknown as Promise<Pdf>;
