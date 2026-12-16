@@ -47,6 +47,8 @@ export function Diseno({ obraId, clienteId }: { obraId: string; clienteId?: stri
   );
   const { datos, error, cargando, recargar } = useCarga(cargar);
   const [elegido, setElegido] = useState<string | null>(null);
+  // Vive arriba: el panel se vuelve a montar cuando cambia el ambiente o su versión.
+  const [mensaje, setMensaje] = useState<Mensaje>(null);
 
   if (cargando && !datos) return <p role="status">Cargando el diseño…</p>;
   if (error) return <Aviso>{error}</Aviso>;
@@ -77,7 +79,10 @@ export function Diseno({ obraId, clienteId }: { obraId: string; clienteId?: stri
             key={a.nombre}
             type="button"
             aria-current={a.nombre === ambiente.nombre ? "true" : undefined}
-            onClick={() => setElegido(a.nombre)}
+            onClick={() => {
+              setElegido(a.nombre);
+              setMensaje(null);
+            }}
             className={`flex min-h-11 shrink-0 flex-col items-start border px-3 py-2 text-left ${
               a.nombre === ambiente.nombre ? "border-tinta bg-tinta text-papel" : "border-tinta/30"
             }`}
@@ -97,6 +102,8 @@ export function Diseno({ obraId, clienteId }: { obraId: string; clienteId?: stri
         ambiente={ambiente}
         cerrado={datos.cerrado}
         rol={rol}
+        mensaje={mensaje}
+        avisar={setMensaje}
         alCambiar={recargar}
       />
     </div>
@@ -109,6 +116,8 @@ function PanelAmbiente({
   ambiente,
   cerrado,
   rol,
+  mensaje,
+  avisar: setMensaje,
   alCambiar,
 }: {
   obraId: string;
@@ -116,10 +125,11 @@ function PanelAmbiente({
   ambiente: AmbienteDeResumen;
   cerrado: boolean;
   rol: RolDiseno;
+  mensaje: Mensaje;
+  avisar: (m: Mensaje) => void;
   alCambiar: () => void;
 }) {
   const { api } = useSesion();
-  const [mensaje, setMensaje] = useState<Mensaje>(null);
   const cargar = useCallback(
     () =>
       ambiente.id
