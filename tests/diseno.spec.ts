@@ -90,7 +90,8 @@ test.afterAll(async () => {
 });
 
 test("se acepta un encargo con diseño y se abre la obra", async ({ browser }) => {
-  test.setTimeout(120_000);
+  // Largo: presupuesto, aceptación, seña y validación, con la web compilando en el primer uso.
+  test.setTimeout(180_000);
   await page.getByRole("link", { name: "Nuevo presupuesto" }).click();
   const formulario = page.getByRole("form", { name: "Nuevo presupuesto" });
   await formulario.getByLabel("Tipo").selectOption("ENCARGO");
