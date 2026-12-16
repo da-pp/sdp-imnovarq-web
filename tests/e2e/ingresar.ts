@@ -4,14 +4,18 @@ import { generateSync } from "otplib";
 export type Credenciales = { email: string; password: string; totp: string; nombre?: string };
 
 /** Datos de ingreso que dejó la preparación (tests/e2e/preparar.ts). */
-export function credenciales(perfil: "ARQUITECTA" | "ADMINISTRACION" | "CONTRATISTA"): Credenciales | null {
+export function credenciales(
+  perfil: "ARQUITECTA" | "ADMINISTRACION" | "CONTRATISTA" | "DISENADOR",
+): Credenciales | null {
   const json = process.env.E2E_PERSONAL;
   if (!json) return null;
   const p = JSON.parse(json) as {
     arquitecta: Credenciales | null;
     administracion: Credenciales;
     contratista: Credenciales & { nombre: string };
+    disenador?: Credenciales;
   };
+  if (perfil === "DISENADOR") return p.disenador ?? null;
   return perfil === "ARQUITECTA" ? p.arquitecta : perfil === "CONTRATISTA" ? p.contratista : p.administracion;
 }
 
@@ -28,7 +32,10 @@ export async function ingresar(page: Page, c: Credenciales) {
 }
 
 /** Alta rápida de un cliente desde la lista; deja la página en su ficha. */
-export async function crearCliente(page: Page, datos: { nombre: string; apellido: string; email?: string; telefono?: string }) {
+export async function crearCliente(
+  page: Page,
+  datos: { nombre: string; apellido: string; email?: string; telefono?: string },
+) {
   await page.goto("/clientes");
   await page.getByRole("button", { name: "Nuevo cliente" }).click();
   const formulario = page.getByRole("form", { name: "Nuevo cliente" });
@@ -43,4 +50,5 @@ export async function crearCliente(page: Page, datos: { nombre: string; apellido
 export const unico = () => Math.random().toString(36).slice(2, 8);
 
 /** Celular de Buenos Aires al azar: el teléfono también identifica la ficha. */
-export const telefono = () => `11 ${String(Math.floor(10_000_000 + Math.random() * 89_999_999)).replace(/(\d{4})(\d{4})/, "$1-$2")}`;
+export const telefono = () =>
+  `11 ${String(Math.floor(10_000_000 + Math.random() * 89_999_999)).replace(/(\d{4})(\d{4})/, "$1-$2")}`;

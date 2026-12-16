@@ -32,7 +32,11 @@ const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: proc
 const EMAIL_ARQUITECTA = "arquitecta-e2e@pruebas.innovarq";
 const sufijo = Math.random().toString(36).slice(2, 10);
 
-async function cuenta(email: string, perfil: "ARQUITECTA" | "ADMINISTRACION" | "CONTRATISTA", nombre: string) {
+async function cuenta(
+  email: string,
+  perfil: "ARQUITECTA" | "ADMINISTRACION" | "CONTRATISTA" | "DISENADOR",
+  nombre: string,
+) {
   const password = `clave-e2e-${sufijo}-${perfil.toLowerCase()}`;
   const totp = generateSecret();
   const datos = {
@@ -55,13 +59,19 @@ try {
     select: { id: true },
   });
   const arquitecta = otra ? null : await cuenta(EMAIL_ARQUITECTA, "ARQUITECTA", "Arquitecta");
-  const administracion = await cuenta(`administracion-e2e-${sufijo}@pruebas.innovarq`, "ADMINISTRACION", "Administración");
+  const administracion = await cuenta(
+    `administracion-e2e-${sufijo}@pruebas.innovarq`,
+    "ADMINISTRACION",
+    "Administración",
+  );
   // Spec 006: contratista con nombre único, para elegirlo en el Gantt.
   const contratista = {
     ...(await cuenta(`contratista-e2e-${sufijo}@pruebas.innovarq`, "CONTRATISTA", `Contratista ${sufijo}`)),
     nombre: `Contratista ${sufijo} E2E`,
   };
-  console.log(JSON.stringify({ arquitecta, administracion, contratista }));
+  // Spec 008: Diseñador, para la pestaña Diseño.
+  const disenador = await cuenta(`disenador-e2e-${sufijo}@pruebas.innovarq`, "DISENADOR", `Diseñador ${sufijo}`);
+  console.log(JSON.stringify({ arquitecta, administracion, contratista, disenador }));
 } finally {
   await prisma.$disconnect();
 }
