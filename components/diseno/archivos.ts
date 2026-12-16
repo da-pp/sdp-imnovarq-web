@@ -75,6 +75,8 @@ export function subirArchivoDiseno(o: {
   versionId: string;
   archivo: File;
   tipo: string;
+  /** Solo adjuntos: el id que tendrá el archivo (Const. VI). */
+  archivoId?: string;
   token: () => string | null;
   alProgresar?: (p: number) => void;
 }): Promise<void> {
@@ -90,6 +92,7 @@ export function subirArchivoDiseno(o: {
         nombre: o.archivo.name,
         tipo: o.tipo,
         filetype: o.tipo,
+        ...(o.archivoId ? { archivoId: o.archivoId } : {}),
       },
       fingerprint: async () => huella,
       storeFingerprintForResuming: true,

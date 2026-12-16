@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
+import { Diseno } from "@/components/diseno/diseno";
 import { HistorialEstados } from "@/components/obras/historial-estados";
 import { HitosDeCobro } from "@/components/obras/hitos-cobro";
 import { GaleriaObra } from "@/components/obras/galeria";
@@ -142,6 +143,8 @@ export function Carpeta() {
           <LineaDeTiempoObra obraId={obra.id} />
           {esArquitecta || usuario?.perfil === "ADMINISTRACION" ? <HitosDeCobro obraId={obra.id} /> : null}
         </div>
+      ) : pestana === "DISENO" && (esArquitecta || usuario?.perfil === "DISENADOR") ? (
+        <Diseno obraId={obra.id} clienteId={obra.clienteId} />
       ) : pestana === "FOTOS" && (esArquitecta || usuario?.perfil === "DISENADOR") ? (
         <GaleriaObra obraId={obra.id} />
       ) : pestana === "TAREAS" && esArquitecta ? (
