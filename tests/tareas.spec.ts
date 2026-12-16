@@ -2,6 +2,9 @@
 // tarea; el contratista, en el celular, acepta con "no necesito
 // materiales", inicia, sube fotos y entrega; la Arquitecta destilda una foto
 // y aprueba; el cliente ve solo la publicada en su galería.
+import { writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { type BrowserContext, expect, type Page, test } from "@playwright/test";
 import { crearCliente, credenciales, ingresar, telefono, unico } from "./e2e/ingresar";
 
@@ -159,12 +162,31 @@ test("con la obra iniciada, inicia, sube dos fotos y entrega (RF-4, RF-5)", asyn
   await celular.getByRole("button", { name: "Iniciar tarea" }).click();
   await expect(celular.getByText("Tarea iniciada.")).toBeVisible();
 
-  await celular.getByLabel("Agregar fotos").setInputFiles([
-    { name: "frente.jpg", mimeType: "image/jpeg", buffer: JPEG },
-    { name: "detalle.jpg", mimeType: "image/jpeg", buffer: JPEG },
-  ]);
+  // CA-5.1: una subida cortada se retoma después de recargar. Un archivo en
+  // disco conserva nombre, tamaño y fecha (la huella), como en el celular.
+  const frente = join(tmpdir(), `frente-${id}.jpg`);
+  const detalle = join(tmpdir(), `detalle-${id}.jpg`);
+  writeFileSync(frente, JPEG);
+  writeFileSync(detalle, JPEG);
+  const subidas = "**/api/v1/archivos/subidas**";
+  let creadas = 0;
+  celular.on("request", (r) => {
+    if (r.method() === "POST" && r.url().endsWith("/archivos/subidas")) creadas++;
+  });
+  // Sin señal: se crea la subida, pero los datos no llegan.
+  await celular.route(subidas, (ruta) => (ruta.request().method() === "PATCH" ? ruta.abort() : ruta.fallback()));
+  const creada = celular.waitForResponse((r) => r.request().method() === "POST" && r.url().endsWith("/archivos/subidas"));
+  await celular.getByLabel("Agregar fotos").setInputFiles(frente);
+  expect((await creada).status()).toBe(201);
+  // Se recarga todavía sin señal: el reintento de tus no llega a completarla.
+  await celular.reload();
+  await celular.unroute(subidas);
+
+  await celular.getByLabel("Agregar fotos").setInputFiles([frente, detalle]);
   const entregar = celular.getByRole("button", { name: "Entregar (2 fotos)" });
   await expect(entregar).toBeVisible({ timeout: 30_000 });
+  // La de frente retomó su subida (y su fotoId): solo se creó una más, la de detalle.
+  expect(creadas).toBe(2);
   await celular.getByLabel("Comentario").fill("Revestimiento terminado");
   await entregar.click();
   await expect(celular.getByText("En revisión").first()).toBeVisible();
