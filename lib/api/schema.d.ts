@@ -6352,6 +6352,7 @@ export interface components {
             cerrado: boolean;
             /** Format: date-time */
             cerradoEn: string | null;
+            puedeEscribir: boolean;
             ambientes: {
                 /**
                  * Format: uuid

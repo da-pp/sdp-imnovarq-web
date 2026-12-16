@@ -80,7 +80,8 @@ export function subirArchivoDiseno(o: {
   token: () => string | null;
   alProgresar?: (p: number) => void;
 }): Promise<void> {
-  const huella = `innovarq-diseno:${o.entidad}:${o.versionId}:${o.archivo.name}:${o.archivo.size}:${o.archivo.lastModified}`;
+  // Con el archivoId: una foto de referencia nueva no retoma la subida de otro marcador.
+  const huella = `innovarq-diseno:${o.entidad}:${o.versionId}:${o.archivoId ?? ""}:${o.archivo.name}:${o.archivo.size}:${o.archivo.lastModified}`;
   return new Promise((ok, mal) => {
     const subida = new Upload(o.archivo, {
       endpoint: ENDPOINT,
