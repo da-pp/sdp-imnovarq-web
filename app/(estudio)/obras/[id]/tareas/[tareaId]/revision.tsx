@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { type KeyboardEvent, useCallback, useEffect, useState } from "react";
 import { Aviso } from "@/components/ui/aviso";
+import { Sello } from "@/components/ui/sello";
 import { Boton } from "@/components/ui/boton";
 import { AreaTexto } from "@/components/ui/campo";
 import { Deslizar } from "@/components/ui/deslizar";
@@ -64,11 +65,7 @@ export function RevisionTarea() {
         </p>
       </header>
       {aviso ? <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso> : null}
-      {sello ? (
-        <p role="status" className="sello self-center border-4 border-salvia px-6 py-2 font-serif text-3xl text-salvia uppercase">
-          Aprobada
-        </p>
-      ) : null}
+      {sello ? <Sello>Aprobada</Sello> : null}
 
       {t.estado === "EN_REVISION" && ultima ? (
         <Revisar
