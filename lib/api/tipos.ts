@@ -148,3 +148,15 @@ export type TareaAPagar = Esquemas["TareasAPagar"][number];
 export type TareaDeObra = Esquemas["TareasDeObra"][number];
 export type PlanoTarea = Esquemas["PlanoDeTarea"];
 export type TransicionTarea = Esquemas["TransicionDeTarea"];
+
+// Spec 008
+export type ResumenDiseno = Esquemas["ResumenDiseno"];
+export type AmbienteDeResumen = ResumenDiseno["ambientes"][number];
+export type VersionDiseno = Esquemas["VersionDiseno"];
+export type DetalleVersionDiseno = Esquemas["DetalleVersionDiseno"];
+export type ArchivoVersionDiseno = DetalleVersionDiseno["archivos"][number];
+export type MarcadorDiseno = Esquemas["MarcadorDiseno"];
+export type MensajeMarcador = Esquemas["MensajeMarcador"];
+export type AmbienteDiseno = Esquemas["AmbienteDiseno"];
+export type EstadoVersionDiseno = VersionDiseno["estado"];
+export type EstadoObservacion = MarcadorDiseno["estado"];
