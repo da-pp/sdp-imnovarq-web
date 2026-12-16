@@ -22,6 +22,11 @@ export class ErrorApi extends Error {
 
 /** Mensajes para la persona usuaria, por código (plan §6 y §6.1). */
 const MENSAJES: Record<string, string> = {
+  DISENO_MODIFICADO: "Alguien cambió este diseño mientras lo mirabas. Recargá y volvé a intentar.",
+  CHECKLIST_INCOMPLETO: "Faltan datos del checklist de este ambiente.",
+  AMBIENTE_CERRADO: "El diseño de este ambiente ya está aprobado.",
+  VERSION_EN_CURSO: "Ya hay una versión en preparación para este ambiente.",
+  VERSION_SIN_ARCHIVOS: "Subí al menos un archivo antes de publicar.",
   CREDENCIALES_INVALIDAS: "El email o la contraseña no son correctos.",
   CUENTA_BLOQUEADA: "Demasiados intentos. Probá de nuevo en unos minutos.",
   CUENTA_INHABILITADA: "Tu cuenta está inhabilitada. Contactá al estudio.",
