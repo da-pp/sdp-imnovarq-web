@@ -1,7 +1,8 @@
-// T025 (spec 008) · RF-1 a RF-6: el Diseñador sube la primera propuesta; la
-// Arquitecta la libera deslizando; el cliente, en el celular, marca un cambio
-// sobre la imagen; el Diseñador lo corrige y deja la versión lista; el cliente
-// aprueba la corrección y el ambiente, y ve el sello.
+// T025, T033 (spec 008) · RF-1 a RF-6: el Diseñador sube la primera propuesta;
+// la Arquitecta la libera deslizando; el cliente, en el celular, marca un
+// cambio sobre la imagen; el Diseñador publica la v2 que lo corrige y la deja
+// lista; el cliente compara las dos versiones con el deslizador, aprueba la
+// corrección y el ambiente, y ve el sello.
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { deflateSync } from "node:zlib";
@@ -23,7 +24,7 @@ const PNG_CHICO = Buffer.from(
 );
 
 /** PNG liso de 600×400: lo bastante grande para tocar un punto. */
-function render(): Buffer {
+function render(gris = 0xc8): Buffer {
   const [ancho, alto] = [600, 400];
   const crc = (b: Buffer) => {
     let c = ~0;
@@ -45,7 +46,7 @@ function render(): Buffer {
   cabecera.writeUInt32BE(ancho, 0);
   cabecera.writeUInt32BE(alto, 4);
   cabecera.set([8, 2, 0, 0, 0], 8);
-  const fila = Buffer.concat([Buffer.from([0]), Buffer.alloc(ancho * 3, 0xc8)]);
+  const fila = Buffer.concat([Buffer.from([0]), Buffer.alloc(ancho * 3, gris)]);
   return Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     trozo("IHDR", cabecera),
@@ -161,7 +162,7 @@ test("se acepta un encargo con diseño y se abre la obra", async ({ browser }) =
   );
 });
 
-test("el Diseñador sube la primera propuesta y la publica para la Arquitecta (RF-1, RF-2)", async ({ browser }) => {
+test("el Diseñador sube la primera propuesta y la publica para la Arquitecta (CA-1.1, CA-1.3)", async ({ browser }) => {
   test.setTimeout(90_000);
   estudio = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await ingresar(estudio, disenador!);
@@ -179,7 +180,7 @@ test("el Diseñador sube la primera propuesta y la publica para la Arquitecta (R
   await expect(estudio.getByText("La Arquitecta la revisa antes de que la vea el cliente.")).toBeVisible();
 });
 
-test("la Arquitecta revisa la v1 y la libera deslizando (RF-3)", async () => {
+test("la Arquitecta revisa la v1 y la libera deslizando (CA-2.3)", async () => {
   await page.goto(`${obraUrl}?pestana=DISENO`);
   await expect(page.getByRole("heading", { name: "Revisar la primera propuesta" })).toBeVisible();
   await expect(page.getByRole("img", { name: "render.png" })).toBeVisible();
@@ -187,7 +188,7 @@ test("la Arquitecta revisa la v1 y la libera deslizando (RF-3)", async () => {
   await expect(page.getByText("Liberada: el cliente ya la ve.")).toBeVisible();
 });
 
-test("el cliente, en el celular, marca un cambio sobre la imagen (RF-4)", async () => {
+test("el cliente, en el celular, marca un cambio sobre la imagen (CA-3.1)", async () => {
   await movil.goto("/mi-obra");
   await movil.getByRole("link", { name: "Ver y comentar el diseño" }).click();
   await expect(movil.getByRole("heading", { name: AMBIENTE })).toBeVisible();
@@ -202,23 +203,44 @@ test("el cliente, en el celular, marca un cambio sobre la imagen (RF-4)", async 
   await expect(marcadores).toContainText("Pendiente");
 });
 
-test("el Diseñador corrige la observación y deja la versión lista para aprobar (RF-5)", async () => {
+test("el Diseñador publica la v2 que corrige la observación y la deja lista (CA-4.2, CA-6.1)", async () => {
+  test.setTimeout(60_000);
   await estudio.reload();
-  await estudio
-    .getByRole("list", { name: "Marcadores" })
-    .getByRole("button")
-    .filter({ hasText: "La isla más chica" })
-    .click();
-  await estudio.getByRole("button", { name: "Marcar corregido" }).click();
-  await expect(estudio.getByRole("list", { name: "Marcadores" })).toContainText("Corregido");
+  const seccion = estudio.getByRole("region", { name: `Diseño de ${AMBIENTE}` });
+  await seccion.getByLabel("Título de la nueva versión").fill("Isla más chica");
+  await seccion.getByLabel("Notas para el cliente (opcional)").fill("Achicamos la isla 20 cm.");
+  await seccion.getByRole("button", { name: "Nueva versión" }).click();
+  await seccion
+    .getByLabel("Subir imágenes, PDF o modelos (DWG, DXF, SKP)")
+    .setInputFiles({ name: "render-v2.png", mimeType: "image/png", buffer: render(0x64) });
+  await expect(seccion.getByRole("list", { name: "Archivos de la versión" })).toContainText("render-v2.png", {
+    timeout: 30_000,
+  });
+  await seccion.getByRole("checkbox", { name: /La isla más chica/ }).check();
+  await seccion.getByRole("button", { name: "Publicar al cliente" }).click();
+  await expect(estudio.getByText("Publicada. El cliente ya la puede ver.")).toBeVisible();
   await estudio.getByRole("button", { name: "Marcar lista para aprobar" }).click();
   await expect(estudio.getByText("Avisamos al cliente que la puede aprobar.")).toBeVisible();
 });
 
-test("el cliente aprueba la corrección y el ambiente, y ve el sello (RF-5, RF-6)", async () => {
+test("el cliente compara la v1 con la v2 con el deslizador (CA-5.1)", async () => {
+  await movil.reload();
+  await expect(movil.getByText("Achicamos la isla 20 cm.")).toBeVisible();
+  await movil.getByRole("button", { name: "Comparar versiones" }).click();
+  const comparar = movil.getByRole("region", { name: "Comparar versiones" });
+  await comparar.getByRole("radio", { name: "Deslizador" }).click();
+  await expect(comparar.getByRole("img", { name: "Versión 1" })).toBeVisible();
+  await expect(comparar.getByRole("img", { name: "Versión 2" })).toBeVisible();
+  await comparar.getByRole("slider").fill("20");
+  await movil.getByRole("button", { name: "Volver a la versión" }).click();
+});
+
+test("el cliente aprueba la corrección y el ambiente, y ve el sello (CA-4.3, CA-6.2, CA-6.3)", async () => {
   // CA-6.2: con movimiento reducido el sello aparece sin animación.
   await movil.emulateMedia({ reducedMotion: "reduce" });
   await movil.reload();
+  // La observación quedó en la v1: se mira ahí.
+  await movil.getByLabel("Versión").selectOption({ index: 0 });
   await movil
     .getByRole("list", { name: "Marcadores" })
     .getByRole("button")
@@ -226,12 +248,12 @@ test("el cliente aprueba la corrección y el ambiente, y ve el sello (RF-5, RF-6
     .click();
   await movil.getByRole("button", { name: "Aprobar la corrección" }).click();
   await expect(movil.getByRole("list", { name: "Marcadores" })).toContainText("Aprobado");
+  await movil.getByLabel("Versión").selectOption({ index: 1 });
   await expect(movil.getByText(/queda firme/)).toBeVisible();
   await deslizar(movil, `Deslizá para aprobar ${AMBIENTE}`);
   await expect(movil.getByRole("status").filter({ hasText: /^Aprobado$/ })).toBeVisible();
-  await conRecarga(movil, () =>
-    expect(movil.getByText("Aprobaste el diseño de toda la obra.")).toBeVisible({ timeout: 2_000 }),
-  );
+  // El cierre vuelve en la respuesta de la aprobación: la pantalla lo muestra sin recargar.
+  await expect(movil.getByText("Aprobaste el diseño de toda la obra.")).toBeVisible();
 
   await page.reload();
   await expect(page.getByText("El cliente aprobó el diseño de toda la obra.")).toBeVisible();
