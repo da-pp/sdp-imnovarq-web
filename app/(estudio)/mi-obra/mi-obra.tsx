@@ -58,6 +58,11 @@ export function MiObra() {
           <Link href="/mi-obra/galeria" className="text-sm underline underline-offset-4">
             Ver las fotos de la obra
           </Link>
+          {obra.tieneDiseno ? (
+            <Link href="/mi-obra/diseno" className="text-sm underline underline-offset-4">
+              Ver y comentar el diseño
+            </Link>
+          ) : null}
 
           {resumen.pendientes.checklist ? (
             <Aviso tipo="exito">
