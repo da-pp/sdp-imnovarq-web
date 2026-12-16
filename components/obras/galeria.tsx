@@ -8,11 +8,9 @@ import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { pedir } from "@/lib/api/errores";
 import type { EtapaDeGaleria, FotoGaleria } from "@/lib/api/tipos";
 import { diaParaMostrar } from "@/lib/cobros";
+import { POR_PAGINA, hayMasFotos, juntarPaginas } from "@/lib/galeria";
 import { useSesion } from "@/lib/sesion/sesion";
 import { useCarga } from "@/lib/use-carga";
-
-/** Fotos por página de la galería (plan §9: no cargar todo de una vez). */
-const POR_PAGINA = 60;
 
 /**
  * RF-10 (CA-10.1 a 10.3): fotos publicadas de la obra, las más recientes
@@ -26,11 +24,12 @@ export function GaleriaObra({ obraId }: { obraId: string }) {
     () => pedir<EtapaDeGaleria[]>(api.GET("/obras/{id}/galeria/etapas", { params: { path: { id: obraId } } })),
     [api, obraId],
   );
-  const { datos: etapas } = useCarga(cargarEtapas);
+  const { datos: etapas, error: errorEtapas } = useCarga(cargarEtapas);
   const [etapa, setEtapa] = useState("");
 
   return (
     <div className="flex flex-col gap-4">
+      {errorEtapas ? <Aviso>No se pudieron cargar las etapas: se muestran todas las fotos.</Aviso> : null}
       {etapas && etapas.length > 1 ? (
         <Selector
           etiqueta="Etapa"
@@ -59,20 +58,25 @@ function Fotos({ obraId, etapaId }: { obraId: string; etapaId?: string }) {
   );
   const cargar = useCallback(() => pagina(), [pagina]);
   const { datos: primera, error, cargando } = useCarga(cargar);
-  const [mas, setMas] = useState<{ fotos: FotoGaleria[]; fin: boolean; error: string | null; cargando: boolean }>({ fotos: [], fin: false, error: null, cargando: false });
+  const [mas, setMas] = useState<{ fotos: FotoGaleria[]; ultima: number; fin: boolean; error: string | null; cargando: boolean }>({
+    fotos: [],
+    ultima: 0,
+    fin: false,
+    error: null,
+    cargando: false,
+  });
   const [abierta, setAbierta] = useState<number | null>(null);
 
   if (cargando && !primera) return <p role="status">Cargando…</p>;
   if (error) return <Aviso>{error}</Aviso>;
   if (!primera) return null;
-  const vistos = new Set(primera.map((f) => f.id));
-  const fotos = [...primera, ...mas.fotos.filter((f) => !vistos.has(f.id))];
-  const hayMas = !mas.fin && (mas.fotos.length ? mas.fotos.length % POR_PAGINA === 0 : primera.length === POR_PAGINA);
+  const fotos = juntarPaginas(primera, mas.fotos);
+  const hayMas = hayMasFotos(mas.fotos.length ? mas.ultima : primera.length, mas.fin);
   const verMas = async () => {
     setMas((m) => ({ ...m, cargando: true, error: null }));
     try {
       const nuevas = await pagina(fotos[fotos.length - 1]?.id);
-      setMas((m) => ({ fotos: [...m.fotos, ...nuevas], fin: nuevas.length < POR_PAGINA, error: null, cargando: false }));
+      setMas((m) => ({ fotos: [...m.fotos, ...nuevas], ultima: nuevas.length, fin: nuevas.length < POR_PAGINA, error: null, cargando: false }));
     } catch (e) {
       setMas((m) => ({ ...m, error: e instanceof Error ? e.message : "No se pudieron cargar más fotos", cargando: false }));
     }
