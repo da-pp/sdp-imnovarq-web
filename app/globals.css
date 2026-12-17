@@ -82,6 +82,21 @@
   background: var(--color-salvia-hover);
 }
 
+/* Spec 007 (T034): sello al aprobar una tarea; con movimiento reducido aparece sin animar. */
+@keyframes sello {
+  from {
+    opacity: 0;
+    transform: scale(1.6) rotate(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(-4deg);
+  }
+}
+.sello {
+  animation: sello 0.35s ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

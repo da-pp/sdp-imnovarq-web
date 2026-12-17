@@ -55,6 +55,9 @@ export function MiObra() {
           <Link href="/mi-obra/cronograma" className="text-sm underline underline-offset-4">
             Ver las etapas de la obra
           </Link>
+          <Link href="/mi-obra/galeria" className="text-sm underline underline-offset-4">
+            Ver las fotos de la obra
+          </Link>
 
           {resumen.pendientes.checklist ? (
             <Aviso tipo="exito">

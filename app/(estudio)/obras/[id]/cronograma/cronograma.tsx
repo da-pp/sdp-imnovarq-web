@@ -278,6 +278,8 @@ export function PaginaCronograma() {
         </div>
         <Panel
           key={tarea?.id ?? "etapas"}
+          obraId={id}
+          alRecargar={recargar}
           gantt={mostrado}
           tarea={tarea}
           obraEstado={obra.estado}
