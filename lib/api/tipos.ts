@@ -319,3 +319,38 @@ export type OrigenListaCompras = ItemListaCompras["origen"];
 /** Selección con las claves comunes a los tres roles; lo demás (precios, venta, comentarios) puede faltar (Diseñador). */
 export type SeleccionVista = Omit<SeleccionDisenador, "opciones"> &
   Partial<Pick<SeleccionArquitecta, "via" | "venta" | "comentarios">> & { opciones: OpcionSeleccion[] };
+
+// Spec 014: proveedores del estudio y encargos a terceros.
+export type ProveedorEstudio = Esquemas["ProveedorEstudio"];
+export type EstadoProveedor = ProveedorEstudio["estado"];
+export type AltaProveedor = NonNullable<paths["/proveedores"]["post"]["requestBody"]>["content"]["application/json"];
+export type EdicionProveedor = NonNullable<paths["/proveedores/{id}"]["patch"]["requestBody"]>["content"]["application/json"];
+export type EncargoEstudio = Esquemas["EncargoEstudio"];
+export type EncargoCliente = Esquemas["EncargoCliente"];
+export type EncargoDisenador = Esquemas["EncargoDisenador"];
+export type EncargoSegunRol = Esquemas["EncargoSegunRol"];
+export type EncargosDeObra = Esquemas["EncargosDeObra"];
+export type EstadoEncargo = EncargoEstudio["estado"];
+export type PuedoEncargo = EncargoEstudio["puedo"];
+export type CuotaEncargo = EncargoEstudio["cuotas"][number];
+export type PartidaEncargo = EncargoEstudio["partidas"][number];
+export type InstalacionEncargo = EncargoEstudio["instalaciones"][number];
+export type OrigenInstalacion = InstalacionEncargo["origen"];
+export type CambioEncargo = EncargoEstudio["historial"][number];
+export type MontoPorMoneda = EncargoEstudio["pagado"][number];
+export type MargenEncargo = NonNullable<EncargoEstudio["margen"]>;
+export type DocumentoEncargo = Esquemas["DocumentoEncargo"];
+export type TipoDocumentoEncargo = DocumentoEncargo["tipo"];
+export type PagoProveedorEncargo = Esquemas["PagoProveedorEncargo"];
+export type EstadoPagoProveedor = PagoProveedorEncargo["estado"];
+export type MedioPagoProveedor = PagoProveedorEncargo["medio"];
+export type PagoProveedorConResumen = Esquemas["PagoProveedorConResumen"];
+export type PlanosEncargoTarea = Esquemas["PlanosEncargoTarea"];
+export type ReprogramacionEntrega = NonNullable<paths["/encargos/{id}/entrega"]["patch"]["requestBody"]>["content"]["application/json"];
+export type RecepcionEncargo = NonNullable<paths["/encargos/{id}/recibir"]["post"]["requestBody"]>["content"]["application/json"];
+export type InstalacionesEncargo = NonNullable<paths["/encargos/{id}/instalaciones"]["put"]["requestBody"]>["content"]["application/json"];
+export type AltaDocumentoEncargo = NonNullable<paths["/encargos/{id}/documentos"]["post"]["requestBody"]>["content"]["application/json"];
+export type AltaPagoProveedor = NonNullable<paths["/encargos/{id}/pagos-proveedor"]["post"]["requestBody"]>["content"]["application/json"];
+export type AnulacionPagoProveedor = NonNullable<paths["/pagos-proveedor/{id}/anular"]["post"]["requestBody"]>["content"]["application/json"];
+export type EntregaEncargoGantt = Esquemas["Cronograma"]["entregasEncargo"][number];
+export type EntregaEncargoSemana = Esquemas["SemanaObras"]["entregasEncargo"][number];

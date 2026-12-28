@@ -136,8 +136,18 @@ export type DestinoTerminaciones = {
   entidadId: string;
 };
 
-/** Destinos con el id del archivo generado en el cliente (009 a 013). */
-export type DestinoConId = DestinoMateriales | DestinoLegajos | DestinoCajaChica | DestinoGastosCliente | DestinoTerminaciones;
+/**
+ * Destinos de la 014 (plan §6.2): plano de referencia de una partida del
+ * presupuesto ENCARGO (`entidadId` = partida) y documento y comprobante de pago
+ * al proveedor del encargo (`entidadId` = encargo). Los tres admiten PDF.
+ */
+export type DestinoEncargos = {
+  entidad: "partida-plano" | "encargo-documento" | "encargo-pago-proveedor";
+  entidadId: string;
+};
+
+/** Destinos con el id del archivo generado en el cliente (009 a 014). */
+export type DestinoConId = DestinoMateriales | DestinoLegajos | DestinoCajaChica | DestinoGastosCliente | DestinoTerminaciones | DestinoEncargos;
 
 const SOLO_IMAGENES: readonly DestinoConId["entidad"][] = ["entrega-foto", "legajo-foto", "catalogo-producto-foto", "terminaciones-opcion-foto"];
 

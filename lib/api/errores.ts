@@ -125,6 +125,16 @@ const MENSAJES: Record<string, string> = {
   PRODUCTO_INACTIVO: "Ese producto no está disponible en el catálogo: activalo o elegí otro.",
   PAGO_VENTA_EN_CURSO: "Ya hay un pago de esta compra en revisión o validado.",
   VENTA_CON_COBRO: "No se puede reabrir: la compra del catálogo ya tiene un pago.",
+  // Spec 014
+  PROVEEDOR_MODIFICADO: "Alguien cambió este proveedor mientras lo mirabas. Recargá y volvé a intentar.",
+  ENCARGO_MODIFICADO: "Alguien cambió este encargo mientras lo mirabas. Recargá y volvé a intentar.",
+  PAGO_PROVEEDOR_MODIFICADO: "Alguien cambió este pago mientras lo mirabas. Recargá y volvé a intentar.",
+  PROVEEDOR_DUPLICADO: "Ya hay un proveedor con ese CUIT.",
+  PROVEEDOR_EN_USO: "Ya se usó en un encargo: inactivalo.",
+  PROVEEDOR_INACTIVO: "Ese proveedor está inactivo: activalo o elegí otro.",
+  ENCARGO_SIN_PROVEEDOR: "Elegí el proveedor del encargo antes de registrar pagos.",
+  INSTALACION_INVALIDA: "La tarea no es de esta obra o está cancelada.",
+  INSTALACION_EN_OTRO_ENCARGO: "La tarea ya es la instalación de otro encargo.",
 };
 
 export function mensajeDeError(e: unknown): string {
