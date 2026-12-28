@@ -107,6 +107,15 @@ const MENSAJES: Record<string, string> = {
   GASTO_MODIFICADO: "Alguien revisó este gasto mientras lo mirabas. Recargá y volvé a intentar.",
   RESPONSABLE_INVALIDO: "El responsable tiene que ser Arquitecta, Administración o Diseñador con cuenta activa.",
   GASTOS_DE_OTRO_FONDO: "Un reintegro junta gastos de un solo fondo.",
+  // Spec 012
+  SALDO_NO_CERO: "Para cambiar la modalidad, el saldo tiene que estar en cero.",
+  CUENTA_CLIENTE_SIN_CONFIGURAR: "Configurá la cuenta del cliente en esa moneda antes de cargar gastos o compras que paga el cliente.",
+  APROBACION_PREVIA_REQUERIDA: "Supera el umbral: hace falta la aprobación previa del cliente.",
+  SOLICITUD_GASTO_INVALIDA: "La solicitud tiene que ser de esta cuenta, estar aprobada y sin usar.",
+  CUENTA_MODIFICADA: "Alguien cambió esta cuenta mientras la mirabas. Recargá y volvé a intentar.",
+  SOLICITUD_MODIFICADA: "Alguien respondió esta solicitud mientras la mirabas. Recargá y volvé a intentar.",
+  MOVIMIENTO_MODIFICADO: "Alguien revisó este movimiento mientras lo mirabas. Recargá y volvé a intentar.",
+  DEVOLUCION_SUPERA_SALDO: "La devolución no puede superar el saldo a favor del cliente.",
 };
 
 export function mensajeDeError(e: unknown): string {
