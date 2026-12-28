@@ -248,7 +248,9 @@ test("Administración ve la tarea en A pagar, sin fotos (CA-6.2)", async ({ brow
   try {
     await ingresar(adm, administracion!);
     await adm.goto("/administracion/a-pagar");
-    await expect(adm.getByRole("row").filter({ hasText: tarea })).toBeVisible();
+    // 010 (T029): Administración arma el pago por contratista, con las tareas para elegir.
+    const grupo = adm.getByRole("region", { name: contratista!.nombre!, exact: true });
+    await expect(grupo.getByRole("group", { name: "Tareas" }).getByRole("checkbox", { name: new RegExp(tarea) })).toBeVisible();
     await expect(adm.getByRole("main").getByRole("img")).toHaveCount(0);
   } finally {
     await adm.close();
