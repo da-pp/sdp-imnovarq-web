@@ -8,6 +8,7 @@ import { pedir } from "@/lib/api/errores";
 import type { Agenda, SemanaObras } from "@/lib/api/tipos";
 import { hoyIso } from "@/lib/cobros";
 import { diaCorto, diasDelRango, lunesDe, NOMBRE_TURNO, sumarDias } from "@/lib/cronograma";
+import { NOMBRE_ESTADO_ENTREGA, NOMBRE_RECEPTOR, textoFranja } from "@/lib/materiales";
 import { useSesion } from "@/lib/sesion/sesion";
 import { useCarga } from "@/lib/use-carga";
 
@@ -69,10 +70,12 @@ export function Semana() {
             const turnos = datos.semana.turnos.filter((t) => t.fecha === d);
             const citas = datos.agenda.citas.filter((c) => diaLocal(c.inicio) === d);
             const entregas = datos.semana.entregas.filter((e) => e.fecha === d);
+            // 014 CA-3.2: entregas de encargos a terceros.
+            const encargos = (datos.semana.entregasEncargo ?? []).filter((e) => e.fecha === d);
             return (
               <li key={d} className="flex flex-col gap-2 border p-3">
                 <h2 className="etiqueta text-tinta/60">{diaCorto(d)}</h2>
-                {!turnos.length && !citas.length && !entregas.length ? (
+                {!turnos.length && !citas.length && !entregas.length && !encargos.length ? (
                   <p className="text-sm text-tinta/40">Libre</p>
                 ) : null}
                 {citas.map((c) => (
@@ -91,9 +94,26 @@ export function Semana() {
                     </span>
                   </p>
                 ))}
-                {entregas.map((e, i) => (
-                  <p key={i} className="border-l-2 border-dashed border-tinta pl-2 text-sm">
-                    Entrega · {e.obra ?? "Obra"}: {e.descripcion}
+                {entregas.map((e) => (
+                  <p key={e.entregaId} className="border-l-2 border-dashed border-tinta pl-2 text-sm">
+                    {textoFranja(e.desde, e.hasta) || "Entrega"} ·{" "}
+                    <Link href={`/obras/${e.obraId}?pestana=MATERIALES`} className="hover:underline">
+                      {e.obra ?? "Obra"}
+                    </Link>
+                    : {e.descripcion}
+                    <span className="block text-xs text-tinta/60">
+                      {NOMBRE_ESTADO_ENTREGA[e.estado]} · recibe {NOMBRE_RECEPTOR[e.recibe].toLowerCase()}
+                    </span>
+                  </p>
+                ))}
+                {encargos.map((e) => (
+                  <p key={e.encargoId} data-testid="entrega-encargo-semana" className="border-l-2 border-dashed border-salvia pl-2 text-sm">
+                    {textoFranja(e.desde, e.hasta) || "Entrega de encargo"} ·{" "}
+                    <Link href={`/obras/${e.obraId}/encargos?encargo=${e.encargoId}`} className="hover:underline">
+                      {e.obra}
+                    </Link>
+                    : {e.titulo}
+                    <span className="block text-xs text-tinta/60">Entrega de encargo{e.entregado ? " · entregado" : ""}</span>
                   </p>
                 ))}
               </li>

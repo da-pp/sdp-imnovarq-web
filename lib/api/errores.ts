@@ -84,6 +84,61 @@ const MENSAJES: Record<string, string> = {
   // Spec 005
   OBRA_MODIFICADA: "Alguien cambió la obra mientras la mirabas. Recargá y volvé a intentar.",
   CONDICIONES_INICIO_INCUMPLIDAS: "Todavía faltan condiciones para iniciar la obra.",
+  // Spec 009
+  MATERIALES_NO_ENTREGADOS: "Faltan materiales: la tarea se inicia cuando llegue lo pedido.",
+  PEDIDO_MODIFICADO: "Alguien cambió este pedido mientras lo mirabas. Recargá y volvé a intentar.",
+  ENTREGA_MODIFICADA: "Alguien cambió esta entrega mientras la mirabas. Recargá y volvé a intentar.",
+  PEDIDOS_DE_OTRA_OBRA: "Una compra es de una sola obra.",
+  FRANJA_FUERA_DE_REGLAMENTO: "La franja queda fuera de los horarios permitidos de la obra: contá el motivo.",
+  // 009 y 010: el archivo subido es de otra obra, otro legajo u otro contratista.
+  COMPROBANTE_INVALIDO: "El archivo no corresponde a esta carga. Subilo de nuevo.",
+  FOTO_REQUERIDA: "Sacá al menos una foto de lo que llegó.",
+  // Spec 010
+  CONTRATISTA_NO_HABILITADO: "El contratista no está habilitado: tiene el legajo incompleto o documentación vencida.",
+  LEGAJO_MODIFICADO: "Alguien cambió este legajo mientras lo mirabas. Recargá y volvé a intentar.",
+  AYUDANTE_MODIFICADO: "Alguien cambió este ayudante mientras lo mirabas. Recargá y volvé a intentar.",
+  CAMBIO_CBU_PENDIENTE: "Ya hay un cambio de CBU esperando la confirmación de Administración.",
+  TAREAS_DE_OTRO_CONTRATISTA: "Un pago junta tareas de un solo contratista.",
+  DESCUENTO_INVALIDO: "El descuento supera el saldo del anticipo o el total de las tareas.",
+  COMPROBANTE_REQUERIDO: "Subí el comprobante de la transferencia o el recibo firmado.",
+  // Spec 011
+  FONDO_EXISTENTE: "Esta obra ya tiene un fondo; podés ampliarlo.",
+  FONDO_MODIFICADO: "Alguien cambió este fondo mientras lo mirabas. Recargá y volvé a intentar.",
+  GASTO_MODIFICADO: "Alguien revisó este gasto mientras lo mirabas. Recargá y volvé a intentar.",
+  RESPONSABLE_INVALIDO: "El responsable tiene que ser Arquitecta, Administración o Diseñador con cuenta activa.",
+  GASTOS_DE_OTRO_FONDO: "Un reintegro junta gastos de un solo fondo.",
+  // Spec 012
+  SALDO_NO_CERO: "Para cambiar la modalidad, el saldo tiene que estar en cero y sin comprobantes por validar.",
+  CUENTA_CLIENTE_SIN_CONFIGURAR: "Configurá la cuenta del cliente en esa moneda antes de cargar gastos o compras que paga el cliente.",
+  APROBACION_PREVIA_REQUERIDA: "Supera el umbral: hace falta la aprobación previa del cliente.",
+  SOLICITUD_GASTO_INVALIDA: "La solicitud tiene que ser de esta cuenta, estar aprobada y sin usar.",
+  CUENTA_MODIFICADA: "Alguien cambió esta cuenta mientras la mirabas. Recargá y volvé a intentar.",
+  SOLICITUD_MODIFICADA: "Alguien respondió esta solicitud mientras la mirabas. Recargá y volvé a intentar.",
+  MOVIMIENTO_MODIFICADO: "Alguien revisó este movimiento mientras lo mirabas. Recargá y volvé a intentar.",
+  DEVOLUCION_SUPERA_SALDO: "La devolución no puede superar el saldo a favor del cliente.",
+  // Spec 013
+  SELECCION_MODIFICADA: "Alguien cambió esta selección mientras la mirabas. Recargá y volvé a intentar.",
+  PRODUCTO_MODIFICADO: "Alguien cambió este producto mientras lo mirabas. Recargá y volvé a intentar.",
+  PAGO_VENTA_MODIFICADO: "Alguien revisó este pago mientras lo mirabas. Recargá y volvé a intentar.",
+  VISITA_MODIFICADA: "Alguien cambió esta visita mientras la mirabas. Recargá y volvé a intentar.",
+  OPCION_INVALIDA: "La opción no es de esta selección.",
+  PRODUCTO_INACTIVO: "Ese producto no está disponible en el catálogo: activalo o elegí otro.",
+  PAGO_VENTA_EN_CURSO: "Ya hay un pago de esta compra en revisión o validado.",
+  VENTA_CON_COBRO: "No se puede reabrir: la compra del catálogo ya tiene un pago.",
+  // Spec 014
+  PROVEEDOR_MODIFICADO: "Alguien cambió este proveedor mientras lo mirabas. Recargá y volvé a intentar.",
+  ENCARGO_MODIFICADO: "Alguien cambió este encargo mientras lo mirabas. Recargá y volvé a intentar.",
+  PAGO_PROVEEDOR_MODIFICADO: "Alguien cambió este pago mientras lo mirabas. Recargá y volvé a intentar.",
+  PROVEEDOR_DUPLICADO: "Ya hay un proveedor con ese CUIT.",
+  PROVEEDOR_EN_USO: "Ya se usó en un encargo: inactivalo.",
+  PROVEEDOR_INACTIVO: "Ese proveedor está inactivo: activalo o elegí otro.",
+  ENCARGO_SIN_PROVEEDOR: "Elegí el proveedor del encargo antes de registrar pagos.",
+  INSTALACION_INVALIDA: "La tarea no es de esta obra o está cancelada.",
+  INSTALACION_EN_OTRO_ENCARGO: "La tarea ya es la instalación de otro encargo.",
+  // Spec 015 (RESPONSABLE_INVALIDO, FOTO_REQUERIDA y ARCHIVO_INVALIDO se reutilizan: lib/incidencias los adapta)
+  INCIDENCIA_MODIFICADA: "La incidencia cambió mientras la mirabas. Recargá y volvé a intentar.",
+  TIPO_INCIDENCIA_NO_PERMITIDO: "No podés abrir una incidencia de ese tipo.",
+  TAREA_INVALIDA: "La tarea no es de esta obra o todavía no se asignó.",
 };
 
 export function mensajeDeError(e: unknown): string {

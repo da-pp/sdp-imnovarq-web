@@ -4,13 +4,19 @@ import { useState } from "react";
 import { gestionaCobros } from "@/lib/perfiles";
 import { useSesion } from "@/lib/sesion/sesion";
 import { CuentaDeCliente } from "./cuenta-cliente";
+import { GastosDelCliente } from "./gastos-cliente";
 import { Morosos } from "./morosos";
 import { PorValidar } from "./por-validar";
+import { VentasDelCatalogo } from "./ventas-catalogo";
 
 const VISTAS = [
   { id: "validar", texto: "Por validar" },
   { id: "morosos", texto: "Morosos" },
   { id: "cuentas", texto: "Cuentas de clientes" },
+  // Spec 012: cobro propio de la cuenta del cliente (regla 5).
+  { id: "gastos", texto: "Gastos del cliente" },
+  // Spec 013: las ventas del catálogo del estudio se cobran aparte (regla 4).
+  { id: "ventas", texto: "Ventas del catálogo" },
 ] as const;
 
 /**
@@ -43,7 +49,17 @@ export function PanelCobros() {
         ))}
       </div>
       <div role="tabpanel">
-        {vista === "validar" ? <PorValidar /> : vista === "morosos" ? <Morosos gestiona={gestiona} /> : <CuentaDeCliente gestiona={gestiona} />}
+        {vista === "validar" ? (
+          <PorValidar />
+        ) : vista === "morosos" ? (
+          <Morosos gestiona={gestiona} />
+        ) : vista === "gastos" ? (
+          <GastosDelCliente gestiona={gestiona} />
+        ) : vista === "ventas" ? (
+          <VentasDelCatalogo gestiona={gestiona} />
+        ) : (
+          <CuentaDeCliente gestiona={gestiona} />
+        )}
       </div>
     </div>
   );

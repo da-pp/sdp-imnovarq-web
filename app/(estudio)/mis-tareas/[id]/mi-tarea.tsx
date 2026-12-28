@@ -6,19 +6,18 @@ import { useCallback, useEffect, useState } from "react";
 import { abrirArchivo } from "@/components/cobros/abrir-archivo";
 import { Aviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
-import { AreaTexto, Campo } from "@/components/ui/campo";
+import { AreaTexto } from "@/components/ui/campo";
 import { mensajeDeError, pedir } from "@/lib/api/errores";
-import type { DetalleTarea, FotosDeTarea, PlanoTarea } from "@/lib/api/tipos";
-import { diaParaMostrar, hoyIso } from "@/lib/cobros";
+import type { DetalleTarea, FotosDeTarea, PlanosEncargoTarea, PlanoTarea, SugerenciaMaterial } from "@/lib/api/tipos";
+import { diaParaMostrar } from "@/lib/cobros";
 import { useSesion } from "@/lib/sesion/sesion";
+import { tareaReportable } from "@/lib/incidencias";
 import { accionesContratista, claseEstado, NOMBRE_ESTADO_TAREA } from "@/lib/tareas";
 import { useCarga } from "@/lib/use-carga";
 import { subirFoto, ubicacionDispositivo } from "./fotos";
+import { cuerpoPedidos, FormPedidos, MaterialesDeTarea, type PedidoNuevo, pedidosValidos, pedidoVacio } from "./materiales";
 
-type Datos = { tarea: DetalleTarea; fotos: FotosDeTarea | null; planos: PlanoTarea[] };
-type Pedido = { material: string; cantidad: string; unidad: string; fechaNecesaria: string };
-
-const CANTIDAD = /^\d{1,9}([.,]\d{1,3})?$/;
+type Datos = { tarea: DetalleTarea; fotos: FotosDeTarea | null; planos: PlanoTarea[]; planosEncargo: PlanosEncargoTarea };
 
 /** RF-3 a RF-8: la tarea del contratista, pensada para el celular. */
 export function MiTarea() {
@@ -28,11 +27,13 @@ export function MiTarea() {
 
   const cargar = useCallback(async (): Promise<Datos> => {
     const tarea = await pedir<DetalleTarea>(api.GET("/tareas/{id}", path));
-    const [fotos, planos] = await Promise.all([
+    const [fotos, planos, planosEncargo] = await Promise.all([
       pedir<FotosDeTarea>(api.GET("/tareas/{id}/fotos", path)).catch(() => null),
       pedir<PlanoTarea[]>(api.GET("/tareas/{id}/planos", path)).catch(() => []),
+      // 014 CA-4.2: solo si la tarea es la instalación de un encargo (si no, 404).
+      pedir<PlanosEncargoTarea>(api.GET("/tareas/{tareaId}/planos-encargo", { params: { path: { tareaId: id } } })).catch(() => []),
     ]);
-    return { tarea, fotos, planos };
+    return { tarea, fotos, planos, planosEncargo };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api, id]);
   const { datos, error, cargando, recargar } = useCarga(cargar);
@@ -42,11 +43,11 @@ export function MiTarea() {
   if (cargando && !datos) return <p role="status">Cargando…</p>;
   if (error) return <Aviso>{error}</Aviso>;
   if (!datos) return null;
-  const { tarea: t, fotos, planos } = datos;
+  const { tarea: t, fotos, planos, planosEncargo } = datos;
   const acciones = accionesContratista(t.estado);
 
   /** Acción con la versión leída; TAREA_MODIFICADA recarga para ver el estado nuevo. */
-  async function accion(que: "aceptar" | "rechazar" | "iniciar" | "bloquear", cuerpo: object, exito: string) {
+  async function accion(que: "aceptar" | "rechazar" | "iniciar", cuerpo: object, exito: string) {
     setEnviando(true);
     setAviso(null);
     try {
@@ -83,7 +84,18 @@ export function MiTarea() {
         </section>
       ) : null}
       {t.estado === "BLOQUEADA" && t.bloqueo ? (
-        <Aviso>Bloqueada desde el {diaParaMostrar(t.bloqueo.desde.slice(0, 10))}: {t.bloqueo.motivo}. La Arquitecta la desbloquea.</Aviso>
+        <Aviso>
+          Frenada por una incidencia desde el {diaParaMostrar(t.bloqueo.desde.slice(0, 10))}: {t.bloqueo.motivo}. Se destraba cuando se resuelva.
+          {/* Solo si la API dice que puede verla (autor o responsable); si no, la incidencia le da 404. */}
+          {t.bloqueo.incidenciaId && t.bloqueo.incidenciaVisible ? (
+            <>
+              {" "}
+              <Link href={`/obras/${t.obra.id}/incidencias/${t.bloqueo.incidenciaId}`} className="underline underline-offset-4">
+                Ver la incidencia
+              </Link>
+            </>
+          ) : null}
+        </Aviso>
       ) : null}
 
       <dl className="grid grid-cols-1 gap-3 text-sm">
@@ -145,8 +157,33 @@ export function MiTarea() {
         </section>
       ) : null}
 
+      {planosEncargo.some((e) => e.planos.length) ? (
+        <section aria-label="Planos del encargo" className="flex flex-col gap-2" data-testid="planos-encargo">
+          <h2 className="etiqueta text-tinta/60">Planos del encargo</h2>
+          {planosEncargo.map((e) => (
+            <div key={e.encargoId} className="flex flex-col gap-1">
+              <p className="text-sm">{e.titulo}</p>
+              {e.planos.map((p) => (
+                <Boton
+                  key={p.archivoId}
+                  variante="texto"
+                  className="self-start"
+                  onClick={() =>
+                    void abrirArchivo(() =>
+                      api.GET("/tareas/{tareaId}/planos-encargo/{archivoId}", { params: { path: { tareaId: id, archivoId: p.archivoId } }, parseAs: "blob" }),
+                    ).catch((err) => setAviso({ tipo: "error", texto: mensajeDeError(err) }))
+                  }
+                >
+                  {p.titulo}
+                </Boton>
+              ))}
+            </div>
+          ))}
+        </section>
+      ) : null}
+
       {acciones.includes("aceptar") ? (
-        <Aceptar enviando={enviando} alAceptar={(cuerpo) => accion("aceptar", cuerpo, "Aceptaste la tarea.")} />
+        <Aceptar tareaId={id} enviando={enviando} alAceptar={(cuerpo) => accion("aceptar", cuerpo, "Aceptaste la tarea.")} />
       ) : null}
       {acciones.includes("rechazar") ? (
         <ConMotivo
@@ -164,13 +201,24 @@ export function MiTarea() {
       {acciones.includes("entregar") ? (
         <Entregar tareaId={id} version={t.version} fotos={fotos} correccion={t.estado === "CON_CORRECCIONES"} alCambiar={recargar} />
       ) : null}
-      {acciones.includes("bloquear") ? (
-        <ConMotivo
-          titulo="Avisar un bloqueo"
-          ayuda="Qué te impide seguir (falta material, lluvia, otro gremio…)"
-          enviando={enviando}
-          alConfirmar={(motivo) => accion("bloquear", { motivo }, "Avisamos a la Arquitecta del bloqueo.")}
-        />
+
+      {/* 015 RF-1 (H4): reemplaza "Avisar un bloqueo"; las asignadas se resuelven desde /incidencias. */}
+      {tareaReportable(t.estado) ? (
+        <section aria-label="Problemas" className="flex flex-col gap-2">
+          <Link
+            href={`/obras/${t.obra.id}/incidencias/nueva?tarea=${id}`}
+            className="etiqueta flex min-h-11 items-center justify-center border border-tinta px-6 py-3 hover:border-salvia hover:text-salvia"
+          >
+            Reportar un problema
+          </Link>
+          <Link href="/incidencias" className="self-start text-sm underline underline-offset-4">
+            Mis incidencias
+          </Link>
+        </section>
+      ) : null}
+
+      {t.estado !== "PLANIFICADA" && t.estado !== "ASIGNADA" ? (
+        <MaterialesDeTarea tareaId={id} puedePedir={["ACEPTADA", "EN_CURSO", "BLOQUEADA", "CON_CORRECCIONES"].includes(t.estado)} />
       ) : null}
 
       {fotos?.rondas.length ? <Rondas fotos={fotos} /> : null}
@@ -179,30 +227,23 @@ export function MiTarea() {
 }
 
 /** CA-3.2: aceptar con los pedidos de material o "No necesito materiales". */
-function Aceptar({ enviando, alAceptar }: { enviando: boolean; alAceptar: (cuerpo: object) => void }) {
-  const [pedidos, setPedidos] = useState<Pedido[]>([]);
-  const vacio = (): Pedido => ({ material: "", cantidad: "", unidad: "", fechaNecesaria: hoyIso() });
-  const validos = pedidos.every((p) => p.material.trim() && CANTIDAD.test(p.cantidad.trim()) && Number(p.cantidad.replace(",", ".")) > 0 && p.fechaNecesaria);
-  const cambiar = (i: number, c: Partial<Pedido>) => setPedidos((ps) => ps.map((p, k) => (k === i ? { ...p, ...c } : p)));
+function Aceptar({ tareaId, enviando, alAceptar }: { tareaId: string; enviando: boolean; alAceptar: (cuerpo: object) => void }) {
+  const { api } = useSesion();
+  const [pedidos, setPedidos] = useState<PedidoNuevo[]>([]);
+  const [sugerencias, setSugerencias] = useState<SugerenciaMaterial[]>([]);
+  const validos = pedidosValidos(pedidos);
+  // CA-1.1: los ítems de la tarea como sugerencia (sin precios).
+  useEffect(() => {
+    void pedir<SugerenciaMaterial[]>(api.GET("/tareas/{id}/sugerencias-material", { params: { path: { id: tareaId } } }))
+      .then(setSugerencias)
+      .catch(() => undefined);
+  }, [api, tareaId]);
 
   return (
     <section aria-label="Aceptar" className="flex flex-col gap-3 border p-4">
       <h2 className="etiqueta">Aceptar la tarea</h2>
-      {pedidos.map((p, i) => (
-        <fieldset key={i} className="flex flex-col gap-2 border-b pb-3">
-          <legend className="etiqueta text-tinta/60">Material {i + 1}</legend>
-          <Campo etiqueta="Qué" value={p.material} onChange={(e) => cambiar(i, { material: e.target.value })} />
-          <div className="grid grid-cols-2 gap-2">
-            <Campo etiqueta="Cantidad" inputMode="decimal" value={p.cantidad} onChange={(e) => cambiar(i, { cantidad: e.target.value })} />
-            <Campo etiqueta="Unidad" value={p.unidad} onChange={(e) => cambiar(i, { unidad: e.target.value })} />
-          </div>
-          <Campo etiqueta="Lo necesito el" type="date" value={p.fechaNecesaria} onChange={(e) => cambiar(i, { fechaNecesaria: e.target.value })} />
-          <Boton variante="texto" className="self-start" onClick={() => setPedidos((ps) => ps.filter((_, k) => k !== i))}>
-            Quitar
-          </Boton>
-        </fieldset>
-      ))}
-      <Boton variante="secundario" onClick={() => setPedidos((ps) => [...ps, vacio()])}>
+      <FormPedidos pedidos={pedidos} setPedidos={setPedidos} sugerencias={sugerencias} />
+      <Boton variante="secundario" onClick={() => setPedidos((ps) => [...ps, pedidoVacio()])}>
         Pedir material
       </Boton>
       {pedidos.length ? (
@@ -210,14 +251,7 @@ function Aceptar({ enviando, alAceptar }: { enviando: boolean; alAceptar: (cuerp
           cargando={enviando}
           disabled={!validos}
           onClick={() =>
-            alAceptar({
-              pedidos: pedidos.map((p) => ({
-                material: p.material.trim(),
-                cantidad: p.cantidad.trim().replace(",", "."),
-                ...(p.unidad.trim() ? { unidad: p.unidad.trim() } : {}),
-                fechaNecesaria: p.fechaNecesaria,
-              })),
-            })
+            alAceptar({ pedidos: cuerpoPedidos(pedidos) })
           }
         >
           Aceptar con {pedidos.length === 1 ? "este pedido" : "estos pedidos"}

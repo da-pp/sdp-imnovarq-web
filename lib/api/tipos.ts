@@ -160,3 +160,229 @@ export type MensajeMarcador = Esquemas["MensajeMarcador"];
 export type AmbienteDiseno = Esquemas["AmbienteDiseno"];
 export type EstadoVersionDiseno = VersionDiseno["estado"];
 export type EstadoObservacion = MarcadorDiseno["estado"];
+
+// Spec 009: materiales y entregas.
+export type PedidoMaterial = Esquemas["PedidoMaterial"];
+export type EstadoPedidoMaterial = PedidoMaterial["estado"];
+export type SugerenciaMaterial = Esquemas["SugerenciasMaterial"][number];
+export type PendientesMateriales = Esquemas["PendientesMateriales"][number];
+export type MaterialesDeObraApi = Esquemas["MaterialesDeObra"];
+export type EntregaMaterialApi = Esquemas["EntregaMaterial"];
+export type EstadoEntrega = EntregaMaterialApi["estado"];
+export type ReceptorEntrega = EntregaMaterialApi["recibe"];
+export type CompraMaterial = Esquemas["ComprasMaterial"][number];
+export type CompraConEntrega = Esquemas["CompraMaterialConEntrega"];
+export type ContactoEntrega = Esquemas["ContactosEntrega"][number];
+
+// Spec 010: legajos, credenciales y pagos a contratistas.
+export type ResumenLegajo = Esquemas["ResumenesLegajo"][number];
+export type Legajo = Esquemas["Legajo"];
+export type LegajoCompleto = Esquemas["LegajoCompleto"];
+export type LegajoParaArquitecta = Esquemas["LegajoParaArquitecta"];
+export type MotivoNoHabilitado = ResumenLegajo["motivos"][number];
+export type TipoDocumentoLegajo = ResumenLegajo["documentos"][number]["tipo"];
+export type CondicionIvaLegajo = NonNullable<LegajoCompleto["condicionIva"]>;
+export type AyudanteLegajo = Esquemas["Ayudante"];
+export type CambioCbu = Esquemas["CambioCbu"];
+export type CambioCbuConTitular = Esquemas["CambiosCbu"][number];
+export type Credencial = Esquemas["Credencial"];
+export type MiCredencial = Esquemas["MiCredencial"];
+export type CredencialPublica = Esquemas["CredencialPublica"];
+export type EdicionLegajo = NonNullable<paths["/legajos/{id}"]["patch"]["requestBody"]>["content"]["application/json"];
+export type AltaDocumentoLegajo = NonNullable<
+  paths["/legajos/{id}/documentos"]["post"]["requestBody"]
+>["content"]["application/json"];
+export type APagarContratista = Esquemas["APagarPorContratista"][number];
+export type PropuestaPagoContratista = Esquemas["PropuestaPagoContratista"];
+export type PagoContratista = Esquemas["PagoContratista"];
+export type AltaPagoContratista = NonNullable<paths["/pagos-contratistas"]["post"]["requestBody"]>["content"]["application/json"];
+export type MedioPagoContratista = AltaPagoContratista["medio"];
+export type AnticipoContratista = Esquemas["Anticipo"];
+export type AltaAnticipo = NonNullable<paths["/anticipos"]["post"]["requestBody"]>["content"]["application/json"];
+export type MisCobros = Esquemas["MisCobros"];
+export type GremioLegajo = Esquemas["GremiosLegajo"][number];
+
+// Spec 011: caja chica.
+export type ResumenFondoCajaChica = Esquemas["ResumenFondoCajaChica"];
+export type FondoCajaChica = Esquemas["FondosCajaChica"][number];
+export type RendicionCajaChica = Esquemas["RendicionCajaChica"];
+export type GastoCajaChica = Esquemas["GastoCajaChica"];
+export type EstadoGastoCajaChica = GastoCajaChica["estado"];
+export type AmpliacionCajaChica = RendicionCajaChica["ampliaciones"][number];
+export type ReintegroCajaChica = RendicionCajaChica["reintegros"][number];
+export type PendientesCajaChica = Esquemas["PendientesCajaChica"][number];
+export type ResponsableCajaChica = Esquemas["ResponsablesCajaChica"][number];
+export type GastoCajaChicaCargado = Esquemas["GastoCajaChicaCargado"];
+export type AmpliacionCajaChicaRegistrada = Esquemas["AmpliacionCajaChicaRegistrada"];
+export type ReintegroCajaChicaRegistrado = Esquemas["ReintegroCajaChicaRegistrado"];
+export type AltaFondoCajaChica = NonNullable<paths["/caja-chica/fondos"]["post"]["requestBody"]>["content"]["application/json"];
+export type AltaAmpliacionCajaChica = NonNullable<
+  paths["/caja-chica/fondos/{id}/ampliaciones"]["post"]["requestBody"]
+>["content"]["application/json"];
+export type AltaGastoCajaChica = NonNullable<paths["/caja-chica/fondos/{id}/gastos"]["post"]["requestBody"]>["content"]["application/json"];
+export type AltaReintegroCajaChica = NonNullable<
+  paths["/caja-chica/fondos/{id}/reintegros"]["post"]["requestBody"]
+>["content"]["application/json"];
+export type MedioReintegroCajaChica = AltaReintegroCajaChica["medio"];
+
+// Spec 012: gastos del cliente.
+export type ResumenCuentaCliente = Esquemas["ResumenCuentaCliente"];
+export type CuentaCliente = Esquemas["CuentaCliente"];
+export type VistaCuentaCliente = Esquemas["VistaCuentaCliente"];
+export type ModalidadCuentaCliente = CuentaCliente["modalidad"];
+export type SolicitudGastoCliente = VistaCuentaCliente["solicitudes"][number];
+export type EstadoSolicitudGastoCliente = SolicitudGastoCliente["estado"];
+export type GastoCliente = VistaCuentaCliente["gastos"][number];
+export type EstadoGastoCliente = GastoCliente["estado"];
+export type ANombreDeGasto = NonNullable<GastoCliente["aNombreDe"]>;
+export type MovimientoCuentaCliente = VistaCuentaCliente["movimientos"][number];
+export type TipoMovimientoCuenta = MovimientoCuentaCliente["tipo"];
+export type EstadoMovimientoCuenta = MovimientoCuentaCliente["estado"];
+export type MedioMovimientoCuenta = MovimientoCuentaCliente["medio"];
+export type CambioCuentaCliente = VistaCuentaCliente["historial"][number];
+export type PuedoCuentaCliente = VistaCuentaCliente["puedo"];
+export type CuentaClienteEstudio = Esquemas["CuentasClienteEstudio"][number];
+export type ComprobanteCuentaCliente = Esquemas["ComprobantesCuentaCliente"][number];
+export type GastoClienteConResumen = Esquemas["GastoClienteConResumen"];
+export type SolicitudGastoClienteConResumen = Esquemas["SolicitudGastoClienteConResumen"];
+export type MovimientoCuentaClienteConResumen = Esquemas["MovimientoCuentaClienteConResumen"];
+export type ConfiguracionCuentaCliente = NonNullable<
+  paths["/obras/{obraId}/cuenta-cliente/{moneda}"]["put"]["requestBody"]
+>["content"]["application/json"];
+export type AltaGastoCliente = NonNullable<paths["/cuentas-cliente/{cuentaId}/gastos"]["post"]["requestBody"]>["content"]["application/json"];
+export type AltaSolicitudGastoCliente = NonNullable<
+  paths["/cuentas-cliente/{cuentaId}/solicitudes"]["post"]["requestBody"]
+>["content"]["application/json"];
+export type AltaPagoCuentaCliente = NonNullable<paths["/cuentas-cliente/{cuentaId}/pagos"]["post"]["requestBody"]>["content"]["application/json"];
+export type AltaPagoManualCuentaCliente = NonNullable<
+  paths["/cuentas-cliente/{cuentaId}/pagos-manuales"]["post"]["requestBody"]
+>["content"]["application/json"];
+export type AltaDevolucionCuentaCliente = NonNullable<
+  paths["/cuentas-cliente/{cuentaId}/devoluciones"]["post"]["requestBody"]
+>["content"]["application/json"];
+export type ValidacionMovimientoCuenta = NonNullable<
+  paths["/movimientos-cuenta/{id}/validar"]["post"]["requestBody"]
+>["content"]["application/json"];
+
+// Spec 013: catálogo del estudio y ventas.
+export type ProductoCatalogoEstudio = Esquemas["ProductoCatalogoEstudio"];
+export type CategoriaProducto = ProductoCatalogoEstudio["categoria"];
+export type EstadoProducto = ProductoCatalogoEstudio["estado"];
+export type MargenProducto = ProductoCatalogoEstudio["margen"];
+export type AltaProductoCatalogo = NonNullable<paths["/catalogo-estudio/productos"]["post"]["requestBody"]>["content"]["application/json"];
+export type EdicionProductoCatalogo = NonNullable<
+  paths["/catalogo-estudio/productos/{id}"]["patch"]["requestBody"]
+>["content"]["application/json"];
+export type VentasCatalogoEstudio = Esquemas["VentasCatalogoEstudio"];
+export type VentaCatalogoDeLista = VentasCatalogoEstudio["ventas"][number];
+export type VentaCatalogoEstudio = Esquemas["VentaCatalogoEstudio"];
+export type VentaCatalogoCliente = Esquemas["VentaCatalogoCliente"];
+export type EstadoVenta = VentaCatalogoDeLista["estado"];
+export type PagoVentaCatalogo = Esquemas["PagoVentaCatalogo"];
+export type PagoVenta = PagoVentaCatalogo["pago"];
+export type EstadoPagoVenta = PagoVenta["estado"];
+export type MedioPagoVenta = PagoVenta["medio"];
+export type PagoVentaParaRevisar = Esquemas["PagosVentaCatalogo"][number];
+export type AltaPagoVenta = NonNullable<paths["/catalogo-estudio/ventas/{id}/pagos"]["post"]["requestBody"]>["content"]["application/json"];
+export type AltaPagoManualVenta = NonNullable<
+  paths["/catalogo-estudio/ventas/{id}/pagos-manuales"]["post"]["requestBody"]
+>["content"]["application/json"];
+export type ValidacionPagoVenta = NonNullable<
+  paths["/catalogo-estudio/pagos/{id}/validar"]["post"]["requestBody"]
+>["content"]["application/json"];
+
+// Spec 013: selecciones de terminaciones, visitas de compras y lista de compras.
+export type TerminacionesObra = Esquemas["TerminacionesObra"];
+export type SeleccionArquitecta = Esquemas["SeleccionArquitecta"];
+export type SeleccionCliente = Esquemas["SeleccionCliente"];
+export type SeleccionDisenador = Esquemas["SeleccionDisenador"];
+export type Seleccion = SeleccionArquitecta | SeleccionCliente | SeleccionDisenador;
+export type OpcionSeleccionArquitecta = SeleccionArquitecta["opciones"][number];
+export type OpcionSeleccionCliente = SeleccionCliente["opciones"][number];
+export type OpcionSeleccion = SeleccionDisenador["opciones"][number] & Partial<Omit<OpcionSeleccionArquitecta, keyof SeleccionDisenador["opciones"][number]>>;
+export type EstadoSeleccion = SeleccionArquitecta["estado"];
+export type EstadoCompraEleccion = NonNullable<SeleccionArquitecta["estadoCompra"]>;
+export type ViaCompraEleccion = NonNullable<SeleccionArquitecta["via"]>;
+export type PuedoSeleccion = SeleccionArquitecta["puedo"];
+export type VentaDeSeleccion = NonNullable<SeleccionArquitecta["venta"]>;
+export type ComentarioSeleccion = Esquemas["ComentarioSeleccion"];
+export type AltaSeleccion = NonNullable<paths["/obras/{obraId}/selecciones"]["post"]["requestBody"]>["content"]["application/json"];
+export type AltaOpcionSeleccion = AltaSeleccion["opciones"][number];
+export type CompraEleccion = NonNullable<paths["/selecciones/{id}/compra"]["post"]["requestBody"]>["content"]["application/json"];
+export type VisitaCompras = Esquemas["VisitaCompras"];
+export type VisitaComprasAgenda = Esquemas["VisitasComprasAgenda"][number];
+export type AltaVisitaCompras = NonNullable<paths["/obras/{obraId}/visitas-compras"]["post"]["requestBody"]>["content"]["application/json"];
+export type EdicionVisitaCompras = NonNullable<paths["/visitas-compras/{id}"]["patch"]["requestBody"]>["content"]["application/json"];
+export type ListaComprasObra = Esquemas["ListaComprasObra"];
+export type ItemListaCompras = ListaComprasObra["items"][number];
+export type OrigenListaCompras = ItemListaCompras["origen"];
+/** Selección con las claves comunes a los tres roles; lo demás (precios, venta, comentarios) puede faltar (Diseñador). */
+export type SeleccionVista = Omit<SeleccionDisenador, "opciones"> &
+  Partial<Pick<SeleccionArquitecta, "via" | "venta" | "comentarios">> & { opciones: OpcionSeleccion[] };
+
+// Spec 014: proveedores del estudio y encargos a terceros.
+export type ProveedorEstudio = Esquemas["ProveedorEstudio"];
+export type EstadoProveedor = ProveedorEstudio["estado"];
+export type AltaProveedor = NonNullable<paths["/proveedores"]["post"]["requestBody"]>["content"]["application/json"];
+export type EdicionProveedor = NonNullable<paths["/proveedores/{id}"]["patch"]["requestBody"]>["content"]["application/json"];
+/** Arquitecta: con costo y margen. */
+export type EncargoArquitecta = Esquemas["EncargoEstudio"];
+/** Administración: sin costo ni margen. */
+export type EncargoAdministracion = Esquemas["EncargoAdministracion"];
+/** La vista del estudio: la Arquitecta o Administración (`margen` solo en la primera). */
+export type EncargoEstudio = EncargoArquitecta | (EncargoAdministracion & { margen?: undefined });
+export type EncargoCliente = Esquemas["EncargoCliente"];
+export type EncargoDisenador = Esquemas["EncargoDisenador"];
+export type EncargoSegunRol = Esquemas["EncargoSegunRol"];
+export type EncargosDeObra = Esquemas["EncargosDeObra"];
+export type EstadoEncargo = EncargoEstudio["estado"];
+export type PuedoEncargo = EncargoEstudio["puedo"];
+export type CuotaEncargo = EncargoEstudio["cuotas"][number];
+export type PartidaEncargo = EncargoEstudio["partidas"][number];
+export type InstalacionEncargo = EncargoEstudio["instalaciones"][number];
+export type OrigenInstalacion = InstalacionEncargo["origen"];
+export type CambioEncargo = EncargoEstudio["historial"][number];
+export type MontoPorMoneda = EncargoEstudio["pagado"][number];
+export type MargenEncargo = EncargoArquitecta["margen"];
+export type DocumentoEncargo = Esquemas["DocumentoEncargo"];
+export type TipoDocumentoEncargo = DocumentoEncargo["tipo"];
+export type PagoProveedorEncargo = Esquemas["PagoProveedorEncargo"];
+export type EstadoPagoProveedor = PagoProveedorEncargo["estado"];
+export type MedioPagoProveedor = PagoProveedorEncargo["medio"];
+export type PagoProveedorConResumen = Esquemas["PagoProveedorConResumen"];
+export type PlanosEncargoTarea = Esquemas["PlanosEncargoTarea"];
+export type ReprogramacionEntrega = NonNullable<paths["/encargos/{id}/entrega"]["patch"]["requestBody"]>["content"]["application/json"];
+export type RecepcionEncargo = NonNullable<paths["/encargos/{id}/recibir"]["post"]["requestBody"]>["content"]["application/json"];
+export type InstalacionesEncargo = NonNullable<paths["/encargos/{id}/instalaciones"]["put"]["requestBody"]>["content"]["application/json"];
+export type AltaDocumentoEncargo = NonNullable<paths["/encargos/{id}/documentos"]["post"]["requestBody"]>["content"]["application/json"];
+export type AltaPagoProveedor = NonNullable<paths["/encargos/{id}/pagos-proveedor"]["post"]["requestBody"]>["content"]["application/json"];
+export type AnulacionPagoProveedor = NonNullable<paths["/pagos-proveedor/{id}/anular"]["post"]["requestBody"]>["content"]["application/json"];
+export type EntregaEncargoGantt = Esquemas["Cronograma"]["entregasEncargo"][number];
+export type EntregaEncargoSemana = Esquemas["SemanaObras"]["entregasEncargo"][number];
+
+// Spec 015: incidencias (estudio y contratista) y reclamos del cliente.
+export type IncidenciaResumen = Esquemas["IncidenciaResumen"];
+export type IncidenciaArquitecta = Esquemas["IncidenciaArquitecta"];
+/** Responsable o quien la abrió (contratista o Administración). */
+export type IncidenciaInterna = Esquemas["IncidenciaInterna"];
+export type IncidenciaSegunRol = Esquemas["IncidenciaSegunRol"];
+export type IncidenciasDeObra = Esquemas["IncidenciasDeObra"];
+export type BandejaIncidencias = Esquemas["BandejaIncidencias"];
+export type ResponsableIncidencia = Esquemas["ResponsablesIncidencia"][number];
+export type ReclamoCliente = Esquemas["ReclamoCliente"];
+export type ReclamosDeObra = Esquemas["ReclamosDeObra"];
+export type AdicionalIncidencia = Esquemas["AdicionalIncidencia"];
+export type TipoIncidencia = IncidenciaResumen["tipo"];
+export type CriticidadIncidencia = IncidenciaResumen["criticidad"];
+export type EstadoIncidencia = IncidenciaResumen["estado"];
+export type FotoIncidencia = IncidenciaArquitecta["fotos"][number];
+export type EventoIncidencia = IncidenciaArquitecta["historial"][number];
+export type AccionIncidencia = EventoIncidencia["accion"];
+export type PuedoIncidencia = IncidenciaArquitecta["puedo"];
+export type AltaIncidencia = NonNullable<paths["/obras/{obraId}/incidencias"]["post"]["requestBody"]>["content"]["application/json"];
+export type AltaReclamo = NonNullable<paths["/obras/{obraId}/reclamos"]["post"]["requestBody"]>["content"]["application/json"];
+export type EdicionIncidencia = NonNullable<paths["/incidencias/{id}"]["patch"]["requestBody"]>["content"]["application/json"];
+export type AsignacionIncidencia = NonNullable<paths["/incidencias/{id}/asignar"]["post"]["requestBody"]>["content"]["application/json"];
+export type ResolucionIncidencia = NonNullable<paths["/incidencias/{id}/resolver"]["post"]["requestBody"]>["content"]["application/json"];
+export type CierreIncidencia = NonNullable<paths["/incidencias/{id}/cerrar"]["post"]["requestBody"]>["content"]["application/json"];
+export type ReaperturaIncidencia = NonNullable<paths["/incidencias/{id}/reabrir"]["post"]["requestBody"]>["content"]["application/json"];

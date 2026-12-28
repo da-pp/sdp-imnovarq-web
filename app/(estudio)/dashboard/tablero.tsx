@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useCallback } from "react";
+import { BloqueCajaChica } from "@/components/caja-chica/bloque-tablero";
+import { BloqueMateriales } from "@/components/materiales/bloque-tablero";
 import { Aviso } from "@/components/ui/aviso";
 import { pedir } from "@/lib/api/errores";
 import type { DashboardObras, EstadoObra } from "@/lib/api/tipos";
@@ -91,9 +93,18 @@ export function Tablero() {
             <dt>Avance promedio</dt>
             <dd className="text-right">{datos.avancePromedioPct === null ? "Sin datos todavía" : `${datos.avancePromedioPct}%`}</dd>
             <dt>Incidencias abiertas</dt>
-            <dd className="text-right">{datos.incidenciasAbiertas ?? "Sin datos todavía"}</dd>
+            <dd className="text-right">
+              {/* 015 H14: el contador lleva a la bandeja de pendientes. */}
+              <Link href="/incidencias" className="underline underline-offset-4" data-testid="incidencias-abiertas">
+                {datos.incidenciasAbiertas}
+              </Link>
+            </dd>
           </dl>
         </section>
+
+        <BloqueMateriales />
+
+        <BloqueCajaChica />
       </div>
     </div>
   );

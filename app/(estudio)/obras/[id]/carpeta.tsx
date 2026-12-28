@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 import { Diseno } from "@/components/diseno/diseno";
+import { MaterialesObra } from "@/components/materiales/materiales-obra";
 import { HistorialEstados } from "@/components/obras/historial-estados";
 import { HitosDeCobro } from "@/components/obras/hitos-cobro";
 import { GaleriaObra } from "@/components/obras/galeria";
@@ -37,6 +38,25 @@ export function Carpeta() {
   const { obra, pestanas, resumen } = datos;
   const pestana: Pestana = pedida && pestanas.includes(pedida) ? pedida : "RESUMEN";
   const esArquitecta = usuario?.perfil === "ARQUITECTA";
+  // Spec 012 (H15): la cuenta del cliente es una página aparte, enlazada desde el resumen y Pagos.
+  const veGastosCliente = esArquitecta || usuario?.perfil === "ADMINISTRACION";
+  const enlaceGastos = (
+    <Link href={`/obras/${id}/gastos`} className="underline underline-offset-4">
+      Gastos del cliente
+    </Link>
+  );
+  // Spec 013 (H19): las terminaciones son una página aparte, enlazada desde el resumen (Arquitecta) y Diseño (Diseñador).
+  const enlaceTerminaciones = (
+    <Link href={`/obras/${id}/terminaciones`} className="underline underline-offset-4">
+      Terminaciones
+    </Link>
+  );
+  // Spec 014 (H17): los encargos a terceros son una página aparte, enlazada desde el resumen (Arquitecta y Administración) y Diseño (Diseñador).
+  const enlaceEncargos = (
+    <Link href={`/obras/${id}/encargos`} className="underline underline-offset-4">
+      Encargos a terceros
+    </Link>
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -113,6 +133,9 @@ export function Carpeta() {
                   Ficha técnica
                 </Link>
               </li>
+              {veGastosCliente ? <li>{enlaceGastos}</li> : null}
+              {esArquitecta ? <li>{enlaceTerminaciones}</li> : null}
+              {veGastosCliente ? <li>{enlaceEncargos}</li> : null}
               {resumen.pendientes.checklist !== null ? (
                 <li>
                   <Link href={`/obras/${id}/checklist`} className="underline underline-offset-4">
@@ -144,7 +167,13 @@ export function Carpeta() {
           {esArquitecta || usuario?.perfil === "ADMINISTRACION" ? <HitosDeCobro obraId={obra.id} /> : null}
         </div>
       ) : pestana === "DISENO" && (esArquitecta || usuario?.perfil === "DISENADOR") ? (
-        <Diseno obraId={obra.id} clienteId={obra.clienteId} />
+        <div className="flex flex-col gap-6">
+          <p className="flex flex-wrap gap-4">
+            {enlaceTerminaciones}
+            {enlaceEncargos}
+          </p>
+          <Diseno obraId={obra.id} clienteId={obra.clienteId} />
+        </div>
       ) : pestana === "FOTOS" && (esArquitecta || usuario?.perfil === "DISENADOR") ? (
         <GaleriaObra obraId={obra.id} />
       ) : pestana === "TAREAS" && esArquitecta ? (
@@ -153,12 +182,26 @@ export function Carpeta() {
             Ver y revisar las tareas de la obra
           </Link>
         </p>
-      ) : pestana === "PAGOS" && obra.presupuestoId && esArquitecta ? (
+      ) : pestana === "PAGOS" && veGastosCliente ? (
+        <ul className="flex flex-col gap-3">
+          {obra.presupuestoId && esArquitecta ? (
+            <li>
+              <Link href={`/presupuestos/${obra.presupuestoId}/pagos`} className="underline underline-offset-4">
+                Ver el plan de pagos de la obra
+              </Link>
+            </li>
+          ) : null}
+          <li>{enlaceGastos}</li>
+        </ul>
+      ) : pestana === "INCIDENCIAS" && ["ARQUITECTA", "ADMINISTRACION", "CONTRATISTA"].includes(usuario?.perfil ?? "") ? (
+        // Spec 015 (H19): las incidencias son una página aparte, enlazada desde esta pestaña.
         <p>
-          <Link href={`/presupuestos/${obra.presupuestoId}/pagos`} className="underline underline-offset-4">
-            Ver el plan de pagos de la obra
+          <Link href={`/obras/${id}/incidencias`} className="underline underline-offset-4">
+            Ver las incidencias de la obra
           </Link>
         </p>
+      ) : pestana === "MATERIALES" && ["ARQUITECTA", "ADMINISTRACION", "CONTRATISTA"].includes(usuario?.perfil ?? "") ? (
+        <MaterialesObra obraId={obra.id} />
       ) : (
         <EstadoVacio titulo={NOMBRE_PESTANA[pestana]} pista="Esta sección todavía no está disponible." />
       )}

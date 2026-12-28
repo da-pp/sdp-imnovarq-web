@@ -25,7 +25,7 @@ const CRITERIOS: { clave: Criterio; texto: string }[] = [
 
 const fecha = (iso: string) => diaParaMostrar(iso.slice(0, 10));
 
-/** RF-6 a RF-9: revisar la entrega, aprobar o pedir correcciones, desbloquear e historial. */
+/** RF-6 a RF-9: revisar la entrega, aprobar o pedir correcciones e historial. El bloqueo es de una incidencia (015 regla 4). */
 export function RevisionTarea() {
   const { api } = useSesion();
   const { id: obraId, tareaId } = useParams<{ id: string; tareaId: string }>();
@@ -80,16 +80,7 @@ export function RevisionTarea() {
           alError={(texto) => setAviso({ tipo: "error", texto })}
         />
       ) : null}
-      {t.estado === "BLOQUEADA" ? (
-        <Desbloquear
-          tarea={t}
-          alListo={async () => {
-            setAviso({ tipo: "exito", texto: "Tarea desbloqueada: vuelve a En curso." });
-            await recargar();
-          }}
-          alError={(texto) => setAviso({ tipo: "error", texto })}
-        />
-      ) : null}
+      {t.estado === "BLOQUEADA" ? <Bloqueo obraId={obraId} tarea={t} /> : null}
       {reasignable(t.estado) ? (
         <p className="text-sm">
           Para cambiar de contratista,{" "}
@@ -309,11 +300,8 @@ function Imagen({ tareaId, foto, miniatura = false }: { tareaId: string; foto: F
   );
 }
 
-/** CA-8.3: desbloquear, con comentario opcional para el contratista. */
-function Desbloquear({ tarea, alListo, alError }: { tarea: DetalleTarea; alListo: () => Promise<void>; alError: (t: string) => void }) {
-  const { api } = useSesion();
-  const [comentario, setComentario] = useState("");
-  const [enviando, setEnviando] = useState(false);
+/** 015 RF-4: la tarea queda frenada por una incidencia de bloqueo; se destraba al resolverla. */
+function Bloqueo({ obraId, tarea }: { obraId: string; tarea: DetalleTarea }) {
   return (
     <section aria-label="Bloqueo" className="flex flex-col gap-2 border p-4">
       <h2 className="etiqueta">Bloqueada</h2>
@@ -322,29 +310,12 @@ function Desbloquear({ tarea, alListo, alError }: { tarea: DetalleTarea; alListo
           Desde el {fecha(tarea.bloqueo.desde)}: {tarea.bloqueo.motivo}
         </p>
       ) : null}
-      <AreaTexto etiqueta="Comentario (opcional)" value={comentario} onChange={(e) => setComentario(e.target.value)} />
-      <Boton
-        className="self-start"
-        cargando={enviando}
-        onClick={async () => {
-          setEnviando(true);
-          try {
-            await pedir(
-              api.POST("/tareas/{id}/desbloquear", {
-                params: { path: { id: tarea.id } },
-                body: { version: tarea.version, ...(comentario.trim() ? { comentario: comentario.trim() } : {}) },
-              }),
-            );
-            await alListo();
-          } catch (e) {
-            alError(mensajeDeError(e));
-          } finally {
-            setEnviando(false);
-          }
-        }}
-      >
-        Desbloquear
-      </Boton>
+      <p className="text-sm text-tinta/70">Se destraba cuando la incidencia queda resuelta.</p>
+      {tarea.bloqueo?.incidenciaId ? (
+        <Link href={`/obras/${obraId}/incidencias/${tarea.bloqueo.incidenciaId}`} className="self-start underline underline-offset-4">
+          Ver la incidencia
+        </Link>
+      ) : null}
     </section>
   );
 }

@@ -30,6 +30,41 @@ export const PERFILES_MI_AGENDA: readonly Perfil[] = ["CONTRATISTA"];
 export const PERFILES_MIS_TAREAS: readonly Perfil[] = ["CONTRATISTA"];
 /** Spec 007 (CA-6.2): tareas aprobadas a pagar (pagos-contratistas LEER). */
 export const PERFILES_A_PAGAR: readonly Perfil[] = ["ADMINISTRACION", "ARQUITECTA"];
+/** 009 CA-3.5: compras de materiales en lectura. */
+export const PERFILES_COMPRAS: readonly Perfil[] = ["ADMINISTRACION", "ARQUITECTA"];
+/** Spec 010: legajos (la Arquitecta en lectura, sin datos sensibles), mi legajo y mi credencial. */
+export const PERFILES_LEGAJOS: readonly Perfil[] = ["ADMINISTRACION", "ARQUITECTA"];
+export const PERFILES_MI_LEGAJO: readonly Perfil[] = ["CONTRATISTA", "DISENADOR"];
+export const PERFILES_MI_CREDENCIAL: readonly Perfil[] = ["CONTRATISTA"];
+/** Spec 010: historial de pagos y anticipos (la Arquitecta en lectura) y los cobros del contratista. */
+export const PERFILES_PAGOS_CONTRATISTAS: readonly Perfil[] = ["ADMINISTRACION", "ARQUITECTA"];
+export const PERFILES_MIS_COBROS: readonly Perfil[] = ["CONTRATISTA"];
+/** Spec 011: caja chica. El Diseñador ve solo el fondo del que es responsable (lo decide la API). */
+export const PERFILES_CAJA_CHICA: readonly Perfil[] = ["ARQUITECTA", "ADMINISTRACION", "DISENADOR"];
+/** Quién asigna fondos y ve "Por reintegrar" en la lista (plan 011 §6.8); en la rendición manda `puedo`. */
+export const gestionaCajaChica = (perfil: Perfil) => perfil === "ADMINISTRACION";
+
+/** Spec 012: la cuenta del cliente de cada obra en el estudio (H6: carga la Arquitecta, valida Administración; manda `puedo`). */
+export const PERFILES_GASTOS_CLIENTE: readonly Perfil[] = ["ARQUITECTA", "ADMINISTRACION"];
+
+/** Spec 013: el catálogo del estudio (productos con costo y margen), distinto del catálogo de trabajos de la 003. */
+export const PERFILES_CATALOGO_ESTUDIO: readonly Perfil[] = ["ARQUITECTA"];
+/** Spec 013: terminaciones de la obra en el estudio; el Diseñador, en lectura y sin precios (CA-2.5; manda `puedo`). */
+export const PERFILES_TERMINACIONES: readonly Perfil[] = ["ARQUITECTA", "DISENADOR"];
+
+/** Spec 014: proveedores del estudio (CA-6.1) y encargos de la obra (el Diseñador, en lectura y sin montos; manda `puedo`). */
+export const PERFILES_PROVEEDORES: readonly Perfil[] = ["ARQUITECTA", "ADMINISTRACION"];
+export const PERFILES_ENCARGOS: readonly Perfil[] = ["ARQUITECTA", "ADMINISTRACION", "DISENADOR"];
+
+/**
+ * Spec 015: la bandeja /incidencias y las incidencias de la obra (la Arquitecta
+ * todas; Administración y el contratista las suyas, lo filtra la API). El
+ * cliente y sus contactos van por /mi-obra/reclamos (PERFILES_PORTAL, H1).
+ */
+export const PERFILES_INCIDENCIAS: readonly Perfil[] = ["ARQUITECTA", "ADMINISTRACION", "CONTRATISTA"];
+
+/** Quién registra pagos y anticipos a contratistas (la Arquitecta solo lee, plan 010 §6.3). */
+export const registraPagosContratistas = (perfil: Perfil) => perfil === "ADMINISTRACION";
 
 export type CampoPerfil = "nombre" | "apellido" | "telefono" | "matricula";
 

@@ -1,13 +1,15 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
+import { abrirArchivo } from "@/components/cobros/abrir-archivo";
+import { SubirArchivo } from "@/components/legajos/archivo";
 import { Aviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
 import { AreaTexto, Campo } from "@/components/ui/campo";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { Seccion } from "@/components/ui/seccion";
-import { pedir } from "@/lib/api/errores";
-import type { Partida } from "@/lib/api/tipos";
+import { mensajeDeError, pedir } from "@/lib/api/errores";
+import type { Partida, Presupuesto } from "@/lib/api/tipos";
 import { nuevoId } from "@/lib/ids";
 import { aDecimalApi, montoParaMostrar } from "@/lib/presupuestos";
 import { fechaHora } from "@/lib/textos";
@@ -78,6 +80,7 @@ export function Partidas() {
                   {x.noIncluye.length ? <p className="text-tinta/60">No incluye: {x.noIncluye.join(" · ")}</p> : null}
                 </div>
               ) : null}
+              {p.tipo === "ENCARGO" ? <PlanoDePartida partida={x} alError={setError} /> : null}
             </li>
           ),
         )}
@@ -175,5 +178,49 @@ function FormularioPartida({
         ) : null}
       </div>
     </form>
+  );
+}
+
+/**
+ * 014 CA-4.1 (N-072): plano de referencia de la partida de un encargo, por tus
+ * (`partida-plano`). Se sube, reemplaza y quita en Borrador; se ve siempre.
+ */
+function PlanoDePartida({ partida, alError }: { partida: Presupuesto["partidas"][number]; alError: (e: string | null) => void }) {
+  const { api } = useSesion();
+  const { p, editable, recargar, ejecutar } = useEditor();
+  const ver = () =>
+    void abrirArchivo(() =>
+      api.GET("/presupuestos/{id}/partidas/{partidaId}/plano", { params: { path: { id: p.id, partidaId: partida.id } }, parseAs: "blob" }),
+    ).catch((e) => alError(mensajeDeError(e)));
+  const quitar = async () => {
+    if (!confirm(`¿Quitar el plano de «${partida.titulo}»?`)) return;
+    alError(await ejecutar(() => pedir(api.DELETE("/presupuestos/{id}/partidas/{partidaId}/plano", { params: { path: { id: p.id, partidaId: partida.id } } }))));
+  };
+  if (!partida.plano && !editable) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t pt-2 text-sm" data-testid="plano-partida">
+      {partida.plano ? (
+        <>
+          <span className="text-tinta/70">Plano: {partida.plano.nombre}</span>
+          <Boton variante="texto" onClick={ver} aria-label={`Ver el plano de ${partida.titulo}`}>
+            Ver
+          </Boton>
+          {editable ? (
+            <Boton variante="texto" onClick={() => void quitar()} aria-label={`Quitar el plano de ${partida.titulo}`}>
+              Quitar plano
+            </Boton>
+          ) : null}
+        </>
+      ) : (
+        <span className="text-tinta/60">Sin plano de referencia</span>
+      )}
+      {editable ? (
+        <SubirArchivo
+          etiqueta={partida.plano ? "Reemplazar plano" : "Subir plano"}
+          destino={{ entidad: "partida-plano", entidadId: partida.id }}
+          alSubir={() => void recargar()}
+        />
+      ) : null}
+    </div>
   );
 }

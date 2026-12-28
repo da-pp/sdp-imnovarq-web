@@ -95,3 +95,102 @@ export class ColaSubidas {
     this.avisar();
   }
 }
+
+// ─── Spec 009: archivos de materiales ────────────────────────────────────────
+
+/** Destinos de la 009: fotos de recepción, comprobantes y facturas de compras directas. */
+export type DestinoMateriales =
+  | { entidad: "entrega-foto"; entidadId: string }
+  | { entidad: "compra-comprobante"; entidadId: string }
+  | { entidad: "compra-directa-factura"; entidadId: string };
+
+/**
+ * Destinos de la 010 (plan §6.1 y §6.3): foto del legajo o de un ayudante y
+ * documentos (`entidadId` = legajo), y comprobantes de pagos y anticipos
+ * (`entidadId` = contratista).
+ */
+export type DestinoLegajos =
+  | { entidad: "legajo-foto"; entidadId: string }
+  | { entidad: "legajo-documento"; entidadId: string }
+  | { entidad: "pago-contratista-comprobante"; entidadId: string };
+
+/**
+ * Destinos de la 011 (plan §6.1 y §6.2), con `entidadId` = obra: recibo del
+ * gasto (foto o PDF, H4) y comprobante de entrega, ampliación o reintegro.
+ */
+export type DestinoCajaChica = { entidad: "caja-chica-recibo" | "caja-chica-comprobante"; entidadId: string };
+
+/**
+ * Destinos de la 012 (plan §6.2), con `entidadId` = obra: ticket del gasto
+ * (foto o PDF, H12) y comprobante del pago, depósito, pago manual o devolución.
+ */
+export type DestinoGastosCliente = { entidad: "gastos-cliente-ticket" | "gastos-cliente-comprobante"; entidadId: string };
+
+/**
+ * Destinos de la 013 (plan §6.2): foto de producto del catálogo (`entidadId` =
+ * producto) y foto de una opción libre y comprobante de una venta (`entidadId` =
+ * obra). Las dos fotos son solo imágenes.
+ */
+export type DestinoTerminaciones = {
+  entidad: "catalogo-producto-foto" | "terminaciones-opcion-foto" | "catalogo-venta-comprobante";
+  entidadId: string;
+};
+
+/**
+ * Destinos de la 014 (plan §6.2): plano de referencia de una partida del
+ * presupuesto ENCARGO (`entidadId` = partida) y documento y comprobante de pago
+ * al proveedor del encargo (`entidadId` = encargo). Los tres admiten PDF.
+ */
+export type DestinoEncargos = {
+  entidad: "partida-plano" | "encargo-documento" | "encargo-pago-proveedor";
+  entidadId: string;
+};
+
+/**
+ * Destinos de la 015 (plan §6.2, H3), con `entidadId` = obra: fotos de una
+ * incidencia (estudio y contratista) y de un reclamo (cliente y contacto
+ * Completo). Solo imágenes; se referencian después en el alta o la resolución.
+ */
+export type DestinoIncidencias = { entidad: "incidencia-foto" | "reclamo-foto"; entidadId: string };
+
+/** Destinos con el id del archivo generado en el cliente (009 a 015). */
+export type DestinoConId =
+  | DestinoMateriales
+  | DestinoLegajos
+  | DestinoCajaChica
+  | DestinoGastosCliente
+  | DestinoTerminaciones
+  | DestinoEncargos
+  | DestinoIncidencias;
+
+const SOLO_IMAGENES: readonly DestinoConId["entidad"][] = [
+  "entrega-foto",
+  "legajo-foto",
+  "catalogo-producto-foto",
+  "terminaciones-opcion-foto",
+  "incidencia-foto",
+  "reclamo-foto",
+];
+
+/** Entidades que solo admiten fotos (JPEG, PNG o WebP). */
+export const soloImagenes = (entidad: DestinoConId["entidad"]) => SOLO_IMAGENES.includes(entidad);
+
+/** Metadatos tus con el id generado en el cliente (idempotente). Sin ubicación. */
+export function metadatosMateriales(
+  m: DestinoConId & { archivoId: string; nombre: string; tipo: string },
+): Record<string, string> {
+  return {
+    entidad: m.entidad,
+    entidadId: m.entidadId,
+    archivoId: m.archivoId,
+    nombre: m.nombre,
+    tipo: m.tipo,
+    filetype: m.tipo,
+  };
+}
+
+/** Las fotos (recepción, legajo) son solo imágenes; comprobantes, facturas y documentos admiten PDF. */
+export function admitidoEn(entidad: DestinoConId["entidad"], tipo: string): boolean {
+  const imagen = ["image/jpeg", "image/png", "image/webp"].includes(tipo);
+  return soloImagenes(entidad) ? imagen : imagen || tipo === "application/pdf";
+}
