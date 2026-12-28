@@ -117,15 +117,18 @@ export function faltaParaRecibir(r: ReturnType<typeof armarRecepcion>): string |
   return null;
 }
 
-/** Quién puede marcar la recepción: la Arquitecta, el usuario que recibe, o el cliente si recibe él. */
+/**
+ * Quién puede marcar la recepción (CA-4.1): la Arquitecta; el contratista
+ * (la API solo le muestra las entregas de sus tareas o donde recibe); el
+ * cliente o su contacto si recibe el cliente o es su compra directa.
+ */
 export function puedeRecibir(
-  e: Pick<Entrega, "estado" | "recibe" | "receptorUsuarioId">,
+  e: Pick<Entrega, "estado" | "recibe" | "receptorUsuarioId" | "tipo">,
   yo: { perfil: string; id: string },
 ): boolean {
   if (e.estado !== "EN_TRANSITO") return false;
-  if (yo.perfil === "ARQUITECTA") return true;
-  if (yo.perfil === "CONTRATISTA") return e.receptorUsuarioId === yo.id;
-  if (yo.perfil === "CLIENTE" || yo.perfil === "CONTACTO") return e.recibe === "CLIENTE";
+  if (yo.perfil === "ARQUITECTA" || yo.perfil === "CONTRATISTA") return true;
+  if (yo.perfil === "CLIENTE" || yo.perfil === "CONTACTO") return e.recibe === "CLIENTE" || e.tipo === "DIRECTA";
   return false;
 }
 

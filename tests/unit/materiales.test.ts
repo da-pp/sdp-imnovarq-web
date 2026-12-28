@@ -66,12 +66,15 @@ describe("recepción (CA-4.1 a 4.3)", () => {
   });
 
   it("quién puede recibir", () => {
-    const e = { estado: "EN_TRANSITO" as const, recibe: "CONTRATISTA" as const, receptorUsuarioId: "c1" };
+    const e = { estado: "EN_TRANSITO" as const, recibe: "CONTRATISTA" as const, receptorUsuarioId: "c1", tipo: "COMPRA" as const };
     expect(puedeRecibir(e, { perfil: "ARQUITECTA", id: "a" })).toBe(true);
     expect(puedeRecibir(e, { perfil: "CONTRATISTA", id: "c1" })).toBe(true);
-    expect(puedeRecibir(e, { perfil: "CONTRATISTA", id: "c2" })).toBe(false);
+    // El contratista con tareas en la entrega también recibe (la API filtra cuáles ve).
+    expect(puedeRecibir(e, { perfil: "CONTRATISTA", id: "c2" })).toBe(true);
     expect(puedeRecibir(e, { perfil: "CLIENTE", id: "x" })).toBe(false);
     expect(puedeRecibir({ ...e, recibe: "CLIENTE" }, { perfil: "CONTACTO", id: "x" })).toBe(true);
+    expect(puedeRecibir({ ...e, recibe: "ENCARGADO", tipo: "DIRECTA" }, { perfil: "CLIENTE", id: "x" })).toBe(true);
+    expect(puedeRecibir(e, { perfil: "ADMINISTRACION", id: "x" })).toBe(false);
     expect(puedeRecibir({ ...e, estado: "RECIBIDO" }, { perfil: "ARQUITECTA", id: "a" })).toBe(false);
   });
 });
