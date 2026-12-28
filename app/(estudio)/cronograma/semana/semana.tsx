@@ -8,6 +8,7 @@ import { pedir } from "@/lib/api/errores";
 import type { Agenda, SemanaObras } from "@/lib/api/tipos";
 import { hoyIso } from "@/lib/cobros";
 import { diaCorto, diasDelRango, lunesDe, NOMBRE_TURNO, sumarDias } from "@/lib/cronograma";
+import { NOMBRE_ESTADO_ENTREGA, NOMBRE_RECEPTOR, textoFranja } from "@/lib/materiales";
 import { useSesion } from "@/lib/sesion/sesion";
 import { useCarga } from "@/lib/use-carga";
 
@@ -91,9 +92,16 @@ export function Semana() {
                     </span>
                   </p>
                 ))}
-                {entregas.map((e, i) => (
-                  <p key={i} className="border-l-2 border-dashed border-tinta pl-2 text-sm">
-                    Entrega · {e.obra ?? "Obra"}: {e.descripcion}
+                {entregas.map((e) => (
+                  <p key={e.entregaId} className="border-l-2 border-dashed border-tinta pl-2 text-sm">
+                    {textoFranja(e.desde, e.hasta) || "Entrega"} ·{" "}
+                    <Link href={`/obras/${e.obraId}?pestana=MATERIALES`} className="hover:underline">
+                      {e.obra ?? "Obra"}
+                    </Link>
+                    : {e.descripcion}
+                    <span className="block text-xs text-tinta/60">
+                      {NOMBRE_ESTADO_ENTREGA[e.estado]} · recibe {NOMBRE_RECEPTOR[e.recibe].toLowerCase()}
+                    </span>
                   </p>
                 ))}
               </li>

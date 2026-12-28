@@ -160,3 +160,16 @@ export type MensajeMarcador = Esquemas["MensajeMarcador"];
 export type AmbienteDiseno = Esquemas["AmbienteDiseno"];
 export type EstadoVersionDiseno = VersionDiseno["estado"];
 export type EstadoObservacion = MarcadorDiseno["estado"];
+
+// Spec 009: materiales y entregas.
+export type PedidoMaterial = Esquemas["PedidoMaterial"];
+export type EstadoPedidoMaterial = PedidoMaterial["estado"];
+export type SugerenciaMaterial = Esquemas["SugerenciasMaterial"][number];
+export type PendientesMateriales = Esquemas["PendientesMateriales"][number];
+export type MaterialesDeObraApi = Esquemas["MaterialesDeObra"];
+export type EntregaMaterialApi = Esquemas["EntregaMaterial"];
+export type EstadoEntrega = EntregaMaterialApi["estado"];
+export type ReceptorEntrega = EntregaMaterialApi["recibe"];
+export type CompraMaterial = Esquemas["ComprasMaterial"][number];
+export type CompraConEntrega = Esquemas["CompraMaterialConEntrega"];
+export type ContactoEntrega = Esquemas["ContactosEntrega"][number];

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 import { Diseno } from "@/components/diseno/diseno";
+import { MaterialesObra } from "@/components/materiales/materiales-obra";
 import { HistorialEstados } from "@/components/obras/historial-estados";
 import { HitosDeCobro } from "@/components/obras/hitos-cobro";
 import { GaleriaObra } from "@/components/obras/galeria";
@@ -159,6 +160,8 @@ export function Carpeta() {
             Ver el plan de pagos de la obra
           </Link>
         </p>
+      ) : pestana === "MATERIALES" && ["ARQUITECTA", "ADMINISTRACION", "CONTRATISTA"].includes(usuario?.perfil ?? "") ? (
+        <MaterialesObra obraId={obra.id} />
       ) : (
         <EstadoVacio titulo={NOMBRE_PESTANA[pestana]} pista="Esta sección todavía no está disponible." />
       )}

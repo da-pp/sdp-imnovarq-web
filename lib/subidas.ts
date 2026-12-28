@@ -95,3 +95,31 @@ export class ColaSubidas {
     this.avisar();
   }
 }
+
+// ─── Spec 009: archivos de materiales ────────────────────────────────────────
+
+/** Destinos de la 009: fotos de recepción, comprobantes y facturas de compras directas. */
+export type DestinoMateriales =
+  | { entidad: "entrega-foto"; entidadId: string }
+  | { entidad: "compra-comprobante"; entidadId: string }
+  | { entidad: "compra-directa-factura"; entidadId: string };
+
+/** Metadatos tus con el id generado en el cliente (idempotente). Sin ubicación. */
+export function metadatosMateriales(
+  m: DestinoMateriales & { archivoId: string; nombre: string; tipo: string },
+): Record<string, string> {
+  return {
+    entidad: m.entidad,
+    entidadId: m.entidadId,
+    archivoId: m.archivoId,
+    nombre: m.nombre,
+    tipo: m.tipo,
+    filetype: m.tipo,
+  };
+}
+
+/** Las fotos de recepción son solo imágenes; comprobantes y facturas admiten PDF. */
+export function admitidoEn(entidad: DestinoMateriales["entidad"], tipo: string): boolean {
+  const imagen = ["image/jpeg", "image/png", "image/webp"].includes(tipo);
+  return entidad === "entrega-foto" ? imagen : imagen || tipo === "application/pdf";
+}
