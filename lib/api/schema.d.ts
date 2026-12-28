@@ -6866,6 +6866,8 @@ export interface components {
             /** @enum {string} */
             estado: "PEDIDO" | "APROBADO" | "RECHAZADO" | "COMPRADO" | "ENTREGADO";
             motivoRechazo: string | null;
+            /** Format: uuid */
+            cargadoPor: string;
             version: number;
         };
         PedidosMaterial: components["schemas"]["PedidoMaterial"][];
