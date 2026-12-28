@@ -84,6 +84,14 @@ const MENSAJES: Record<string, string> = {
   // Spec 005
   OBRA_MODIFICADA: "Alguien cambió la obra mientras la mirabas. Recargá y volvé a intentar.",
   CONDICIONES_INICIO_INCUMPLIDAS: "Todavía faltan condiciones para iniciar la obra.",
+  // Spec 009
+  MATERIALES_NO_ENTREGADOS: "Faltan materiales: la tarea se inicia cuando llegue lo pedido.",
+  PEDIDO_MODIFICADO: "Alguien cambió este pedido mientras lo mirabas. Recargá y volvé a intentar.",
+  ENTREGA_MODIFICADA: "Alguien cambió esta entrega mientras la mirabas. Recargá y volvé a intentar.",
+  PEDIDOS_DE_OTRA_OBRA: "Una compra es de una sola obra.",
+  FRANJA_FUERA_DE_REGLAMENTO: "La franja queda fuera de los horarios permitidos de la obra: contá el motivo.",
+  COMPROBANTE_INVALIDO: "El comprobante no corresponde a esta obra.",
+  FOTO_REQUERIDA: "Sacá al menos una foto de lo que llegó.",
 };
 
 export function mensajeDeError(e: unknown): string {
