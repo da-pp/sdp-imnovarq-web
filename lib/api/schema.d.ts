@@ -4376,6 +4376,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/legajos/gremios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Gremios para el legajo: id y nombre de los rubros del catálogo, para Administración y la Arquitecta (N-041)
+         * @description Requiere el permiso `legajos` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["LegajosController_gremios"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/legajos/{id}": {
         parameters: {
             query?: never;
@@ -7752,6 +7772,11 @@ export interface components {
             calificacion: string | null;
         };
         Legajo: components["schemas"]["LegajoCompleto"] | components["schemas"]["LegajoParaArquitecta"];
+        GremiosLegajo: {
+            /** Format: uuid */
+            id: string;
+            nombre: string;
+        }[];
         ResumenesLegajo: {
             /** Format: uuid */
             id: string;
@@ -29529,6 +29554,62 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    LegajosController_gremios: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GremiosLegajo"];
                 };
             };
             /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */

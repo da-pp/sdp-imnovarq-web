@@ -13,7 +13,7 @@ import { SeccionFiscal, SeccionGremios, SeccionHistorial, SeccionIdentidad } fro
 import { SeccionDocumentos } from "@/components/legajos/documentos";
 import { Aviso } from "@/components/ui/aviso";
 import { pedir } from "@/lib/api/errores";
-import type { Legajo, LegajoCompleto, ResumenLegajo, Rubro } from "@/lib/api/tipos";
+import type { Legajo, LegajoCompleto } from "@/lib/api/tipos";
 import { editaLegajos, esLegajoCompleto, textoFaltantes, textoHabilitacion } from "@/lib/legajos";
 import { useSesion } from "@/lib/sesion/sesion";
 import { NOMBRE_PERFIL } from "@/lib/textos";
@@ -26,15 +26,12 @@ export function FichaLegajo() {
   const cargar = useCallback(() => pedir<Legajo>(api.GET("/legajos/{id}", { params: { path: { id } } })), [api, id]);
   const { datos: l, setDatos, error, recargar } = useCarga(cargar);
 
-  // Gremios para elegir (H3: rubros del catálogo). Si el perfil no lee el
-  // catálogo, se ofrecen los gremios que ya usan los legajos.
-  const cargarGremios = useCallback(async (): Promise<{ id: string; nombre: string }[]> => {
-    if (!editable) return [];
-    const rubros = await api.GET("/rubros");
-    if (rubros.response.ok && rubros.data) return (rubros.data as Rubro[]).map((r) => ({ id: r.id, nombre: r.nombre }));
-    const todos = await pedir<ResumenLegajo[]>(api.GET("/legajos", { params: { query: { pendientes: "false", perfil: "CONTRATISTA" } } }));
-    return [...new Map(todos.flatMap((x) => x.gremios).map((g) => [g.id, g])).values()];
-  }, [api, editable]);
+  // Gremios para elegir (H3: rubros del catálogo), por GET /legajos/gremios
+  // para no abrir el catálogo a Administración (N-041).
+  const cargarGremios = useCallback(
+    async (): Promise<{ id: string; nombre: string }[]> => (editable ? pedir(api.GET("/legajos/gremios")) : []),
+    [api, editable],
+  );
   const { datos: gremios } = useCarga(cargarGremios);
 
   if (error) return <Aviso>{error}</Aviso>;
