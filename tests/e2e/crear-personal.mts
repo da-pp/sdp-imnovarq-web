@@ -114,6 +114,28 @@ async function legajoCompleto(usuarioId: string) {
   }
 }
 
+// Spec 010 (T031): contratista con el legajo a medio cargar (solo el seguro y
+// los antecedentes), para que Administración lo complete desde la web.
+async function legajoParcial(usuarioId: string) {
+  const legajo = await prisma.legajo.upsert({ where: { usuarioId }, create: { usuarioId }, update: {} });
+  for (const tipo of ["SEGURO_RC", "ANTECEDENTES"] as const) {
+    const doc = await prisma.archivo.create({
+      data: {
+        entidad: "legajo-documento",
+        entidadId: legajo.id,
+        storageKey: `pruebas-e2e/legajo-documento/${crypto.randomUUID()}`,
+        nombre: `${tipo}.pdf`,
+        mime: "application/pdf",
+        bytes: 10,
+        subidoPorId: usuarioId,
+      },
+    });
+    await prisma.documentoLegajo.create({
+      data: { legajoId: legajo.id, tipo, archivoId: doc.id, vencimiento: new Date("2099-12-31T00:00:00.000Z"), cargadoPor: usuarioId },
+    });
+  }
+}
+
 try {
   const otra = await prisma.usuario.findFirst({
     where: { perfil: "ARQUITECTA", estado: "ACTIVA", NOT: { email: EMAIL_ARQUITECTA } },
@@ -134,7 +156,12 @@ try {
   // Spec 008: Diseñador, para la pestaña Diseño. Spec 010: legajo vacío.
   const disenador = await cuenta(`disenador-e2e-${sufijo}@pruebas.innovarq`, "DISENADOR", `Diseñador ${sufijo}`);
   await prisma.legajo.upsert({ where: { usuarioId: disenador.id }, create: { usuarioId: disenador.id }, update: {} });
-  console.log(JSON.stringify({ arquitecta, administracion, contratista, disenador }));
+  const contratistaIncompleto = {
+    ...(await cuenta(`contratista-inc-e2e-${sufijo}@pruebas.innovarq`, "CONTRATISTA", `Incompleto ${sufijo}`)),
+    nombre: `Incompleto ${sufijo} E2E`,
+  };
+  await legajoParcial(contratistaIncompleto.id);
+  console.log(JSON.stringify({ arquitecta, administracion, contratista, disenador, contratistaIncompleto }));
 } finally {
   await prisma.$disconnect();
 }
