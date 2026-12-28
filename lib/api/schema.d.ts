@@ -3245,46 +3245,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/tareas/{id}/bloquear": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Bloquea la tarea en curso con motivo (contratista o Arquitecta); el cronograma se mueve (CA-8.3, CA-8.4)
-         * @description Requiere el permiso `tareas` · `EDITAR` de la matriz (RF-9).
-         */
-        post: operations["EjecucionController_bloquear"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/tareas/{id}/desbloquear": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Desbloquea la tarea; solo la Arquitecta (CA-8.3)
-         * @description Requiere el permiso `tareas` · `EDITAR` de la matriz (RF-9).
-         */
-        post: operations["EjecucionController_desbloquear"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/tareas/{id}/fotos": {
         parameters: {
             query?: never;
@@ -6403,6 +6363,278 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/obras/{obraId}/incidencias": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Incidencias de la obra con el filtro del rol: la Arquitecta todas, el contratista las que abrió o tiene asignadas, Administración las asignadas; por criticidad y fecha (RF-6, plan §6.1)
+         * @description Requiere el permiso `incidencias-internas` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["IncidenciasObraController_listar"];
+        put?: never;
+        /**
+         * La Arquitecta (cualquier tipo) o el contratista (sobre su tarea) abren una incidencia con fotos subidas por tus; nace Abierta y un bloqueo deja la tarea Bloqueada (RF-1, CA-4.1)
+         * @description Requiere el permiso `incidencias-internas` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["IncidenciasObraController_abrir"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/obras/{obraId}/incidencias/responsables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Candidatos a responsable: contratistas con tareas en la obra, Administración y la Arquitecta; solo la Arquitecta (CA-3.1)
+         * @description Requiere el permiso `incidencias-internas` · `EDITAR` de la matriz (RF-9).
+         */
+        get: operations["IncidenciasObraController_responsables"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/incidencias": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bandeja de incidencias de las obras del alcance; con pendientes=true es el panel de pendientes (CA-2.3, H14). Hasta 200
+         * @description Requiere el permiso `incidencias-internas` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["IncidenciasController_bandeja"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/incidencias/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Detalle por rol: la Arquitecta todo con sus acciones; el responsable o quien la abrió, sin visibilidad ni adicional (plan §6.6)
+         * @description Requiere el permiso `incidencias-internas` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["IncidenciasController_detalle"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * La Arquitecta ajusta la criticidad, la visibilidad para el cliente y los contactos externos con versión; evento EDITAR con antes y después (CA-1.5, CA-6.2, H16)
+         * @description Requiere el permiso `incidencias-internas` · `EDITAR` de la matriz (RF-9).
+         */
+        patch: operations["IncidenciasController_editar"];
+        trace?: never;
+    };
+    "/incidencias/{id}/fotos/{fotoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Una foto de apertura o de resolución de la incidencia, con el alcance del rol; Administración solo de las asignadas (H18)
+         * @description Requiere el permiso `incidencias-internas` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["IncidenciasController_foto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/incidencias/{id}/asignar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * La Arquitecta asigna o reasigna el responsable (contratista de la obra, Administración o ella misma): Abierta o En gestión → En gestión (CA-3.1, H8)
+         * @description Requiere el permiso `incidencias-internas` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["IncidenciasController_asignar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/incidencias/{id}/resolver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * El responsable la marca Resuelta con fotos y comentario; un bloqueo desbloquea la tarea si su bloqueo sigue abierto (CA-3.2, CA-4.2, H6)
+         * @description Requiere el permiso `incidencias-internas` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["IncidenciasController_resolver"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/incidencias/{id}/cerrar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * La Arquitecta cierra una incidencia Resuelta, con un comentario que puede ver el cliente (CA-3.3, H11)
+         * @description Requiere el permiso `incidencias-internas` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["IncidenciasController_cerrar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/incidencias/{id}/reabrir": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * La Arquitecta la reabre con motivo (Resuelta o Cerrada → En gestión, mismo responsable); un bloqueo vuelve a bloquear la tarea en curso o da 409 (CA-3.3, CA-4.3, H7)
+         * @description Requiere el permiso `incidencias-internas` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["IncidenciasController_reabrir"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/incidencias/{id}/adicional": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * La Arquitecta genera desde un problema técnico un presupuesto adicional de la obra en Borrador, con el objeto prellenado; uno solo por incidencia: la segunda vez devuelve el mismo (200) (CA-5.1, H15)
+         * @description Requiere el permiso `adicionales` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["IncidenciasController_adicional"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/obras/{obraId}/reclamos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Reclamos del lado del cliente e incidencias que la Arquitecta hizo visibles, con la vista reducida; solo el cliente y sus contactos (CA-6.1 a CA-6.5)
+         * @description Requiere el permiso `reclamos-cliente` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["ReclamosClienteController_listar"];
+        put?: never;
+        /**
+         * El titular o un contacto Completo hacen un reclamo con fotos (reclamo-foto); entra con criticidad Media y la Arquitecta la ajusta (CA-1.1, CA-1.3, CA-1.5)
+         * @description Requiere el permiso `reclamos-cliente` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["ReclamosClienteController_abrir"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reclamos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Un reclamo o una incidencia visible con la vista reducida: tipo, descripción, fotos, estado, fechas y comentarios visibles (CA-6.5)
+         * @description Requiere el permiso `reclamos-cliente` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["ReclamosClienteController_detalle"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reclamos/{id}/fotos/{fotoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Una foto de apertura o de resolución del reclamo o de la incidencia visible (CA-6.5)
+         * @description Requiere el permiso `reclamos-cliente` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["ReclamosClienteController_foto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/salud": {
         parameters: {
             query?: never;
@@ -6425,7 +6657,7 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /** @enum {string} */
-        CodigoError: "VALIDACION" | "SOLICITUD_INVALIDA" | "NO_AUTENTICADO" | "SIN_PERMISO" | "NO_ENCONTRADO" | "CONFLICTO" | "DEMASIADOS_INTENTOS" | "ERROR_INTERNO" | "CREDENCIALES_INVALIDAS" | "DOSFA_REQUERIDO" | "CODIGO_INVALIDO" | "CUENTA_INHABILITADA" | "SOPORTE_SOLO_LECTURA" | "CUENTA_BLOQUEADA" | "TOKEN_INVALIDO" | "EMAIL_DUPLICADO" | "CUENTA_EXISTENTE" | "ULTIMA_ARQUITECTA" | "CONTRATISTA_CON_TAREAS" | "TRANSICION_INVALIDA" | "PERMISO_NO_EDITABLE" | "METODO_INGRESO_UNICO" | "NOTIFICACION_OBLIGATORIA" | "CLIENTE_DUPLICADO" | "CLIENTE_NO_ACTIVO" | "CLIENTE_INACTIVO" | "CONTACTO_REQUERIDO" | "ID_EN_USO" | "RUBRO_DUPLICADO" | "ITEM_INACTIVO" | "PRESUPUESTO_NO_EDITABLE" | "PRESUPUESTO_MODIFICADO" | "VARIABLE_DESCONOCIDA" | "VARIABLES_SIN_VALOR" | "PLANTILLA_INCOMPATIBLE" | "RELEVAMIENTO_DE_OTRO_CLIENTE" | "TIPO_INCOMPATIBLE" | "SENA_REQUERIDA" | "PLAN_NO_SUMA_TOTAL" | "PRESUPUESTO_VACIO" | "PRESUPUESTO_VENCIDO" | "PRESUPUESTO_ANULADO" | "VERSION_REEMPLAZADA" | "VERSION_ANTERIOR_ACEPTADA" | "NO_SON_VERSIONES" | "TERMINOS_REQUERIDOS" | "SIN_PARTIDAS_ACEPTADAS" | "PARTIDA_VENCIDA" | "SESION_REQUERIDA" | "PERMISO_INSUFICIENTE" | "CUOTA_NO_HABILITADA" | "MONTO_INSUFICIENTE" | "CUOTA_PAGADA_NO_EDITABLE" | "RECIBO_ANULADO" | "CUOTA_MODIFICADA" | "COMPROBANTE_YA_REVISADO" | "ARCHIVO_INVALIDO" | "OBRA_MODIFICADA" | "CONDICIONES_INICIO_INCUMPLIDAS" | "CRONOGRAMA_MODIFICADO" | "CRONOGRAMA_YA_GENERADO" | "DEPENDENCIA_CIRCULAR" | "DEPENDENCIA_ENTRE_OBRAS" | "CONFLICTO_CONTRATISTA" | "TAREA_SIN_TURNOS" | "CUOTA_NO_VINCULABLE" | "HITO_YA_APROBADO" | "FERIADO_DUPLICADO" | "CONTRATISTA_NO_HABILITADO" | "REASIGNACION_REQUERIDA" | "TAREA_MODIFICADA" | "FOTO_REQUERIDA" | "DISENO_MODIFICADO" | "CHECKLIST_INCOMPLETO" | "AMBIENTE_CERRADO" | "VERSION_EN_CURSO" | "VERSION_SIN_ARCHIVOS" | "MATERIALES_NO_ENTREGADOS" | "PEDIDO_MODIFICADO" | "ENTREGA_MODIFICADA" | "PEDIDOS_DE_OTRA_OBRA" | "FRANJA_FUERA_DE_REGLAMENTO" | "COMPROBANTE_INVALIDO" | "CANTIDADES_NO_CUADRAN" | "LEGAJO_MODIFICADO" | "AYUDANTE_MODIFICADO" | "CAMBIO_CBU_PENDIENTE" | "TAREAS_DE_OTRO_CONTRATISTA" | "DESCUENTO_INVALIDO" | "COMPROBANTE_REQUERIDO" | "FONDO_EXISTENTE" | "FONDO_MODIFICADO" | "GASTO_MODIFICADO" | "RESPONSABLE_INVALIDO" | "GASTOS_DE_OTRO_FONDO" | "SALDO_NO_CERO" | "CUENTA_CLIENTE_SIN_CONFIGURAR" | "APROBACION_PREVIA_REQUERIDA" | "SOLICITUD_GASTO_INVALIDA" | "CUENTA_MODIFICADA" | "SOLICITUD_MODIFICADA" | "MOVIMIENTO_MODIFICADO" | "DEVOLUCION_SUPERA_SALDO" | "SELECCION_MODIFICADA" | "PRODUCTO_MODIFICADO" | "PAGO_VENTA_MODIFICADO" | "VISITA_MODIFICADA" | "OPCION_INVALIDA" | "PRODUCTO_INACTIVO" | "PAGO_VENTA_EN_CURSO" | "VENTA_CON_COBRO" | "PROVEEDOR_MODIFICADO" | "ENCARGO_MODIFICADO" | "PAGO_PROVEEDOR_MODIFICADO" | "PROVEEDOR_DUPLICADO" | "PROVEEDOR_EN_USO" | "PROVEEDOR_INACTIVO" | "ENCARGO_SIN_PROVEEDOR" | "INSTALACION_INVALIDA" | "INSTALACION_EN_OTRO_ENCARGO";
+        CodigoError: "VALIDACION" | "SOLICITUD_INVALIDA" | "NO_AUTENTICADO" | "SIN_PERMISO" | "NO_ENCONTRADO" | "CONFLICTO" | "DEMASIADOS_INTENTOS" | "ERROR_INTERNO" | "CREDENCIALES_INVALIDAS" | "DOSFA_REQUERIDO" | "CODIGO_INVALIDO" | "CUENTA_INHABILITADA" | "SOPORTE_SOLO_LECTURA" | "CUENTA_BLOQUEADA" | "TOKEN_INVALIDO" | "EMAIL_DUPLICADO" | "CUENTA_EXISTENTE" | "ULTIMA_ARQUITECTA" | "CONTRATISTA_CON_TAREAS" | "TRANSICION_INVALIDA" | "PERMISO_NO_EDITABLE" | "METODO_INGRESO_UNICO" | "NOTIFICACION_OBLIGATORIA" | "CLIENTE_DUPLICADO" | "CLIENTE_NO_ACTIVO" | "CLIENTE_INACTIVO" | "CONTACTO_REQUERIDO" | "ID_EN_USO" | "RUBRO_DUPLICADO" | "ITEM_INACTIVO" | "PRESUPUESTO_NO_EDITABLE" | "PRESUPUESTO_MODIFICADO" | "VARIABLE_DESCONOCIDA" | "VARIABLES_SIN_VALOR" | "PLANTILLA_INCOMPATIBLE" | "RELEVAMIENTO_DE_OTRO_CLIENTE" | "TIPO_INCOMPATIBLE" | "SENA_REQUERIDA" | "PLAN_NO_SUMA_TOTAL" | "PRESUPUESTO_VACIO" | "PRESUPUESTO_VENCIDO" | "PRESUPUESTO_ANULADO" | "VERSION_REEMPLAZADA" | "VERSION_ANTERIOR_ACEPTADA" | "NO_SON_VERSIONES" | "TERMINOS_REQUERIDOS" | "SIN_PARTIDAS_ACEPTADAS" | "PARTIDA_VENCIDA" | "SESION_REQUERIDA" | "PERMISO_INSUFICIENTE" | "CUOTA_NO_HABILITADA" | "MONTO_INSUFICIENTE" | "CUOTA_PAGADA_NO_EDITABLE" | "RECIBO_ANULADO" | "CUOTA_MODIFICADA" | "COMPROBANTE_YA_REVISADO" | "ARCHIVO_INVALIDO" | "OBRA_MODIFICADA" | "CONDICIONES_INICIO_INCUMPLIDAS" | "CRONOGRAMA_MODIFICADO" | "CRONOGRAMA_YA_GENERADO" | "DEPENDENCIA_CIRCULAR" | "DEPENDENCIA_ENTRE_OBRAS" | "CONFLICTO_CONTRATISTA" | "TAREA_SIN_TURNOS" | "CUOTA_NO_VINCULABLE" | "HITO_YA_APROBADO" | "FERIADO_DUPLICADO" | "CONTRATISTA_NO_HABILITADO" | "REASIGNACION_REQUERIDA" | "TAREA_MODIFICADA" | "FOTO_REQUERIDA" | "DISENO_MODIFICADO" | "CHECKLIST_INCOMPLETO" | "AMBIENTE_CERRADO" | "VERSION_EN_CURSO" | "VERSION_SIN_ARCHIVOS" | "MATERIALES_NO_ENTREGADOS" | "PEDIDO_MODIFICADO" | "ENTREGA_MODIFICADA" | "PEDIDOS_DE_OTRA_OBRA" | "FRANJA_FUERA_DE_REGLAMENTO" | "COMPROBANTE_INVALIDO" | "CANTIDADES_NO_CUADRAN" | "LEGAJO_MODIFICADO" | "AYUDANTE_MODIFICADO" | "CAMBIO_CBU_PENDIENTE" | "TAREAS_DE_OTRO_CONTRATISTA" | "DESCUENTO_INVALIDO" | "COMPROBANTE_REQUERIDO" | "FONDO_EXISTENTE" | "FONDO_MODIFICADO" | "GASTO_MODIFICADO" | "RESPONSABLE_INVALIDO" | "GASTOS_DE_OTRO_FONDO" | "SALDO_NO_CERO" | "CUENTA_CLIENTE_SIN_CONFIGURAR" | "APROBACION_PREVIA_REQUERIDA" | "SOLICITUD_GASTO_INVALIDA" | "CUENTA_MODIFICADA" | "SOLICITUD_MODIFICADA" | "MOVIMIENTO_MODIFICADO" | "DEVOLUCION_SUPERA_SALDO" | "SELECCION_MODIFICADA" | "PRODUCTO_MODIFICADO" | "PAGO_VENTA_MODIFICADO" | "VISITA_MODIFICADA" | "OPCION_INVALIDA" | "PRODUCTO_INACTIVO" | "PAGO_VENTA_EN_CURSO" | "VENTA_CON_COBRO" | "PROVEEDOR_MODIFICADO" | "ENCARGO_MODIFICADO" | "PAGO_PROVEEDOR_MODIFICADO" | "PROVEEDOR_DUPLICADO" | "PROVEEDOR_EN_USO" | "PROVEEDOR_INACTIVO" | "ENCARGO_SIN_PROVEEDOR" | "INSTALACION_INVALIDA" | "INSTALACION_EN_OTRO_ENCARGO" | "INCIDENCIA_MODIFICADA" | "TIPO_INCIDENCIA_NO_PERMITIDO" | "TAREA_INVALIDA";
         ErrorDeCampo: {
             /** @example email */
             campo: string;
@@ -8286,8 +8518,8 @@ export interface components {
                 /** Format: date */
                 fechaFinEstimada: string | null;
             }[];
-            /** @description Con la 012 */
-            incidenciasAbiertas: number | null;
+            /** @description Incidencias no cerradas (015 CA-2.3) */
+            incidenciasAbiertas: number;
             cobrosVencidos: {
                 /** @enum {string} */
                 moneda: "ARS" | "USD";
@@ -8760,6 +8992,11 @@ export interface components {
                 motivo: string;
                 /** Format: date-time */
                 desde: string;
+                /**
+                 * Format: uuid
+                 * @description Incidencia Bloqueo de tarea que la frena (015)
+                 */
+                incidenciaId: string | null;
             } | null;
             asignacion?: {
                 /** Format: date-time */
@@ -11312,6 +11549,289 @@ export interface components {
                 origen: "DOCUMENTO" | "PARTIDA";
             }[];
         }[];
+        IncidenciaResumen: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            tipo: "BLOQUEO_TAREA" | "PROBLEMA_TECNICO" | "RECLAMO_CLIENTE" | "SEGURIDAD_VECINOS";
+            /** @enum {string} */
+            criticidad: "BAJA" | "MEDIA" | "ALTA" | "CRITICA";
+            /** @description Recortada a 200 */
+            descripcion: string;
+            /** @enum {string} */
+            estado: "ABIERTA" | "EN_GESTION" | "RESUELTA" | "CERRADA";
+            obra: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+            };
+            tarea: {
+                /** Format: uuid */
+                id: string;
+                titulo: string;
+            } | null;
+            responsable: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                perfil: string;
+            } | null;
+            /** @description Solo para la Arquitecta */
+            visibleCliente?: boolean;
+            deCliente: boolean;
+            /** Format: date-time */
+            creadaEn: string;
+            /** Format: date-time */
+            actualizadaEn: string;
+        };
+        IncidenciaArquitecta: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            tipo: "BLOQUEO_TAREA" | "PROBLEMA_TECNICO" | "RECLAMO_CLIENTE" | "SEGURIDAD_VECINOS";
+            /** @enum {string} */
+            criticidad: "BAJA" | "MEDIA" | "ALTA" | "CRITICA";
+            descripcion: string;
+            /** @enum {string} */
+            estado: "ABIERTA" | "EN_GESTION" | "RESUELTA" | "CERRADA";
+            obra: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+            };
+            tarea: {
+                /** Format: uuid */
+                id: string;
+                titulo: string;
+            } | null;
+            responsable: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                perfil: string;
+            } | null;
+            deCliente: boolean;
+            abiertaPor: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                perfil: string;
+            };
+            contactosExternos: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                rol: string | null;
+                telefono: string | null;
+                email: string | null;
+            }[];
+            fotos: {
+                /**
+                 * Format: uuid
+                 * @description Id del archivo
+                 */
+                id: string;
+                /** @enum {string} */
+                momento: "APERTURA" | "RESOLUCION";
+                /** Format: date-time */
+                subidaEn: string;
+            }[];
+            historial: {
+                /** @enum {string} */
+                accion: "ABRIR" | "ASIGNAR" | "RESOLVER" | "CERRAR" | "REABRIR" | "EDITAR" | "MIGRAR";
+                /** @enum {string|null} */
+                de: "ABIERTA" | "EN_GESTION" | "RESUELTA" | "CERRADA" | null;
+                /** @enum {string} */
+                a: "ABIERTA" | "EN_GESTION" | "RESUELTA" | "CERRADA";
+                comentario: string | null;
+                comentarioVisible: boolean;
+                responsable: {
+                    /** Format: uuid */
+                    id: string;
+                    nombre: string;
+                } | null;
+                usuario: {
+                    nombre: string;
+                } | null;
+                /** Format: date-time */
+                fecha: string;
+            }[];
+            migrada: boolean;
+            version: number;
+            /** Format: date-time */
+            creadaEn: string;
+            /** Format: date-time */
+            actualizadaEn: string;
+            visibleCliente: boolean;
+            presupuestoAdicional: {
+                /** Format: uuid */
+                id: string;
+                numero: string;
+                estado: string;
+            } | null;
+            puedo: {
+                asignar: boolean;
+                resolver: boolean;
+                cerrar: boolean;
+                reabrir: boolean;
+                editar: boolean;
+                generarAdicional: boolean;
+                /** @description Crítica con la obra en curso: suspender en un paso (H13) */
+                suspenderObra: boolean;
+            };
+        };
+        /** @description Para el responsable o quien la abrió (contratista o Administración) */
+        IncidenciaInterna: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            tipo: "BLOQUEO_TAREA" | "PROBLEMA_TECNICO" | "RECLAMO_CLIENTE" | "SEGURIDAD_VECINOS";
+            /** @enum {string} */
+            criticidad: "BAJA" | "MEDIA" | "ALTA" | "CRITICA";
+            descripcion: string;
+            /** @enum {string} */
+            estado: "ABIERTA" | "EN_GESTION" | "RESUELTA" | "CERRADA";
+            obra: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+            };
+            tarea: {
+                /** Format: uuid */
+                id: string;
+                titulo: string;
+            } | null;
+            responsable: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                perfil: string;
+            } | null;
+            deCliente: boolean;
+            abiertaPor: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                perfil: string;
+            };
+            contactosExternos: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                rol: string | null;
+                telefono: string | null;
+                email: string | null;
+            }[];
+            fotos: {
+                /**
+                 * Format: uuid
+                 * @description Id del archivo
+                 */
+                id: string;
+                /** @enum {string} */
+                momento: "APERTURA" | "RESOLUCION";
+                /** Format: date-time */
+                subidaEn: string;
+            }[];
+            historial: {
+                /** @enum {string} */
+                accion: "ABRIR" | "ASIGNAR" | "RESOLVER" | "CERRAR" | "REABRIR" | "EDITAR" | "MIGRAR";
+                /** @enum {string|null} */
+                de: "ABIERTA" | "EN_GESTION" | "RESUELTA" | "CERRADA" | null;
+                /** @enum {string} */
+                a: "ABIERTA" | "EN_GESTION" | "RESUELTA" | "CERRADA";
+                comentario: string | null;
+                comentarioVisible: boolean;
+                responsable: {
+                    /** Format: uuid */
+                    id: string;
+                    nombre: string;
+                } | null;
+                usuario: {
+                    nombre: string;
+                } | null;
+                /** Format: date-time */
+                fecha: string;
+            }[];
+            migrada: boolean;
+            version: number;
+            /** Format: date-time */
+            creadaEn: string;
+            /** Format: date-time */
+            actualizadaEn: string;
+            puedo: {
+                resolver: boolean;
+            };
+        };
+        IncidenciaSegunRol: components["schemas"]["IncidenciaArquitecta"] | components["schemas"]["IncidenciaInterna"];
+        IncidenciasDeObra: {
+            obra: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                estado: string;
+            };
+            incidencias: components["schemas"]["IncidenciaResumen"][];
+        };
+        BandejaIncidencias: {
+            incidencias: components["schemas"]["IncidenciaResumen"][];
+            /** @description Solo la Arquitecta con pendientes=true */
+            enGestion?: components["schemas"]["IncidenciaResumen"][];
+        };
+        ResponsablesIncidencia: {
+            /** Format: uuid */
+            usuarioId: string;
+            nombre: string;
+            perfil: string;
+        }[];
+        /** @description Vista reducida del cliente (CA-6.5) */
+        ReclamoCliente: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            tipo: "BLOQUEO_TAREA" | "PROBLEMA_TECNICO" | "RECLAMO_CLIENTE" | "SEGURIDAD_VECINOS";
+            descripcion: string;
+            /** @enum {string} */
+            estado: "ABIERTA" | "EN_GESTION" | "RESUELTA" | "CERRADA";
+            /** Format: date-time */
+            creadaEn: string;
+            /** Format: date-time */
+            resueltaEn: string | null;
+            /** Format: date-time */
+            cerradaEn: string | null;
+            /** @description Lo abrió alguien del lado del cliente (H10) */
+            propio: boolean;
+            fotos: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                momento: "APERTURA" | "RESOLUCION";
+            }[];
+            comentarios: {
+                texto: string;
+                /** Format: date-time */
+                fecha: string;
+            }[];
+        };
+        ReclamosDeObra: {
+            obra: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                estado: string;
+            };
+            puedo: {
+                abrir: boolean;
+            };
+            reclamos: components["schemas"]["ReclamoCliente"][];
+        };
+        AdicionalIncidencia: {
+            presupuesto: {
+                /** Format: uuid */
+                id: string;
+                numero: string;
+            };
+        };
     };
     responses: never;
     parameters: never;
@@ -27432,192 +27952,6 @@ export interface operations {
             };
         };
     };
-    EjecucionController_bloquear: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** @description Versión de la tarea leída (bloqueo optimista) */
-                    version: number;
-                    motivo: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TransicionDeTarea"];
-                };
-            };
-            /** @description `VALIDACION`: Datos inválidos */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problema"];
-                };
-            };
-            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problema"];
-                };
-            };
-            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problema"];
-                };
-            };
-            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problema"];
-                };
-            };
-            /** @description `TAREA_MODIFICADA`: La tarea cambió mientras la mirabas; recargala. `TRANSICION_INVALIDA`: Transición de estado no permitida */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problema"];
-                };
-            };
-            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problema"];
-                };
-            };
-            /** @description `ERROR_INTERNO`: Error interno */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problema"];
-                };
-            };
-        };
-    };
-    EjecucionController_desbloquear: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** @description Versión de la tarea leída (bloqueo optimista) */
-                    version: number;
-                    comentario?: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TransicionDeTarea"];
-                };
-            };
-            /** @description `VALIDACION`: Datos inválidos */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problema"];
-                };
-            };
-            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problema"];
-                };
-            };
-            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problema"];
-                };
-            };
-            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problema"];
-                };
-            };
-            /** @description `TAREA_MODIFICADA`: La tarea cambió mientras la mirabas; recargala. `TRANSICION_INVALIDA`: Transición de estado no permitida */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problema"];
-                };
-            };
-            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problema"];
-                };
-            };
-            /** @description `ERROR_INTERNO`: Error interno */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problema"];
-                };
-            };
-        };
-    };
     EvidenciasController_listar: {
         parameters: {
             query?: never;
@@ -42525,6 +42859,1458 @@ export interface operations {
                 };
                 content: {
                     "application/octet-stream": string;
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    IncidenciasObraController_listar: {
+        parameters: {
+            query?: {
+                estado?: "ABIERTA" | "EN_GESTION" | "RESUELTA" | "CERRADA";
+                tipo?: "BLOQUEO_TAREA" | "PROBLEMA_TECNICO" | "RECLAMO_CLIENTE" | "SEGURIDAD_VECINOS";
+                criticidad?: "BAJA" | "MEDIA" | "ALTA" | "CRITICA";
+            };
+            header?: never;
+            path: {
+                obraId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidenciasDeObra"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    IncidenciasObraController_abrir: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                obraId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description Id generado en el cliente (UUID). Con el mismo id y el mismo cuerpo, el alta devuelve el registro existente (200); con otro cuerpo, 409 ID_EN_USO
+                     */
+                    id: string;
+                    /** @enum {string} */
+                    tipo: "BLOQUEO_TAREA" | "PROBLEMA_TECNICO" | "RECLAMO_CLIENTE" | "SEGURIDAD_VECINOS";
+                    /** @enum {string} */
+                    criticidad: "BAJA" | "MEDIA" | "ALTA" | "CRITICA";
+                    descripcion: string;
+                    /** @description Fotos subidas antes por tus (incidencia-foto o reclamo-foto, entidadId = obra), de 1 a 10 */
+                    fotoIds: string[];
+                    /**
+                     * Format: uuid
+                     * @description Obligatoria en un bloqueo y siempre para el contratista (su tarea, H4)
+                     */
+                    tareaId?: string;
+                    /** @description Contactos externos del cliente o de la obra (solo la Arquitecta, H16) */
+                    contactoExternoIds?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidenciaSegunRol"];
+                };
+            };
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidenciaSegunRol"];
+                };
+            };
+            /** @description `ARCHIVO_INVALIDO`: El archivo debe ser una imagen o un PDF de hasta 10 MB. `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ID_EN_USO`: Ese id ya se usó para un alta con otros datos. `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `FOTO_REQUERIDA`: Subí al menos una foto. `TAREA_INVALIDA`: La tarea no es de esta obra o todavía no se asignó. `TIPO_INCIDENCIA_NO_PERMITIDO`: No podés abrir una incidencia de ese tipo */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    IncidenciasObraController_responsables: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                obraId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResponsablesIncidencia"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    IncidenciasController_bandeja: {
+        parameters: {
+            query?: {
+                /** @description Panel de pendientes: la Arquitecta, Abiertas y Resueltas (más En gestión aparte); el responsable, sus En gestión */
+                pendientes?: "true" | "false";
+                obraId?: string;
+                estado?: "ABIERTA" | "EN_GESTION" | "RESUELTA" | "CERRADA";
+                criticidad?: "BAJA" | "MEDIA" | "ALTA" | "CRITICA";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BandejaIncidencias"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    IncidenciasController_detalle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidenciaSegunRol"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    IncidenciasController_editar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    version: number;
+                    /** @enum {string} */
+                    criticidad?: "BAJA" | "MEDIA" | "ALTA" | "CRITICA";
+                    visibleCliente?: boolean;
+                    /** @description Contactos externos del cliente o de la obra (solo la Arquitecta, H16) */
+                    contactoExternoIds?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidenciaSegunRol"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `INCIDENCIA_MODIFICADA`: La incidencia cambió mientras la mirabas; recargala. `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    IncidenciasController_foto: {
+        parameters: {
+            query?: {
+                /** @description La miniatura WebP (404 mientras se genera) */
+                miniatura?: "true" | "false";
+            };
+            header?: never;
+            path: {
+                id: string;
+                fotoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Foto sin EXIF (o su miniatura WebP) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    IncidenciasController_asignar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    version: number;
+                    /** Format: uuid */
+                    responsableId: string;
+                    comentario?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidenciaSegunRol"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `INCIDENCIA_MODIFICADA`: La incidencia cambió mientras la mirabas; recargala. `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `RESPONSABLE_INVALIDO`: El responsable tiene que ser Arquitecta, Administración o Diseñador con cuenta activa */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    IncidenciasController_resolver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    version: number;
+                    comentario: string;
+                    /** @description Fotos subidas antes por tus (incidencia-foto o reclamo-foto, entidadId = obra), de 1 a 10 */
+                    fotoIds: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidenciaSegunRol"];
+                };
+            };
+            /** @description `ARCHIVO_INVALIDO`: El archivo debe ser una imagen o un PDF de hasta 10 MB. `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `INCIDENCIA_MODIFICADA`: La incidencia cambió mientras la mirabas; recargala. `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `FOTO_REQUERIDA`: Subí al menos una foto */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    IncidenciasController_cerrar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    version: number;
+                    comentario?: string;
+                    /** @description El cliente ve el comentario (H11) */
+                    comentarioVisible?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidenciaSegunRol"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `INCIDENCIA_MODIFICADA`: La incidencia cambió mientras la mirabas; recargala. `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    IncidenciasController_reabrir: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    version: number;
+                    motivo: string;
+                    /** @description El cliente ve el motivo (H11) */
+                    comentarioVisible?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidenciaSegunRol"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `INCIDENCIA_MODIFICADA`: La incidencia cambió mientras la mirabas; recargala. `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    IncidenciasController_adicional: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description Id del presupuesto nuevo, generado en el cliente; si la incidencia ya tiene adicional se devuelve ese
+                     */
+                    presupuestoId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdicionalIncidencia"];
+                };
+            };
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdicionalIncidencia"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ID_EN_USO`: Ese id ya se usó para un alta con otros datos. `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    ReclamosClienteController_listar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                obraId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReclamosDeObra"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    ReclamosClienteController_abrir: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                obraId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description Id generado en el cliente (UUID). Con el mismo id y el mismo cuerpo, el alta devuelve el registro existente (200); con otro cuerpo, 409 ID_EN_USO
+                     */
+                    id: string;
+                    descripcion: string;
+                    /** @description Fotos subidas antes por tus (incidencia-foto o reclamo-foto, entidadId = obra), de 1 a 10 */
+                    fotoIds: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReclamoCliente"];
+                };
+            };
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReclamoCliente"];
+                };
+            };
+            /** @description `ARCHIVO_INVALIDO`: El archivo debe ser una imagen o un PDF de hasta 10 MB. `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ID_EN_USO`: Ese id ya se usó para un alta con otros datos. `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `FOTO_REQUERIDA`: Subí al menos una foto */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    ReclamosClienteController_detalle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReclamoCliente"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    ReclamosClienteController_foto: {
+        parameters: {
+            query?: {
+                /** @description La miniatura WebP (404 mientras se genera) */
+                miniatura?: "true" | "false";
+            };
+            header?: never;
+            path: {
+                id: string;
+                fotoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Foto sin EXIF (o su miniatura WebP) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
                 };
             };
             /** @description `VALIDACION`: Datos inválidos */

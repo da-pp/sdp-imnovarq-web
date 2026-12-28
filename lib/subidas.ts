@@ -146,10 +146,31 @@ export type DestinoEncargos = {
   entidadId: string;
 };
 
-/** Destinos con el id del archivo generado en el cliente (009 a 014). */
-export type DestinoConId = DestinoMateriales | DestinoLegajos | DestinoCajaChica | DestinoGastosCliente | DestinoTerminaciones | DestinoEncargos;
+/**
+ * Destinos de la 015 (plan §6.2, H3), con `entidadId` = obra: fotos de una
+ * incidencia (estudio y contratista) y de un reclamo (cliente y contacto
+ * Completo). Solo imágenes; se referencian después en el alta o la resolución.
+ */
+export type DestinoIncidencias = { entidad: "incidencia-foto" | "reclamo-foto"; entidadId: string };
 
-const SOLO_IMAGENES: readonly DestinoConId["entidad"][] = ["entrega-foto", "legajo-foto", "catalogo-producto-foto", "terminaciones-opcion-foto"];
+/** Destinos con el id del archivo generado en el cliente (009 a 015). */
+export type DestinoConId =
+  | DestinoMateriales
+  | DestinoLegajos
+  | DestinoCajaChica
+  | DestinoGastosCliente
+  | DestinoTerminaciones
+  | DestinoEncargos
+  | DestinoIncidencias;
+
+const SOLO_IMAGENES: readonly DestinoConId["entidad"][] = [
+  "entrega-foto",
+  "legajo-foto",
+  "catalogo-producto-foto",
+  "terminaciones-opcion-foto",
+  "incidencia-foto",
+  "reclamo-foto",
+];
 
 /** Entidades que solo admiten fotos (JPEG, PNG o WebP). */
 export const soloImagenes = (entidad: DestinoConId["entidad"]) => SOLO_IMAGENES.includes(entidad);

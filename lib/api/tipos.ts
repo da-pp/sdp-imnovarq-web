@@ -359,3 +359,30 @@ export type AltaPagoProveedor = NonNullable<paths["/encargos/{id}/pagos-proveedo
 export type AnulacionPagoProveedor = NonNullable<paths["/pagos-proveedor/{id}/anular"]["post"]["requestBody"]>["content"]["application/json"];
 export type EntregaEncargoGantt = Esquemas["Cronograma"]["entregasEncargo"][number];
 export type EntregaEncargoSemana = Esquemas["SemanaObras"]["entregasEncargo"][number];
+
+// Spec 015: incidencias (estudio y contratista) y reclamos del cliente.
+export type IncidenciaResumen = Esquemas["IncidenciaResumen"];
+export type IncidenciaArquitecta = Esquemas["IncidenciaArquitecta"];
+/** Responsable o quien la abrió (contratista o Administración). */
+export type IncidenciaInterna = Esquemas["IncidenciaInterna"];
+export type IncidenciaSegunRol = Esquemas["IncidenciaSegunRol"];
+export type IncidenciasDeObra = Esquemas["IncidenciasDeObra"];
+export type BandejaIncidencias = Esquemas["BandejaIncidencias"];
+export type ResponsableIncidencia = Esquemas["ResponsablesIncidencia"][number];
+export type ReclamoCliente = Esquemas["ReclamoCliente"];
+export type ReclamosDeObra = Esquemas["ReclamosDeObra"];
+export type AdicionalIncidencia = Esquemas["AdicionalIncidencia"];
+export type TipoIncidencia = IncidenciaResumen["tipo"];
+export type CriticidadIncidencia = IncidenciaResumen["criticidad"];
+export type EstadoIncidencia = IncidenciaResumen["estado"];
+export type FotoIncidencia = IncidenciaArquitecta["fotos"][number];
+export type EventoIncidencia = IncidenciaArquitecta["historial"][number];
+export type AccionIncidencia = EventoIncidencia["accion"];
+export type PuedoIncidencia = IncidenciaArquitecta["puedo"];
+export type AltaIncidencia = NonNullable<paths["/obras/{obraId}/incidencias"]["post"]["requestBody"]>["content"]["application/json"];
+export type AltaReclamo = NonNullable<paths["/obras/{obraId}/reclamos"]["post"]["requestBody"]>["content"]["application/json"];
+export type EdicionIncidencia = NonNullable<paths["/incidencias/{id}"]["patch"]["requestBody"]>["content"]["application/json"];
+export type AsignacionIncidencia = NonNullable<paths["/incidencias/{id}/asignar"]["post"]["requestBody"]>["content"]["application/json"];
+export type ResolucionIncidencia = NonNullable<paths["/incidencias/{id}/resolver"]["post"]["requestBody"]>["content"]["application/json"];
+export type CierreIncidencia = NonNullable<paths["/incidencias/{id}/cerrar"]["post"]["requestBody"]>["content"]["application/json"];
+export type ReaperturaIncidencia = NonNullable<paths["/incidencias/{id}/reabrir"]["post"]["requestBody"]>["content"]["application/json"];

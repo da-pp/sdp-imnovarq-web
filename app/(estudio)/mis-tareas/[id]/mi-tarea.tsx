@@ -46,7 +46,7 @@ export function MiTarea() {
   const acciones = accionesContratista(t.estado);
 
   /** Acción con la versión leída; TAREA_MODIFICADA recarga para ver el estado nuevo. */
-  async function accion(que: "aceptar" | "rechazar" | "iniciar" | "bloquear", cuerpo: object, exito: string) {
+  async function accion(que: "aceptar" | "rechazar" | "iniciar", cuerpo: object, exito: string) {
     setEnviando(true);
     setAviso(null);
     try {
@@ -83,7 +83,17 @@ export function MiTarea() {
         </section>
       ) : null}
       {t.estado === "BLOQUEADA" && t.bloqueo ? (
-        <Aviso>Bloqueada desde el {diaParaMostrar(t.bloqueo.desde.slice(0, 10))}: {t.bloqueo.motivo}. La Arquitecta la desbloquea.</Aviso>
+        <Aviso>
+          Frenada por una incidencia desde el {diaParaMostrar(t.bloqueo.desde.slice(0, 10))}: {t.bloqueo.motivo}. Se destraba cuando se resuelva.
+          {t.bloqueo.incidenciaId ? (
+            <>
+              {" "}
+              <Link href={`/obras/${t.obra.id}/incidencias/${t.bloqueo.incidenciaId}`} className="underline underline-offset-4">
+                Ver la incidencia
+              </Link>
+            </>
+          ) : null}
+        </Aviso>
       ) : null}
 
       <dl className="grid grid-cols-1 gap-3 text-sm">
@@ -188,14 +198,6 @@ export function MiTarea() {
       ) : null}
       {acciones.includes("entregar") ? (
         <Entregar tareaId={id} version={t.version} fotos={fotos} correccion={t.estado === "CON_CORRECCIONES"} alCambiar={recargar} />
-      ) : null}
-      {acciones.includes("bloquear") ? (
-        <ConMotivo
-          titulo="Avisar un bloqueo"
-          ayuda="Qué te impide seguir (falta material, lluvia, otro gremio…)"
-          enviando={enviando}
-          alConfirmar={(motivo) => accion("bloquear", { motivo }, "Avisamos a la Arquitecta del bloqueo.")}
-        />
       ) : null}
 
       {t.estado !== "PLANIFICADA" && t.estado !== "ASIGNADA" ? (
