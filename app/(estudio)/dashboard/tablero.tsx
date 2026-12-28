@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback } from "react";
+import { BloqueMateriales } from "@/components/materiales/bloque-tablero";
 import { Aviso } from "@/components/ui/aviso";
 import { pedir } from "@/lib/api/errores";
 import type { DashboardObras, EstadoObra } from "@/lib/api/tipos";
@@ -94,6 +95,8 @@ export function Tablero() {
             <dd className="text-right">{datos.incidenciasAbiertas ?? "Sin datos todavía"}</dd>
           </dl>
         </section>
+
+        <BloqueMateriales />
       </div>
     </div>
   );
