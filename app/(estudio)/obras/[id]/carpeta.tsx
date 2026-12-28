@@ -51,6 +51,12 @@ export function Carpeta() {
       Terminaciones
     </Link>
   );
+  // Spec 014 (H17): los encargos a terceros son una página aparte, enlazada desde el resumen (Arquitecta y Administración) y Diseño (Diseñador).
+  const enlaceEncargos = (
+    <Link href={`/obras/${id}/encargos`} className="underline underline-offset-4">
+      Encargos a terceros
+    </Link>
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -129,6 +135,7 @@ export function Carpeta() {
               </li>
               {veGastosCliente ? <li>{enlaceGastos}</li> : null}
               {esArquitecta ? <li>{enlaceTerminaciones}</li> : null}
+              {veGastosCliente ? <li>{enlaceEncargos}</li> : null}
               {resumen.pendientes.checklist !== null ? (
                 <li>
                   <Link href={`/obras/${id}/checklist`} className="underline underline-offset-4">
@@ -161,7 +168,10 @@ export function Carpeta() {
         </div>
       ) : pestana === "DISENO" && (esArquitecta || usuario?.perfil === "DISENADOR") ? (
         <div className="flex flex-col gap-6">
-          <p>{enlaceTerminaciones}</p>
+          <p className="flex flex-wrap gap-4">
+            {enlaceTerminaciones}
+            {enlaceEncargos}
+          </p>
           <Diseno obraId={obra.id} clienteId={obra.clienteId} />
         </div>
       ) : pestana === "FOTOS" && (esArquitecta || usuario?.perfil === "DISENADOR") ? (

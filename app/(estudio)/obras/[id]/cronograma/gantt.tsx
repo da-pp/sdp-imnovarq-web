@@ -1,7 +1,7 @@
 "use client";
 
 import { type KeyboardEvent, type PointerEvent, useRef, useState } from "react";
-import type { CambioCronograma, Cronograma, EstadoTarea, TareaGantt } from "@/lib/api/tipos";
+import type { CambioCronograma, Cronograma, EntregaEncargoGantt, EstadoTarea, TareaGantt } from "@/lib/api/tipos";
 import { Aviso } from "@/components/ui/aviso";
 import { avisoHabilitacion, contratistasNoHabilitados } from "@/lib/legajos";
 import { claseEstado } from "@/lib/tareas";
@@ -43,16 +43,19 @@ type Props = {
 export function Gantt({ gantt, feriados, seleccionada, alSeleccionar, alCambiar, editable }: Props) {
   const [arrastre, setArrastre] = useState<Arrastre | null>(null);
   const grilla = useRef<HTMLDivElement>(null);
-  const { desde, hasta } = rangoDelGantt(gantt.inicioPrevisto, gantt.tareas);
+  // 014 CA-2.2, CA-3.3: las entregas de encargos son hitos con su propia fila.
+  const entregas = gantt.entregasEncargo ?? [];
+  const { desde, hasta } = rangoDelGantt(gantt.inicioPrevisto, [...gantt.tareas, ...entregas.map((e) => ({ inicio: e.fecha, fin: e.fecha }))]);
   const dias = diasDelRango(desde, hasta);
   const grupos = porEtapa(gantt.etapas, gantt.tareas);
 
   // Filas en orden: etapa y sus tareas.
-  const filas: ({ tipo: "etapa"; id: string } | { tipo: "tarea"; tarea: TareaGantt })[] = [];
+  const filas: ({ tipo: "etapa"; id: string } | { tipo: "tarea"; tarea: TareaGantt } | { tipo: "entrega"; entrega: EntregaEncargoGantt })[] = [];
   for (const g of grupos) {
     filas.push({ tipo: "etapa", id: g.etapa.id });
     for (const t of g.tareas) filas.push({ tipo: "tarea", tarea: t });
   }
+  for (const e of entregas) filas.push({ tipo: "entrega", entrega: e });
   const filaDe = new Map(filas.flatMap((f, i) => (f.tipo === "tarea" ? [[f.tarea.id, i] as const] : [])));
   const x = (d: string) => diasEntre(desde, d) * COL;
 
@@ -192,9 +195,50 @@ export function Gantt({ gantt, feriados, seleccionada, alSeleccionar, alCambiar,
                   />
                 );
               })}
+              {/* 014: línea punteada de la entrega del encargo a sus tareas de instalación */}
+              {filas.map((f, i) =>
+                f.tipo === "entrega"
+                  ? f.entrega.tareaIds.map((tareaId) => {
+                      const t = gantt.tareas.find((x) => x.id === tareaId);
+                      const fila = filaDe.get(tareaId);
+                      if (!t?.inicio || fila === undefined) return null;
+                      const x1 = x(f.entrega.fecha) + COL / 2;
+                      const y1 = i * FILA + FILA / 2;
+                      return (
+                        <path
+                          key={`${f.entrega.encargoId}-${tareaId}`}
+                          d={`M${x1},${y1} V${fila * FILA + FILA / 2} H${x(t.inicio)}`}
+                          fill="none"
+                          className="text-tinta/60"
+                          stroke="currentColor"
+                          strokeDasharray="3 3"
+                        />
+                      );
+                    })
+                  : null,
+              )}
             </svg>
 
             {filas.map((f, i) => {
+              if (f.tipo === "entrega") {
+                const e = f.entrega;
+                const texto = `Entrega: ${e.titulo}`;
+                return (
+                  <div key={`entrega-${e.encargoId}`} data-testid="entrega-encargo-gantt" className="absolute flex w-full border-b" style={{ top: i * FILA, height: FILA }}>
+                    <div style={{ width: NOMBRES }} className="sticky left-0 z-10 flex shrink-0 items-center truncate border-r bg-blanco px-2 text-sm">
+                      {texto}
+                      {e.entregado ? <span className="ml-1 text-xs text-tinta/60">(entregado)</span> : null}
+                    </div>
+                    <span
+                      role="img"
+                      aria-label={`${texto}, ${diaCorto(e.fecha)}${e.entregado ? ", entregado" : ""}`}
+                      title={`${texto} · ${diaCorto(e.fecha)}`}
+                      className={`absolute top-3 size-3.5 rotate-45 ${e.entregado ? "bg-salvia" : "bg-tinta"}`}
+                      style={{ left: NOMBRES + x(e.fecha) + COL / 2 - 7 }}
+                    />
+                  </div>
+                );
+              }
               if (f.tipo === "etapa") {
                 const e = gantt.etapas.find((x) => x.id === f.id)!;
                 return (

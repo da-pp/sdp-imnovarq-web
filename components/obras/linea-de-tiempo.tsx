@@ -12,7 +12,7 @@ import { useCarga } from "@/lib/use-carga";
 /**
  * RF-8 (CA-8.3) y CA-7.3: la obra por etapas, con avance, hitos, fecha
  * estimada y el motivo de cada cambio. Sin tareas ni costos. El diseñador
- * la recibe sin hitos.
+ * la recibe sin hitos. Spec 014: las entregas de encargos como hitos.
  */
 export function LineaDeTiempoObra({ obraId }: { obraId: string }) {
   const { api } = useSesion();
@@ -74,6 +74,20 @@ export function LineaDeTiempoObra({ obraId }: { obraId: string }) {
           </li>
         ))}
       </ol>
+      {datos.entregasEncargo?.length ? (
+        <section aria-label="Entregas de encargos" className="flex flex-col gap-2" data-testid="entregas-encargo-linea">
+          <h3 className="etiqueta text-tinta/60">Entregas de encargos</h3>
+          <ul className="flex flex-col gap-1 text-sm">
+            {datos.entregasEncargo.map((e) => (
+              <li key={`${e.titulo}-${e.fecha}`}>
+                <span aria-hidden>◆ </span>
+                Entrega de {e.titulo}
+                <span className="text-tinta/60">{e.entregado ? " · entregado" : ` · prevista para el ${diaParaMostrar(e.fecha)}`}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {datos.cambios.length ? (
         <section className="flex flex-col gap-2">
           <h3 className="etiqueta text-tinta/60">Cambios en la fecha</h3>
