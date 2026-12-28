@@ -135,6 +135,10 @@ const MENSAJES: Record<string, string> = {
   ENCARGO_SIN_PROVEEDOR: "Elegí el proveedor del encargo antes de registrar pagos.",
   INSTALACION_INVALIDA: "La tarea no es de esta obra o está cancelada.",
   INSTALACION_EN_OTRO_ENCARGO: "La tarea ya es la instalación de otro encargo.",
+  // Spec 015 (RESPONSABLE_INVALIDO, FOTO_REQUERIDA y ARCHIVO_INVALIDO se reutilizan: lib/incidencias los adapta)
+  INCIDENCIA_MODIFICADA: "La incidencia cambió mientras la mirabas. Recargá y volvé a intentar.",
+  TIPO_INCIDENCIA_NO_PERMITIDO: "No podés abrir una incidencia de ese tipo.",
+  TAREA_INVALIDA: "La tarea no es de esta obra o todavía no se asignó.",
 };
 
 export function mensajeDeError(e: unknown): string {

@@ -63,6 +63,10 @@ export function MiObra() {
           <EnlaceGastos obraId={obra.id} />
           <EnlaceTerminaciones obraId={obra.id} />
           <EnlaceEncargos obraId={obra.id} />
+          {/* Spec 015: reclamos del cliente y lo que el estudio le comparte. */}
+          <Link href="/mi-obra/reclamos" className="text-sm underline underline-offset-4">
+            Reclamos
+          </Link>
           {obra.tieneDiseno ? (
             <Link href="/mi-obra/diseno" className="text-sm underline underline-offset-4">
               Ver y comentar el diseño

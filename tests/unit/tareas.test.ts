@@ -23,7 +23,7 @@ describe("estados de la tarea", () => {
   it("acciones del contratista por estado (RF-3, RF-4, RF-5, RF-8)", () => {
     expect(accionesContratista("ASIGNADA")).toEqual(["aceptar", "rechazar"]);
     expect(accionesContratista("ACEPTADA")).toEqual(["iniciar"]);
-    expect(accionesContratista("EN_CURSO")).toEqual(["entregar", "bloquear"]);
+    expect(accionesContratista("EN_CURSO")).toEqual(["entregar"]);
     expect(accionesContratista("CON_CORRECCIONES")).toEqual(["entregar"]);
     expect(accionesContratista("BLOQUEADA")).toEqual([]);
     expect(accionesContratista("APROBADA")).toEqual([]);

@@ -48,13 +48,13 @@ export const CLASE_TONO: Record<TonoTarea, string> = {
 
 export const claseEstado = (e: EstadoTarea) => CLASE_TONO[TONO_ESTADO_TAREA[e]];
 
-export type AccionContratista = "aceptar" | "rechazar" | "iniciar" | "bloquear" | "entregar";
+export type AccionContratista = "aceptar" | "rechazar" | "iniciar" | "entregar";
 
-/** Lo que el contratista puede hacer en cada estado (RF-3, RF-4, RF-5, RF-8). */
+/** Lo que el contratista puede hacer en cada estado (RF-3, RF-4, RF-5, RF-8). Sin bloqueo manual: se reporta una incidencia (015 regla 4). */
 const DEL_CONTRATISTA: Partial<Record<EstadoTarea, AccionContratista[]>> = {
   ASIGNADA: ["aceptar", "rechazar"],
   ACEPTADA: ["iniciar"],
-  EN_CURSO: ["entregar", "bloquear"],
+  EN_CURSO: ["entregar"],
   CON_CORRECCIONES: ["entregar"],
 };
 

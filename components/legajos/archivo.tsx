@@ -8,6 +8,7 @@ import {
   type DestinoCajaChica,
   type DestinoEncargos,
   type DestinoGastosCliente,
+  type DestinoIncidencias,
   type DestinoLegajos,
   type DestinoTerminaciones,
   soloImagenes,
@@ -28,7 +29,7 @@ export function SubirArchivo({
   variante = "secundario",
 }: {
   etiqueta: string;
-  destino: DestinoLegajos | DestinoCajaChica | DestinoGastosCliente | DestinoTerminaciones | DestinoEncargos;
+  destino: DestinoLegajos | DestinoCajaChica | DestinoGastosCliente | DestinoTerminaciones | DestinoEncargos | DestinoIncidencias;
   alSubir: (archivoId: string, nombre: string) => void;
   variante?: "principal" | "secundario";
 }) {

@@ -193,6 +193,13 @@ export function Carpeta() {
           ) : null}
           <li>{enlaceGastos}</li>
         </ul>
+      ) : pestana === "INCIDENCIAS" && ["ARQUITECTA", "ADMINISTRACION", "CONTRATISTA"].includes(usuario?.perfil ?? "") ? (
+        // Spec 015 (H19): las incidencias son una página aparte, enlazada desde esta pestaña.
+        <p>
+          <Link href={`/obras/${id}/incidencias`} className="underline underline-offset-4">
+            Ver las incidencias de la obra
+          </Link>
+        </p>
       ) : pestana === "MATERIALES" && ["ARQUITECTA", "ADMINISTRACION", "CONTRATISTA"].includes(usuario?.perfil ?? "") ? (
         <MaterialesObra obraId={obra.id} />
       ) : (

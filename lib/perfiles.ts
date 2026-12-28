@@ -56,6 +56,13 @@ export const PERFILES_TERMINACIONES: readonly Perfil[] = ["ARQUITECTA", "DISENAD
 export const PERFILES_PROVEEDORES: readonly Perfil[] = ["ARQUITECTA", "ADMINISTRACION"];
 export const PERFILES_ENCARGOS: readonly Perfil[] = ["ARQUITECTA", "ADMINISTRACION", "DISENADOR"];
 
+/**
+ * Spec 015: la bandeja /incidencias y las incidencias de la obra (la Arquitecta
+ * todas; Administración y el contratista las suyas, lo filtra la API). El
+ * cliente y sus contactos van por /mi-obra/reclamos (PERFILES_PORTAL, H1).
+ */
+export const PERFILES_INCIDENCIAS: readonly Perfil[] = ["ARQUITECTA", "ADMINISTRACION", "CONTRATISTA"];
+
 /** Quién registra pagos y anticipos a contratistas (la Arquitecta solo lee, plan 010 §6.3). */
 export const registraPagosContratistas = (perfil: Perfil) => perfil === "ADMINISTRACION";
 
