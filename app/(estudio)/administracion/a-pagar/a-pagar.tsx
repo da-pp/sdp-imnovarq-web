@@ -9,15 +9,25 @@ import type { TareaAPagar } from "@/lib/api/tipos";
 import { diaParaMostrar } from "@/lib/cobros";
 import { useSesion } from "@/lib/sesion/sesion";
 import { useCarga } from "@/lib/use-carga";
+import { PagosAContratistas } from "./pagar";
 
 const pesos = (m: string) => `$ ${Number(m).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const nombre = (c: TareaAPagar["contratista"]) => (c ? `${c.nombre} ${c.apellido}`.trim() : "Sin contratista");
 
 /**
- * CA-6.2: las tareas aprobadas que falta pagar, por contratista, sin fotos ni
- * calificación. El pago en sí lo registra la spec 010.
+ * A pagar: Administración arma y registra el pago (spec 010, RF-8 y RF-9); la
+ * Arquitecta sigue con la lista de lectura de la 007.
  */
 export function APagar() {
+  const { usuario } = useSesion();
+  return usuario?.perfil === "ADMINISTRACION" ? <PagosAContratistas /> : <APagarLectura />;
+}
+
+/**
+ * CA-6.2: las tareas aprobadas que falta pagar, por contratista, sin fotos ni
+ * calificación (lectura para la Arquitecta).
+ */
+function APagarLectura() {
   const { api } = useSesion();
   const cargar = useCallback(() => pedir<TareaAPagar[]>(api.GET("/tareas/a-pagar", { params: { query: {} } })), [api]);
   const { datos, error, cargando } = useCarga(cargar);

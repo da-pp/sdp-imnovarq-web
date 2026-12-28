@@ -1,8 +1,8 @@
 // Spec 010 RF-8 y RF-9: cuentas del pago a un contratista en centavos exactos
 // (Const.: montos exactos) y armado del pedido. Es una vista previa: la API
 // vuelve a validar y calcula el monto que vale.
-import type { AltaPagoContratista, MedioPagoContratista, PropuestaPagoContratista } from "@/lib/api/tipos";
-import { montoEditable } from "@/lib/cobros";
+import type { AltaAnticipo, AltaPagoContratista, MedioPagoContratista, MisCobros, PropuestaPagoContratista } from "@/lib/api/tipos";
+import { montoEditable, validarMontoPositivo } from "@/lib/cobros";
 import { aCentavos, aDecimalApi, deCentavos } from "@/lib/presupuestos";
 
 export const NOMBRE_MEDIO: Record<MedioPagoContratista, string> = {
@@ -97,4 +97,79 @@ export function armarPago(o: {
     descontado,
     monto,
   };
+}
+
+/**
+ * Lo que se ve mientras se arma el pago: total de las tareas elegidas, lo
+ * descontado (solo los montos que se pueden leer) y el monto resultante.
+ * Puede dar negativo si los descuentos superan el total: `armarPago` lo frena.
+ */
+export function resumenPago(tareas: readonly { monto: string }[], descuentos: Readonly<Record<string, string>>) {
+  const total = sumar(tareas.map((t) => t.monto));
+  const legibles = Object.values(descuentos)
+    .map((t) => aDecimalApi(t))
+    .filter((m): m is string => typeof m === "string");
+  const descontado = sumar(legibles);
+  return { total, descontado, monto: montoDelPago(total, legibles) };
+}
+
+export type ErroresAnticipo = { contratista?: string; obra?: string; monto?: string; fecha?: string; comprobante?: string; nota?: string };
+
+/**
+ * Arma `POST /anticipos` (CA-9.1): contratista, obra, tarea opcional, monto
+ * mayor que cero, fecha no futura y comprobante obligatorio. La API valida
+ * además que la obra y la tarea sean del contratista.
+ */
+export function armarAnticipo(o: {
+  id: string;
+  contratistaId: string;
+  obraId: string;
+  tareaId: string;
+  monto: string;
+  medio: MedioPagoContratista;
+  fecha: string;
+  comprobanteId: string | null;
+  nota: string;
+  hoy: string;
+}): { cuerpo: AltaAnticipo } | { errores: ErroresAnticipo } {
+  const errores: ErroresAnticipo = {};
+  if (!o.contratistaId) errores.contratista = "Elegí el contratista.";
+  if (!o.obraId) errores.obra = "Elegí la obra.";
+  const m = validarMontoPositivo(o.monto);
+  if ("error" in m) errores.monto = m.error;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(o.fecha)) errores.fecha = "Elegí la fecha del anticipo.";
+  else if (o.fecha > o.hoy) errores.fecha = "La fecha no puede ser futura.";
+  if (!o.comprobanteId) errores.comprobante = "Subí el comprobante de la transferencia o el recibo firmado.";
+  const nota = o.nota.trim();
+  if (nota.length > 300) errores.nota = "Hasta 300 caracteres.";
+  if (Object.keys(errores).length || "error" in m) return { errores };
+  return {
+    cuerpo: {
+      id: o.id,
+      contratistaId: o.contratistaId,
+      obraId: o.obraId,
+      ...(o.tareaId ? { tareaId: o.tareaId } : {}),
+      monto: m.monto,
+      medio: o.medio,
+      fecha: o.fecha,
+      comprobanteId: o.comprobanteId!,
+      ...(nota ? { nota } : {}),
+    },
+  };
+}
+
+/** CA-10.1: totales de la tabla de Mis cobros (aprobado, anticipos, pagado y saldo). */
+export function totalesMisCobros(tareas: readonly Pick<MisCobros["tareas"][number], "aprobado" | "anticipos" | "pagado" | "saldo">[]) {
+  return {
+    aprobado: sumar(tareas.map((t) => t.aprobado)),
+    anticipos: sumar(tareas.map((t) => t.anticipos)),
+    pagado: sumar(tareas.map((t) => t.pagado)),
+    saldo: sumar(tareas.map((t) => t.saldo)),
+  };
+}
+
+/** "Juan Pérez"; los dados de baja llevan la marca (CA-8.5). */
+export function nombreContratista(c: { nombre: string; apellido: string; estado?: string }): string {
+  const n = `${c.nombre} ${c.apellido}`.trim();
+  return c.estado === "BAJA" ? `${n} (dado de baja)` : n;
 }

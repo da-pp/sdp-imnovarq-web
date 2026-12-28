@@ -197,3 +197,7 @@ export type PropuestaPagoContratista = Esquemas["PropuestaPagoContratista"];
 export type PagoContratista = Esquemas["PagoContratista"];
 export type AltaPagoContratista = NonNullable<paths["/pagos-contratistas"]["post"]["requestBody"]>["content"]["application/json"];
 export type MedioPagoContratista = AltaPagoContratista["medio"];
+export type AnticipoContratista = Esquemas["Anticipo"];
+export type AltaAnticipo = NonNullable<paths["/anticipos"]["post"]["requestBody"]>["content"]["application/json"];
+export type MisCobros = Esquemas["MisCobros"];
+export type GremioLegajo = Esquemas["GremiosLegajo"][number];
