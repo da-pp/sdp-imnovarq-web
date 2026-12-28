@@ -201,3 +201,26 @@ export type AnticipoContratista = Esquemas["Anticipo"];
 export type AltaAnticipo = NonNullable<paths["/anticipos"]["post"]["requestBody"]>["content"]["application/json"];
 export type MisCobros = Esquemas["MisCobros"];
 export type GremioLegajo = Esquemas["GremiosLegajo"][number];
+
+// Spec 011: caja chica.
+export type ResumenFondoCajaChica = Esquemas["ResumenFondoCajaChica"];
+export type FondoCajaChica = Esquemas["FondosCajaChica"][number];
+export type RendicionCajaChica = Esquemas["RendicionCajaChica"];
+export type GastoCajaChica = Esquemas["GastoCajaChica"];
+export type EstadoGastoCajaChica = GastoCajaChica["estado"];
+export type AmpliacionCajaChica = RendicionCajaChica["ampliaciones"][number];
+export type ReintegroCajaChica = RendicionCajaChica["reintegros"][number];
+export type PendientesCajaChica = Esquemas["PendientesCajaChica"][number];
+export type ResponsableCajaChica = Esquemas["ResponsablesCajaChica"][number];
+export type GastoCajaChicaCargado = Esquemas["GastoCajaChicaCargado"];
+export type AmpliacionCajaChicaRegistrada = Esquemas["AmpliacionCajaChicaRegistrada"];
+export type ReintegroCajaChicaRegistrado = Esquemas["ReintegroCajaChicaRegistrado"];
+export type AltaFondoCajaChica = NonNullable<paths["/caja-chica/fondos"]["post"]["requestBody"]>["content"]["application/json"];
+export type AltaAmpliacionCajaChica = NonNullable<
+  paths["/caja-chica/fondos/{id}/ampliaciones"]["post"]["requestBody"]
+>["content"]["application/json"];
+export type AltaGastoCajaChica = NonNullable<paths["/caja-chica/fondos/{id}/gastos"]["post"]["requestBody"]>["content"]["application/json"];
+export type AltaReintegroCajaChica = NonNullable<
+  paths["/caja-chica/fondos/{id}/reintegros"]["post"]["requestBody"]
+>["content"]["application/json"];
+export type MedioReintegroCajaChica = AltaReintegroCajaChica["medio"];

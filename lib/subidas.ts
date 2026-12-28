@@ -114,8 +114,14 @@ export type DestinoLegajos =
   | { entidad: "legajo-documento"; entidadId: string }
   | { entidad: "pago-contratista-comprobante"; entidadId: string };
 
-/** Destinos con el id del archivo generado en el cliente (009 y 010). */
-export type DestinoConId = DestinoMateriales | DestinoLegajos;
+/**
+ * Destinos de la 011 (plan §6.1 y §6.2), con `entidadId` = obra: recibo del
+ * gasto (foto o PDF, H4) y comprobante de entrega, ampliación o reintegro.
+ */
+export type DestinoCajaChica = { entidad: "caja-chica-recibo" | "caja-chica-comprobante"; entidadId: string };
+
+/** Destinos con el id del archivo generado en el cliente (009, 010 y 011). */
+export type DestinoConId = DestinoMateriales | DestinoLegajos | DestinoCajaChica;
 
 /** Entidades que solo admiten fotos (JPEG, PNG o WebP). */
 export const soloImagenes = (entidad: DestinoConId["entidad"]) => entidad === "entrega-foto" || entidad === "legajo-foto";

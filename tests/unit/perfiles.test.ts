@@ -4,6 +4,7 @@ import {
   destinoSeguro,
   destinoTrasIngreso,
   gestionaCobros,
+  PERFILES_CAJA_CHICA,
   PERFILES_COBROS,
   inicioPorPerfil,
   puedeRecibirRolArquitecta,
@@ -114,5 +115,11 @@ describe("navegación de la 010", () => {
   it("solo Administración registra pagos y anticipos", () => {
     expect(registraPagosContratistas("ADMINISTRACION")).toBe(true);
     expect(registraPagosContratistas("ARQUITECTA")).toBe(false);
+  });
+});
+
+describe("navegación de la 011", () => {
+  it("caja chica para la Arquitecta, Administración y el Diseñador (solo su fondo, lo filtra la API)", () => {
+    expect(PERFILES_CAJA_CHICA).toEqual(["ARQUITECTA", "ADMINISTRACION", "DISENADOR"]);
   });
 });
