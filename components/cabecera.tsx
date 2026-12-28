@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { PERFILES_AGENDA, PERFILES_CLIENTES, PERFILES_COBROS, PERFILES_COMPRAS, PERFILES_DASHBOARD, PERFILES_MI_AGENDA, PERFILES_A_PAGAR, PERFILES_MIS_TAREAS, PERFILES_OBRAS, PERFILES_PORTAL, PERFILES_PRESUPUESTOS, PERFILES_SEMANA, PERFILES_SISTEMA } from "@/lib/perfiles";
+import { PERFILES_AGENDA, PERFILES_CLIENTES, PERFILES_COBROS, PERFILES_COMPRAS, PERFILES_DASHBOARD, PERFILES_LEGAJOS, PERFILES_MI_AGENDA, PERFILES_MI_CREDENCIAL, PERFILES_MI_LEGAJO, PERFILES_MIS_COBROS, PERFILES_A_PAGAR, PERFILES_PAGOS_CONTRATISTAS, PERFILES_MIS_TAREAS, PERFILES_OBRAS, PERFILES_PORTAL, PERFILES_PRESUPUESTOS, PERFILES_SEMANA, PERFILES_SISTEMA } from "@/lib/perfiles";
 import { useSesion } from "@/lib/sesion/sesion";
 
 /** Barra superior de las áreas con sesión. */
@@ -38,6 +38,13 @@ export function Cabecera() {
     ...(PERFILES_COBROS.includes(usuario.perfil) ? [{ href: "/administracion/cobros", texto: "Cobros", activo: ruta.startsWith("/administracion/cobros") }] : []),
     ...(PERFILES_A_PAGAR.includes(usuario.perfil) ? [{ href: "/administracion/a-pagar", texto: "A pagar", activo: ruta.startsWith("/administracion/a-pagar") }] : []),
     ...(PERFILES_COMPRAS.includes(usuario.perfil) ? [{ href: "/administracion/compras", texto: "Compras", activo: ruta.startsWith("/administracion/compras") }] : []),
+    ...(PERFILES_PAGOS_CONTRATISTAS.includes(usuario.perfil)
+      ? [{ href: "/administracion/pagos-contratistas", texto: "Pagos a contratistas", activo: ruta.startsWith("/administracion/pagos-contratistas") }]
+      : []),
+    ...(PERFILES_LEGAJOS.includes(usuario.perfil) ? [{ href: "/legajos", texto: "Legajos", activo: ruta.startsWith("/legajos") }] : []),
+    ...(PERFILES_MI_CREDENCIAL.includes(usuario.perfil) ? [{ href: "/mi-credencial", texto: "Mi credencial", activo: ruta.startsWith("/mi-credencial") }] : []),
+    ...(PERFILES_MIS_COBROS.includes(usuario.perfil) ? [{ href: "/mis-cobros", texto: "Mis cobros", activo: ruta.startsWith("/mis-cobros") }] : []),
+    ...(PERFILES_MI_LEGAJO.includes(usuario.perfil) ? [{ href: "/mi-legajo", texto: "Mi legajo", activo: ruta.startsWith("/mi-legajo") }] : []),
     ...(PERFILES_SISTEMA.includes(usuario.perfil) ? [{ href: "/sistema/usuarios", texto: "Sistema", activo: ruta.startsWith("/sistema") }] : []),
     { href: "/perfil", texto: "Mi perfil", activo: ruta.startsWith("/perfil") },
   ];

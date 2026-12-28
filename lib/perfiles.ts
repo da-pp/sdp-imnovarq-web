@@ -32,6 +32,16 @@ export const PERFILES_MIS_TAREAS: readonly Perfil[] = ["CONTRATISTA"];
 export const PERFILES_A_PAGAR: readonly Perfil[] = ["ADMINISTRACION", "ARQUITECTA"];
 /** 009 CA-3.5: compras de materiales en lectura. */
 export const PERFILES_COMPRAS: readonly Perfil[] = ["ADMINISTRACION", "ARQUITECTA"];
+/** Spec 010: legajos (la Arquitecta en lectura, sin datos sensibles), mi legajo y mi credencial. */
+export const PERFILES_LEGAJOS: readonly Perfil[] = ["ADMINISTRACION", "ARQUITECTA"];
+export const PERFILES_MI_LEGAJO: readonly Perfil[] = ["CONTRATISTA", "DISENADOR"];
+export const PERFILES_MI_CREDENCIAL: readonly Perfil[] = ["CONTRATISTA"];
+/** Spec 010: historial de pagos y anticipos (la Arquitecta en lectura) y los cobros del contratista. */
+export const PERFILES_PAGOS_CONTRATISTAS: readonly Perfil[] = ["ADMINISTRACION", "ARQUITECTA"];
+export const PERFILES_MIS_COBROS: readonly Perfil[] = ["CONTRATISTA"];
+
+/** Quién registra pagos y anticipos a contratistas (la Arquitecta solo lee, plan 010 §6.3). */
+export const registraPagosContratistas = (perfil: Perfil) => perfil === "ADMINISTRACION";
 
 export type CampoPerfil = "nombre" | "apellido" | "telefono" | "matricula";
 

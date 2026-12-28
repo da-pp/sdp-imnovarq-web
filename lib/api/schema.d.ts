@@ -3416,7 +3416,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Foto de perfil del contratista (CA-10.2); llega con los legajos (010)
+         * Foto de perfil del legajo de un contratista con fotos publicadas en la obra (CA-10.2, 010 CA-5.3)
          * @description Requiere el permiso `evidencias` · `LEER` de la matriz (RF-9).
          */
         get: operations["GaleriaController_fotoContratista"];
@@ -4252,6 +4252,580 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/mi-legajo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mi legajo completo (contratista y diseñador), con el cambio de CBU pendiente si lo hay
+         * @description Requiere el permiso `legajos` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["MiLegajoController_obtener"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * El contratista edita su nombre de fantasía (CA-4.1); el teléfono va por PATCH /yo y el CBU por un pedido de cambio
+         * @description Requiere el permiso `legajos` · `EDITAR` de la matriz (RF-9).
+         */
+        patch: operations["MiLegajoController_editar"];
+        trace?: never;
+    };
+    "/mi-legajo/cambios-cbu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * El contratista pide cambiar su CBU o alias; queda pendiente de confirmación de Administración (CA-4.2, H9)
+         * @description Requiere el permiso `legajos` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["CambiosCbuController_solicitar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cambios-cbu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cambios de CBU para Administración, con la cuenta anterior y la nueva (CA-4.2)
+         * @description Requiere el permiso `legajos` · `EDITAR` de la matriz (RF-9).
+         */
+        get: operations["CambiosCbuController_listar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cambios-cbu/{id}/confirmar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirma el cambio de CBU y lo aplica al legajo (CA-4.2)
+         * @description Requiere el permiso `legajos` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["CambiosCbuController_confirmar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cambios-cbu/{id}/rechazar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rechaza el cambio de CBU con motivo; el legajo no cambia (CA-4.2)
+         * @description Requiere el permiso `legajos` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["CambiosCbuController_rechazar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legajos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Legajos con su habilitación de hoy; Administración ve por defecto los pendientes (CA-1.6)
+         * @description Requiere el permiso `legajos` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["LegajosController_listar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legajos/gremios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Gremios para el legajo: id y nombre de los rubros del catálogo, para Administración y la Arquitecta (N-041)
+         * @description Requiere el permiso `legajos` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["LegajosController_gremios"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legajos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Legajo: completo para Administración y el titular; sin datos sensibles y con calificación para la Arquitecta (CA-1.1, CA-1.7, CA-5.2)
+         * @description Requiere el permiso `legajos` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["LegajosController_detalle"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Administración completa el legajo; el teléfono va a la cuenta y un CBU nuevo queda confirmado (CA-1.1, CA-1.1b, H10)
+         * @description Requiere el permiso `legajos` · `EDITAR` de la matriz (RF-9).
+         */
+        patch: operations["LegajosController_editar"];
+        trace?: never;
+    };
+    "/legajos/{id}/documentos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Registra un documento (ART, seguro de RC, antecedentes) subido por tus; reemplaza al actual, que se conserva (CA-1.2)
+         * @description Requiere el permiso `legajos` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["LegajosController_cargarDocumento"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legajos/{id}/foto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Foto de perfil del legajo
+         * @description Requiere el permiso `legajos` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["LegajosController_foto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legajos/{id}/documentos/{docId}/archivo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Archivo de un documento del legajo: Administración y el titular (H11)
+         * @description Requiere el permiso `legajos` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["LegajosController_archivoDocumento"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legajos/{id}/ayudantes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Da de alta un ayudante del contratista, sin cuenta (CA-2.1, CA-2.2); su ART se carga como documento
+         * @description Requiere el permiso `legajos` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["AyudantesController_alta"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legajos/{id}/ayudantes/{aid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edita nombre, DNI o foto del ayudante
+         * @description Requiere el permiso `legajos` · `EDITAR` de la matriz (RF-9).
+         */
+        patch: operations["AyudantesController_editar"];
+        trace?: never;
+    };
+    "/legajos/{id}/ayudantes/{aid}/baja": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Da de baja al ayudante (final)
+         * @description Requiere el permiso `legajos` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["AyudantesController_baja"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legajos/{id}/ayudantes/{aid}/foto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Foto del ayudante
+         * @description Requiere el permiso `legajos` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["AyudantesController_foto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mi-credencial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mi credencial y las de mis ayudantes, con el QR; se emiten al primer uso (CA-6.1, CA-6.2, H13)
+         * @description Requiere el permiso `credencial-qr` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["MiCredencialController_obtener"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legajos/{id}/credenciales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Credenciales del contratista y sus ayudantes; la Arquitecta las ve sin DNI ni URL (plan §6.2)
+         * @description Requiere el permiso `credencial-qr` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["CredencialesController_listar"];
+        put?: never;
+        /**
+         * Emite una credencial nueva del contratista o de un ayudante; la activa queda revocada como "Reemitida" (H14)
+         * @description Requiere el permiso `credencial-qr` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["CredencialesController_emitir"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/credenciales/{id}/revocar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoca la credencial con un motivo (CA-7.2)
+         * @description Requiere el permiso `credencial-qr` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["CredencialesController_revocar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/publico/credenciales/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Verifica una credencial: nombre, gremios, habilitado hoy y si hay foto; inválida o revocada da 404 (CA-7.1, CA-7.2) */
+        get: operations["PublicoCredencialesController_ver"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/publico/credenciales/{token}/foto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Foto de la credencial (CA-7.1) */
+        get: operations["PublicoCredencialesController_foto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pagos-contratistas/a-pagar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tareas aprobadas a pagar por contratista, con la cuenta confirmada y los anticipos pendientes (CA-8.1)
+         * @description Requiere el permiso `pagos-contratistas` · `EDITAR` de la matriz (RF-9).
+         */
+        get: operations["PagosContratistasController_aPagar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pagos-contratistas/propuesta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Propone cuánto descontar de cada anticipo pendiente al pagar estas tareas (CA-9.2)
+         * @description Requiere el permiso `pagos-contratistas` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["PagosContratistasController_propuesta"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pagos-contratistas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Pagos a contratistas; la Arquitecta los lee sin la cuenta de destino
+         * @description Requiere el permiso `pagos-contratistas` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["PagosContratistasController_listar"];
+        put?: never;
+        /**
+         * Registra el pago de tareas aprobadas enteras, menos los anticipos descontados; las pasa a Pagada (CA-8.2 a CA-8.5)
+         * @description Requiere el permiso `pagos-contratistas` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["PagosContratistasController_registrar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pagos-contratistas/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Detalle de un pago a un contratista
+         * @description Requiere el permiso `pagos-contratistas` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["PagosContratistasController_ver"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pagos-contratistas/{id}/comprobante": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Comprobante del pago: Administración, la Arquitecta y el contratista (CA-8.3)
+         * @description Requiere el permiso `pagos-contratistas` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["PagosContratistasController_comprobante"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/anticipos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Anticipos a contratistas, con su saldo (CA-9.1, CA-9.2)
+         * @description Requiere el permiso `pagos-contratistas` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["AnticiposController_listar"];
+        put?: never;
+        /**
+         * Registra un anticipo a un contratista, vinculado a una obra o tarea, con comprobante (CA-9.1)
+         * @description Requiere el permiso `pagos-contratistas` · `EDITAR` de la matriz (RF-9).
+         */
+        post: operations["AnticiposController_registrar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/anticipos/{id}/comprobante": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Comprobante del anticipo: Administración, la Arquitecta y el contratista
+         * @description Requiere el permiso `pagos-contratistas` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["AnticiposController_comprobante"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mis-cobros": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mis cobros: por tarea, aprobado, anticipos, pagado y saldo; mis anticipos y pagos (CA-10.1)
+         * @description Requiere el permiso `pagos-contratistas` · `LEER` de la matriz (RF-9).
+         */
+        get: operations["MisCobrosController_ver"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/salud": {
         parameters: {
             query?: never;
@@ -4274,7 +4848,7 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /** @enum {string} */
-        CodigoError: "VALIDACION" | "SOLICITUD_INVALIDA" | "NO_AUTENTICADO" | "SIN_PERMISO" | "NO_ENCONTRADO" | "CONFLICTO" | "DEMASIADOS_INTENTOS" | "ERROR_INTERNO" | "CREDENCIALES_INVALIDAS" | "DOSFA_REQUERIDO" | "CODIGO_INVALIDO" | "CUENTA_INHABILITADA" | "SOPORTE_SOLO_LECTURA" | "CUENTA_BLOQUEADA" | "TOKEN_INVALIDO" | "EMAIL_DUPLICADO" | "CUENTA_EXISTENTE" | "ULTIMA_ARQUITECTA" | "CONTRATISTA_CON_TAREAS" | "TRANSICION_INVALIDA" | "PERMISO_NO_EDITABLE" | "METODO_INGRESO_UNICO" | "NOTIFICACION_OBLIGATORIA" | "CLIENTE_DUPLICADO" | "CLIENTE_NO_ACTIVO" | "CLIENTE_INACTIVO" | "CONTACTO_REQUERIDO" | "ID_EN_USO" | "RUBRO_DUPLICADO" | "ITEM_INACTIVO" | "PRESUPUESTO_NO_EDITABLE" | "PRESUPUESTO_MODIFICADO" | "VARIABLE_DESCONOCIDA" | "VARIABLES_SIN_VALOR" | "PLANTILLA_INCOMPATIBLE" | "RELEVAMIENTO_DE_OTRO_CLIENTE" | "TIPO_INCOMPATIBLE" | "SENA_REQUERIDA" | "PLAN_NO_SUMA_TOTAL" | "PRESUPUESTO_VACIO" | "PRESUPUESTO_VENCIDO" | "PRESUPUESTO_ANULADO" | "VERSION_REEMPLAZADA" | "VERSION_ANTERIOR_ACEPTADA" | "NO_SON_VERSIONES" | "TERMINOS_REQUERIDOS" | "SIN_PARTIDAS_ACEPTADAS" | "PARTIDA_VENCIDA" | "SESION_REQUERIDA" | "PERMISO_INSUFICIENTE" | "CUOTA_NO_HABILITADA" | "MONTO_INSUFICIENTE" | "CUOTA_PAGADA_NO_EDITABLE" | "RECIBO_ANULADO" | "CUOTA_MODIFICADA" | "COMPROBANTE_YA_REVISADO" | "ARCHIVO_INVALIDO" | "OBRA_MODIFICADA" | "CONDICIONES_INICIO_INCUMPLIDAS" | "CRONOGRAMA_MODIFICADO" | "CRONOGRAMA_YA_GENERADO" | "DEPENDENCIA_CIRCULAR" | "DEPENDENCIA_ENTRE_OBRAS" | "CONFLICTO_CONTRATISTA" | "TAREA_SIN_TURNOS" | "CUOTA_NO_VINCULABLE" | "HITO_YA_APROBADO" | "FERIADO_DUPLICADO" | "CONTRATISTA_NO_HABILITADO" | "REASIGNACION_REQUERIDA" | "TAREA_MODIFICADA" | "FOTO_REQUERIDA" | "DISENO_MODIFICADO" | "CHECKLIST_INCOMPLETO" | "AMBIENTE_CERRADO" | "VERSION_EN_CURSO" | "VERSION_SIN_ARCHIVOS" | "MATERIALES_NO_ENTREGADOS" | "PEDIDO_MODIFICADO" | "ENTREGA_MODIFICADA" | "PEDIDOS_DE_OTRA_OBRA" | "FRANJA_FUERA_DE_REGLAMENTO" | "COMPROBANTE_INVALIDO" | "CANTIDADES_NO_CUADRAN";
+        CodigoError: "VALIDACION" | "SOLICITUD_INVALIDA" | "NO_AUTENTICADO" | "SIN_PERMISO" | "NO_ENCONTRADO" | "CONFLICTO" | "DEMASIADOS_INTENTOS" | "ERROR_INTERNO" | "CREDENCIALES_INVALIDAS" | "DOSFA_REQUERIDO" | "CODIGO_INVALIDO" | "CUENTA_INHABILITADA" | "SOPORTE_SOLO_LECTURA" | "CUENTA_BLOQUEADA" | "TOKEN_INVALIDO" | "EMAIL_DUPLICADO" | "CUENTA_EXISTENTE" | "ULTIMA_ARQUITECTA" | "CONTRATISTA_CON_TAREAS" | "TRANSICION_INVALIDA" | "PERMISO_NO_EDITABLE" | "METODO_INGRESO_UNICO" | "NOTIFICACION_OBLIGATORIA" | "CLIENTE_DUPLICADO" | "CLIENTE_NO_ACTIVO" | "CLIENTE_INACTIVO" | "CONTACTO_REQUERIDO" | "ID_EN_USO" | "RUBRO_DUPLICADO" | "ITEM_INACTIVO" | "PRESUPUESTO_NO_EDITABLE" | "PRESUPUESTO_MODIFICADO" | "VARIABLE_DESCONOCIDA" | "VARIABLES_SIN_VALOR" | "PLANTILLA_INCOMPATIBLE" | "RELEVAMIENTO_DE_OTRO_CLIENTE" | "TIPO_INCOMPATIBLE" | "SENA_REQUERIDA" | "PLAN_NO_SUMA_TOTAL" | "PRESUPUESTO_VACIO" | "PRESUPUESTO_VENCIDO" | "PRESUPUESTO_ANULADO" | "VERSION_REEMPLAZADA" | "VERSION_ANTERIOR_ACEPTADA" | "NO_SON_VERSIONES" | "TERMINOS_REQUERIDOS" | "SIN_PARTIDAS_ACEPTADAS" | "PARTIDA_VENCIDA" | "SESION_REQUERIDA" | "PERMISO_INSUFICIENTE" | "CUOTA_NO_HABILITADA" | "MONTO_INSUFICIENTE" | "CUOTA_PAGADA_NO_EDITABLE" | "RECIBO_ANULADO" | "CUOTA_MODIFICADA" | "COMPROBANTE_YA_REVISADO" | "ARCHIVO_INVALIDO" | "OBRA_MODIFICADA" | "CONDICIONES_INICIO_INCUMPLIDAS" | "CRONOGRAMA_MODIFICADO" | "CRONOGRAMA_YA_GENERADO" | "DEPENDENCIA_CIRCULAR" | "DEPENDENCIA_ENTRE_OBRAS" | "CONFLICTO_CONTRATISTA" | "TAREA_SIN_TURNOS" | "CUOTA_NO_VINCULABLE" | "HITO_YA_APROBADO" | "FERIADO_DUPLICADO" | "CONTRATISTA_NO_HABILITADO" | "REASIGNACION_REQUERIDA" | "TAREA_MODIFICADA" | "FOTO_REQUERIDA" | "DISENO_MODIFICADO" | "CHECKLIST_INCOMPLETO" | "AMBIENTE_CERRADO" | "VERSION_EN_CURSO" | "VERSION_SIN_ARCHIVOS" | "MATERIALES_NO_ENTREGADOS" | "PEDIDO_MODIFICADO" | "ENTREGA_MODIFICADA" | "PEDIDOS_DE_OTRA_OBRA" | "FRANJA_FUERA_DE_REGLAMENTO" | "COMPROBANTE_INVALIDO" | "CANTIDADES_NO_CUADRAN" | "LEGAJO_MODIFICADO" | "AYUDANTE_MODIFICADO" | "CAMBIO_CBU_PENDIENTE" | "TAREAS_DE_OTRO_CONTRATISTA" | "DESCUENTO_INVALIDO" | "COMPROBANTE_REQUERIDO";
         ErrorDeCampo: {
             /** @example email */
             campo: string;
@@ -6174,6 +6748,13 @@ export interface components {
                     /** Format: uuid */
                     id: string;
                     nombre: string;
+                    /** @description Habilitado hoy: legajo completo y documentación vigente (010 CA-1.5) */
+                    habilitado: boolean;
+                    /**
+                     * @description Aviso junto al contratista, p. ej. "Legajo incompleto"
+                     * @enum {string|null}
+                     */
+                    motivo: "LEGAJO_INCOMPLETO" | "ART_VENCIDA" | "SEGURO_VENCIDO" | "ANTECEDENTES_VENCIDOS" | null;
                 } | null;
                 /** Format: date */
                 noAntesDe: string | null;
@@ -6425,9 +7006,10 @@ export interface components {
                 tareaId: string;
                 /** @enum {string} */
                 motivo: "SIN_CONTRATISTA" | "YA_ENVIADA" | "CONTRATISTA_INACTIVO" | "CONTRATISTA_NO_HABILITADO" | "CONFLICTO_CONTRATISTA";
+                /** @description CONTRATISTA_NO_HABILITADO: {motivo, motivos[]} (spec 010); CONFLICTO_CONTRATISTA: {conflictos[]} */
                 detalle?: unknown;
             }[];
-            /** @description false = ART y seguro sin verificar hasta la spec 010 (CA-2.2) */
+            /** @description Siempre true desde la spec 010: el legajo y la documentación se verifican (CA-2.2) */
             habilitacionVerificada: boolean;
         };
         TareaReasignada: {
@@ -6451,6 +7033,11 @@ export interface components {
             diasOcupados: string[];
             habilitado: boolean;
             habilitacionVerificada: boolean;
+            /**
+             * @description Por qué no está habilitado (aviso "Legajo incompleto", 010 CA-1.5)
+             * @enum {string|null}
+             */
+            motivo: "LEGAJO_INCOMPLETO" | "ART_VENCIDA" | "SEGURO_VENCIDO" | "ANTECEDENTES_VENCIDOS" | null;
             previsto: boolean;
         }[];
         TransicionDeTarea: {
@@ -6999,6 +7586,490 @@ export interface components {
             rol: string | null;
             telefono: string | null;
         }[];
+        CambioCbu: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            legajoId: string;
+            cbuAnterior: string | null;
+            aliasAnterior: string | null;
+            cbuNuevo: string | null;
+            aliasNuevo: string | null;
+            /** @enum {string} */
+            estado: "PENDIENTE" | "CONFIRMADO" | "RECHAZADO";
+            /** Format: uuid */
+            solicitadoPor: string;
+            /** Format: date-time */
+            solicitadoEn: string;
+            /** Format: uuid */
+            resueltoPor: string | null;
+            /** Format: date-time */
+            resueltoEn: string | null;
+            motivoRechazo: string | null;
+        };
+        CambiosCbu: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            legajoId: string;
+            cbuAnterior: string | null;
+            aliasAnterior: string | null;
+            cbuNuevo: string | null;
+            aliasNuevo: string | null;
+            /** @enum {string} */
+            estado: "PENDIENTE" | "CONFIRMADO" | "RECHAZADO";
+            /** Format: uuid */
+            solicitadoPor: string;
+            /** Format: date-time */
+            solicitadoEn: string;
+            /** Format: uuid */
+            resueltoPor: string | null;
+            /** Format: date-time */
+            resueltoEn: string | null;
+            motivoRechazo: string | null;
+            usuario: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                apellido: string;
+            };
+        }[];
+        LegajoCompleto: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            usuario: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                apellido: string;
+                email: string;
+                telefono: string | null;
+                /** @enum {string} */
+                perfil: "CONTRATISTA" | "DISENADOR";
+                estado: string;
+            };
+            tieneFoto: boolean;
+            nombreFantasia: string | null;
+            /** @enum {string|null} */
+            condicionIva: "MONOTRIBUTO" | "RESPONSABLE_INSCRIPTO" | null;
+            banco: string | null;
+            gremios: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+            }[];
+            zona: string | null;
+            cantidadAyudantes: number | null;
+            /** @description Campos o documentos que faltan para completar el legajo */
+            faltantes: string[];
+            /** @description Habilitado hoy para recibir tareas; null para diseñadores */
+            habilitado: boolean | null;
+            motivos: ("LEGAJO_INCOMPLETO" | "ART_VENCIDA" | "SEGURO_VENCIDO" | "ANTECEDENTES_VENCIDOS")[];
+            /** @description Historial (CA-5.1), con los mismos números que los candidatos; null para diseñadores */
+            historial: {
+                /** @description Obras con alguna tarea suya aprobada */
+                obras: number;
+                /** @description Tareas aprobadas que entregó */
+                tareasRealizadas: number;
+                /** @description % de tareas entregadas con correcciones (007 CA-7.2) */
+                pctCorrecciones: string | null;
+                /** @description Días de atraso acumulados */
+                diasAtraso: number;
+            } | null;
+            dni: string | null;
+            /** Format: date */
+            fechaNacimiento: string | null;
+            cuit: string | null;
+            cbu: string | null;
+            alias: string | null;
+            documentos: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                tipo: "ART" | "SEGURO_RC" | "ANTECEDENTES";
+                /** Format: date */
+                vencimiento: string;
+                vigente: boolean;
+                archivo: {
+                    nombre: string;
+                    mime: string;
+                };
+            }[];
+            ayudantes: components["schemas"]["Ayudante"][];
+            cambioCbuPendiente: components["schemas"]["CambioCbu"] | null;
+        };
+        LegajoParaArquitecta: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            usuario: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                apellido: string;
+                email: string;
+                telefono: string | null;
+                /** @enum {string} */
+                perfil: "CONTRATISTA" | "DISENADOR";
+                estado: string;
+            };
+            tieneFoto: boolean;
+            nombreFantasia: string | null;
+            /** @enum {string|null} */
+            condicionIva: "MONOTRIBUTO" | "RESPONSABLE_INSCRIPTO" | null;
+            banco: string | null;
+            gremios: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+            }[];
+            zona: string | null;
+            cantidadAyudantes: number | null;
+            /** @description Campos o documentos que faltan para completar el legajo */
+            faltantes: string[];
+            /** @description Habilitado hoy para recibir tareas; null para diseñadores */
+            habilitado: boolean | null;
+            motivos: ("LEGAJO_INCOMPLETO" | "ART_VENCIDA" | "SEGURO_VENCIDO" | "ANTECEDENTES_VENCIDOS")[];
+            /** @description Historial (CA-5.1), con los mismos números que los candidatos; null para diseñadores */
+            historial: {
+                /** @description Obras con alguna tarea suya aprobada */
+                obras: number;
+                /** @description Tareas aprobadas que entregó */
+                tareasRealizadas: number;
+                /** @description % de tareas entregadas con correcciones (007 CA-7.2) */
+                pctCorrecciones: string | null;
+                /** @description Días de atraso acumulados */
+                diasAtraso: number;
+            } | null;
+            documentos: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                tipo: "ART" | "SEGURO_RC" | "ANTECEDENTES";
+                /** Format: date */
+                vencimiento: string;
+                vigente: boolean;
+            }[];
+            ayudantes: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                tieneFoto: boolean;
+                activo: boolean;
+                /** Format: date-time */
+                bajaEn: string | null;
+                art: {
+                    /** Format: uuid */
+                    id: string;
+                    /** Format: date */
+                    vencimiento: string;
+                    vigente: boolean;
+                } | null;
+                version: number;
+            }[];
+            /** @description Promedio de calidad, puntualidad y limpieza (CA-5.2) */
+            calificacion: string | null;
+        };
+        Legajo: components["schemas"]["LegajoCompleto"] | components["schemas"]["LegajoParaArquitecta"];
+        GremiosLegajo: {
+            /** Format: uuid */
+            id: string;
+            nombre: string;
+        }[];
+        ResumenesLegajo: {
+            /** Format: uuid */
+            id: string;
+            usuario: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                apellido: string;
+                email: string;
+                /** @enum {string} */
+                perfil: "CONTRATISTA" | "DISENADOR";
+                estado: string;
+            };
+            gremios: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+            }[];
+            /** @description Campos o documentos que faltan para completar el legajo */
+            faltantes: string[];
+            /** @description Habilitado hoy para recibir tareas; null para diseñadores */
+            habilitado: boolean | null;
+            motivos: ("LEGAJO_INCOMPLETO" | "ART_VENCIDA" | "SEGURO_VENCIDO" | "ANTECEDENTES_VENCIDOS")[];
+            /** @description Documentos vencidos o por vencer (también de ayudantes) */
+            documentos: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                tipo: "ART" | "SEGURO_RC" | "ANTECEDENTES";
+                /** Format: date */
+                vencimiento: string;
+                vencido: boolean;
+                ayudante: {
+                    /** Format: uuid */
+                    id: string;
+                    nombre: string;
+                } | null;
+            }[];
+        }[];
+        Ayudante: {
+            /** Format: uuid */
+            id: string;
+            nombre: string;
+            tieneFoto: boolean;
+            activo: boolean;
+            /** Format: date-time */
+            bajaEn: string | null;
+            art: {
+                /** Format: uuid */
+                id: string;
+                /** Format: date */
+                vencimiento: string;
+                vigente: boolean;
+            } | null;
+            version: number;
+            dni: string;
+        };
+        Credencial: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            persona: "CONTRATISTA" | "AYUDANTE";
+            nombre: string;
+            /** @description Administración y el titular; la Arquitecta no lo recibe */
+            dni?: string | null;
+            /** @description Gremios (rubros); el ayudante muestra los de su contratista */
+            gremios: string[];
+            /** @description Obras con turno hoy (H15) */
+            obrasHoy: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+            }[];
+            /** Format: date */
+            artVence: string | null;
+            /** @description CA-7.1b */
+            habilitadoHoy: boolean;
+            /** @enum {string} */
+            estado: "ACTIVA" | "REVOCADA";
+            /** @description Dirección del QR; no va si está revocada ni para la Arquitecta */
+            url?: string;
+            /** Format: date-time */
+            emitidaEn: string;
+            /** Format: date-time */
+            revocadaEn: string | null;
+            motivoRevocacion: string | null;
+        };
+        Credenciales: components["schemas"]["Credencial"][];
+        MiCredencial: {
+            titular: components["schemas"]["Credencial"];
+            ayudantes: components["schemas"]["Credencial"][];
+        };
+        CredencialPublica: {
+            nombre: string;
+            gremios: string[];
+            habilitadoHoy: boolean;
+            tieneFoto: boolean;
+        };
+        APagarPorContratista: {
+            contratista: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                apellido: string;
+                estado: string;
+            };
+            /** @description Cuenta confirmada del legajo; null si no tiene legajo */
+            cuenta: {
+                banco: string | null;
+                cbu: string | null;
+                alias: string | null;
+                /** @description Hay un cambio de CBU sin confirmar (CA-4.2) */
+                cambioPendiente: boolean;
+            } | null;
+            tareas: {
+                /** Format: uuid */
+                tareaId: string;
+                titulo: string;
+                obra: {
+                    /** Format: uuid */
+                    id: string;
+                    nombre: string;
+                };
+                monto: string;
+                /** Format: date-time */
+                aprobadaEn: string | null;
+            }[];
+            total: string;
+            anticipos: {
+                /** Format: uuid */
+                id: string;
+                obra: {
+                    /** Format: uuid */
+                    id: string;
+                    nombre: string;
+                };
+                tarea: {
+                    /** Format: uuid */
+                    id: string;
+                    titulo: string;
+                } | null;
+                monto: string;
+                saldo: string;
+                /** Format: date */
+                fecha: string;
+            }[];
+        }[];
+        PropuestaPagoContratista: {
+            totalTareas: string;
+            descuentos: {
+                /** Format: uuid */
+                anticipoId: string;
+                monto: string;
+                saldo: string;
+            }[];
+            monto: string;
+        };
+        PagoContratista: {
+            /** Format: uuid */
+            id: string;
+            contratista: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                apellido: string;
+            };
+            totalTareas: string;
+            totalDescontado: string;
+            /** @description Total de las tareas menos los anticipos descontados */
+            monto: string;
+            /** @enum {string} */
+            medio: "TRANSFERENCIA" | "EFECTIVO";
+            /** Format: date */
+            fecha: string;
+            tieneComprobante: boolean;
+            /** @description Copia de la cuenta confirmada al pagar por transferencia; solo para Administración */
+            cuentaDestino?: {
+                cbu: string | null;
+                alias: string | null;
+            } | null;
+            /** Format: uuid */
+            registradoPor: string;
+            /** Format: date-time */
+            registradoEn: string;
+            tareas: {
+                /** Format: uuid */
+                tareaId: string;
+                titulo: string;
+                obra: {
+                    /** Format: uuid */
+                    id: string;
+                    nombre: string;
+                };
+                monto: string;
+                descontado: string;
+            }[];
+            descuentos: {
+                /** Format: uuid */
+                anticipoId: string;
+                /** Format: uuid */
+                tareaId: string;
+                monto: string;
+            }[];
+        };
+        PagosContratista: components["schemas"]["PagoContratista"][];
+        Anticipo: {
+            /** Format: uuid */
+            id: string;
+            contratista: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                apellido: string;
+            };
+            obra: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+            };
+            tarea: {
+                /** Format: uuid */
+                id: string;
+                titulo: string;
+            } | null;
+            monto: string;
+            saldo: string;
+            /** @enum {string} */
+            medio: "TRANSFERENCIA" | "EFECTIVO";
+            /** Format: date */
+            fecha: string;
+            nota: string | null;
+            tieneComprobante: boolean;
+            /** Format: uuid */
+            registradoPor: string;
+            /** Format: date-time */
+            registradoEn: string;
+        };
+        Anticipos: components["schemas"]["Anticipo"][];
+        MisCobros: {
+            tareas: {
+                /** Format: uuid */
+                tareaId: string;
+                titulo: string;
+                obra: {
+                    /** Format: uuid */
+                    id: string;
+                    nombre: string;
+                };
+                estado: string;
+                aprobado: string;
+                /** @description Descontado en su pago o, sin pagar, saldo de los anticipos de la tarea */
+                anticipos: string;
+                pagado: string;
+                /** @description aprobado - anticipos - pagado, nunca negativo */
+                saldo: string;
+                /** Format: uuid */
+                pagoId: string | null;
+            }[];
+            anticipos: {
+                /** Format: uuid */
+                id: string;
+                obra: {
+                    /** Format: uuid */
+                    id: string;
+                    nombre: string;
+                };
+                tarea: {
+                    /** Format: uuid */
+                    id: string;
+                    titulo: string;
+                } | null;
+                monto: string;
+                saldo: string;
+                /** Format: date */
+                fecha: string;
+                /** @enum {string} */
+                medio: "TRANSFERENCIA" | "EFECTIVO";
+                tieneComprobante: boolean;
+            }[];
+            pagos: {
+                /** Format: uuid */
+                id: string;
+                /** Format: date */
+                fecha: string;
+                /** @enum {string} */
+                medio: "TRANSFERENCIA" | "EFECTIVO";
+                totalTareas: string;
+                totalDescontado: string;
+                monto: string;
+                tieneComprobante: boolean;
+                tareaIds: string[];
+            }[];
+        };
     };
     responses: never;
     parameters: never;
@@ -22423,7 +23494,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problema"];
                 };
             };
-            /** @description `CONTRATISTA_NO_HABILITADO`: El contratista no está habilitado (ART o seguro vencidos) */
+            /** @description `CONTRATISTA_NO_HABILITADO`: El contratista no está habilitado (legajo incompleto o documentación vencida) */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -27923,6 +28994,2802 @@ export interface operations {
             };
             /** @description `NO_ENCONTRADO`: Recurso no encontrado */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    MiLegajoController_obtener: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegajoCompleto"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    MiLegajoController_editar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Versión leída de la entidad (bloqueo optimista) */
+                    version: number;
+                    nombreFantasia: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegajoCompleto"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `LEGAJO_MODIFICADO`: El legajo cambió mientras lo mirabas; recargalo */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    CambiosCbuController_solicitar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description Id generado en el cliente (idempotencia)
+                     */
+                    id: string;
+                    cbu?: string;
+                    alias?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CambioCbu"];
+                };
+            };
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CambioCbu"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `CAMBIO_CBU_PENDIENTE`: Ya hay un cambio de CBU pendiente de confirmación. `ID_EN_USO`: Ese id ya se usó para un alta con otros datos */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    CambiosCbuController_listar: {
+        parameters: {
+            query?: {
+                estado?: "PENDIENTE" | "CONFIRMADO" | "RECHAZADO";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CambiosCbu"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    CambiosCbuController_confirmar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CambioCbu"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    CambiosCbuController_rechazar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    motivo: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CambioCbu"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    LegajosController_listar: {
+        parameters: {
+            query?: {
+                perfil?: "CONTRATISTA" | "DISENADOR";
+                /** @description Legajos incompletos o con documentación vencida o por vencer (CA-1.6). Para Administración, true por defecto */
+                pendientes?: "true" | "false";
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumenesLegajo"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    LegajosController_gremios: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GremiosLegajo"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    LegajosController_detalle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Legajo"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    LegajosController_editar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Versión leída de la entidad (bloqueo optimista) */
+                    version: number;
+                    dni?: string | null;
+                    /** Format: date */
+                    fechaNacimiento?: string | null;
+                    /**
+                     * Format: uuid
+                     * @description Archivo subido por tus con entidad legajo-foto
+                     */
+                    fotoId?: string | null;
+                    nombreFantasia?: string | null;
+                    telefono?: string | null;
+                    cuit?: string | null;
+                    /** @enum {string|null} */
+                    condicionIva?: "MONOTRIBUTO" | "RESPONSABLE_INSCRIPTO" | null;
+                    banco?: string | null;
+                    cbu?: string | null;
+                    alias?: string | null;
+                    /** @description Rubros del catálogo (H3); solo contratistas */
+                    gremioIds?: string[];
+                    zona?: string | null;
+                    cantidadAyudantes?: number | null;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegajoCompleto"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `CAMBIO_CBU_PENDIENTE`: Ya hay un cambio de CBU pendiente de confirmación. `LEGAJO_MODIFICADO`: El legajo cambió mientras lo mirabas; recargalo */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `COMPROBANTE_INVALIDO`: El comprobante no corresponde a esta obra */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    LegajosController_cargarDocumento: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description Id generado en el cliente (idempotencia)
+                     */
+                    id: string;
+                    /** @enum {string} */
+                    tipo: "ART" | "SEGURO_RC" | "ANTECEDENTES";
+                    /**
+                     * Format: uuid
+                     * @description Archivo subido por tus con entidad legajo-documento
+                     */
+                    archivoId: string;
+                    /** Format: date */
+                    vencimiento: string;
+                    /**
+                     * Format: uuid
+                     * @description ART de un ayudante del contratista (H7: solo ART)
+                     */
+                    ayudanteId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegajoCompleto"];
+                };
+            };
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegajoCompleto"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ID_EN_USO`: Ese id ya se usó para un alta con otros datos. `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `COMPROBANTE_INVALIDO`: El comprobante no corresponde a esta obra */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    LegajosController_foto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description El archivo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    LegajosController_archivoDocumento: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                docId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description El archivo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    AyudantesController_alta: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description Id generado en el cliente (idempotencia)
+                     */
+                    id: string;
+                    nombre: string;
+                    dni: string;
+                    /**
+                     * Format: uuid
+                     * @description Archivo subido por tus con entidad legajo-foto
+                     */
+                    fotoId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ayudante"];
+                };
+            };
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ayudante"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ID_EN_USO`: Ese id ya se usó para un alta con otros datos */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `COMPROBANTE_INVALIDO`: El comprobante no corresponde a esta obra */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    AyudantesController_editar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                aid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Versión leída de la entidad (bloqueo optimista) */
+                    version: number;
+                    nombre?: string;
+                    dni?: string;
+                    /** Format: uuid */
+                    fotoId?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ayudante"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `AYUDANTE_MODIFICADO`: El ayudante cambió mientras lo mirabas; recargalo. `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `COMPROBANTE_INVALIDO`: El comprobante no corresponde a esta obra */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    AyudantesController_baja: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                aid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Versión leída de la entidad (bloqueo optimista) */
+                    version: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ayudante"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `AYUDANTE_MODIFICADO`: El ayudante cambió mientras lo mirabas; recargalo. `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    AyudantesController_foto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                aid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description El archivo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    MiCredencialController_obtener: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MiCredencial"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    CredencialesController_listar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Credenciales"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    CredencialesController_emitir: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description Ayudante del legajo; sin él, la del contratista
+                     */
+                    ayudanteId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Credencial"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    CredencialesController_revocar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    motivo: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Credencial"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    PublicoCredencialesController_ver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CredencialPublica"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    PublicoCredencialesController_foto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description La foto de la persona */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    PagosContratistasController_aPagar: {
+        parameters: {
+            query?: {
+                contratistaId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APagarPorContratista"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    PagosContratistasController_propuesta: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    contratistaId: string;
+                    /** @description Tareas Aprobada del contratista; se pagan enteras (CA-8.4) */
+                    tareaIds: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PropuestaPagoContratista"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `TAREAS_DE_OTRO_CONTRATISTA`: Un pago junta tareas de un solo contratista */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    PagosContratistasController_listar: {
+        parameters: {
+            query?: {
+                contratistaId?: string;
+                desde?: string;
+                hasta?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagosContratista"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    PagosContratistasController_registrar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description Id generado en el cliente (UUID). Con el mismo id y el mismo cuerpo, el alta devuelve el registro existente (200); con otro cuerpo, 409 ID_EN_USO
+                     */
+                    id: string;
+                    /** Format: uuid */
+                    contratistaId: string;
+                    /** @description Tareas Aprobada del contratista; se pagan enteras (CA-8.4) */
+                    tareaIds: string[];
+                    /**
+                     * @description Cuánto descontar de cada anticipo (CA-9.2)
+                     * @default []
+                     */
+                    descuentos?: {
+                        /** Format: uuid */
+                        anticipoId: string;
+                        monto: string;
+                    }[];
+                    /** @enum {string} */
+                    medio: "TRANSFERENCIA" | "EFECTIVO";
+                    /** Format: date */
+                    fecha: string;
+                    /**
+                     * Format: uuid
+                     * @description Archivo subido por tus (pago-contratista-comprobante); obligatorio si el monto es mayor que 0 (H21)
+                     */
+                    comprobanteId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagoContratista"];
+                };
+            };
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagoContratista"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ID_EN_USO`: Ese id ya se usó para un alta con otros datos. `TRANSICION_INVALIDA`: Transición de estado no permitida */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `COMPROBANTE_INVALIDO`: El comprobante no corresponde a esta obra. `COMPROBANTE_REQUERIDO`: Subí el comprobante de la transferencia o el recibo firmado. `DESCUENTO_INVALIDO`: El descuento supera el saldo del anticipo o el total de las tareas. `TAREAS_DE_OTRO_CONTRATISTA`: Un pago junta tareas de un solo contratista */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    PagosContratistasController_ver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagoContratista"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    PagosContratistasController_comprobante: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description El archivo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    AnticiposController_listar: {
+        parameters: {
+            query?: {
+                contratistaId?: string;
+                /** @description Solo los anticipos con saldo */
+                pendientes?: "true" | "false";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Anticipos"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    AnticiposController_registrar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description Id generado en el cliente (UUID). Con el mismo id y el mismo cuerpo, el alta devuelve el registro existente (200); con otro cuerpo, 409 ID_EN_USO
+                     */
+                    id: string;
+                    /** Format: uuid */
+                    contratistaId: string;
+                    /** Format: uuid */
+                    obraId: string;
+                    /** Format: uuid */
+                    tareaId?: string;
+                    monto: string;
+                    /** @enum {string} */
+                    medio: "TRANSFERENCIA" | "EFECTIVO";
+                    /** Format: date */
+                    fecha: string;
+                    /**
+                     * Format: uuid
+                     * @description Archivo subido por tus (pago-contratista-comprobante)
+                     */
+                    comprobanteId: string;
+                    nota?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Anticipo"];
+                };
+            };
+            /** @description Creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Anticipo"];
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción. `SOPORTE_SOLO_LECTURA`: El modo soporte es de solo lectura */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ID_EN_USO`: Ese id ya se usó para un alta con otros datos */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `COMPROBANTE_INVALIDO`: El comprobante no corresponde a esta obra */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    AnticiposController_comprobante: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description El archivo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            /** @description `VALIDACION`: Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `NO_ENCONTRADO`: Recurso no encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `DEMASIADOS_INTENTOS`: Demasiados intentos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `ERROR_INTERNO`: Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+        };
+    };
+    MisCobrosController_ver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MisCobros"];
+                };
+            };
+            /** @description `NO_AUTENTICADO`: Se requiere iniciar sesión */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description `SIN_PERMISO`: No tenés permiso para esta acción */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

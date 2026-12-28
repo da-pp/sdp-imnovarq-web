@@ -1,11 +1,11 @@
 import { expect, type Page } from "@playwright/test";
 import { generateSync } from "otplib";
 
-export type Credenciales = { email: string; password: string; totp: string; nombre?: string };
+export type Credenciales = { id?: string; email: string; password: string; totp: string; nombre?: string };
 
 /** Datos de ingreso que dejó la preparación (tests/e2e/preparar.ts). */
 export function credenciales(
-  perfil: "ARQUITECTA" | "ADMINISTRACION" | "CONTRATISTA" | "DISENADOR",
+  perfil: "ARQUITECTA" | "ADMINISTRACION" | "CONTRATISTA" | "DISENADOR" | "CONTRATISTA_INCOMPLETO",
 ): Credenciales | null {
   const json = process.env.E2E_PERSONAL;
   if (!json) return null;
@@ -14,8 +14,10 @@ export function credenciales(
     administracion: Credenciales;
     contratista: Credenciales & { nombre: string };
     disenador?: Credenciales;
+    contratistaIncompleto?: Credenciales & { nombre: string };
   };
   if (perfil === "DISENADOR") return p.disenador ?? null;
+  if (perfil === "CONTRATISTA_INCOMPLETO") return p.contratistaIncompleto ?? null;
   return perfil === "ARQUITECTA" ? p.arquitecta : perfil === "CONTRATISTA" ? p.contratista : p.administracion;
 }
 

@@ -3,28 +3,29 @@
 // subida se retoma con el mismo id. Las imágenes se comprimen; sin ubicación.
 import { type DetailedError, Upload } from "tus-js-client";
 import { BASE_URL_POR_DEFECTO } from "@/lib/api/cliente";
-import { admitidoEn, comprimir, type DestinoMateriales, metadatosMateriales } from "@/lib/subidas";
+import { admitidoEn, comprimir, type DestinoConId, metadatosMateriales, soloImagenes } from "@/lib/subidas";
 
 const ENDPOINT = `${BASE_URL_POR_DEFECTO}/archivos/subidas`;
 
-function textoError(e: Error): string {
+function textoError(e: Error, entidad: DestinoConId["entidad"]): string {
   const status = (e as DetailedError).originalResponse?.getStatus();
   if (status === 413) return "El archivo es demasiado grande.";
   if (status === 415) return "Ese tipo de archivo no se admite.";
   if (status === 403 || status === 401) return "No podés subir archivos acá ahora.";
-  if (status === 409 || status === 422) return "Llegaste al límite de fotos de esta entrega.";
+  if (status === 409 || status === 422)
+    return entidad === "entrega-foto" ? "Llegaste al límite de fotos de esta entrega." : "No se pudo registrar el archivo. Probá de nuevo.";
   return "Se cortó la conexión. Reintentá cuando tengas señal.";
 }
 
-/** Sube el archivo; resuelve con su id cuando el servidor lo registró. */
+/** Sube el archivo (009 y 010); resuelve con su id cuando el servidor lo registró. */
 export async function subirArchivoMateriales(o: {
   archivo: File;
-  destino: DestinoMateriales;
+  destino: DestinoConId;
   token: () => string | null;
   alProgresar?: (p: number) => void;
 }): Promise<string> {
   if (!admitidoEn(o.destino.entidad, o.archivo.type))
-    throw new Error(o.destino.entidad === "entrega-foto" ? "Solo fotos JPEG, PNG o WebP." : "Solo imágenes o PDF.");
+    throw new Error(soloImagenes(o.destino.entidad) ? "Solo fotos JPEG, PNG o WebP." : "Solo imágenes o PDF.");
   const archivo = o.archivo.type.startsWith("image/") ? await comprimir(o.archivo).catch(() => o.archivo) : o.archivo;
   const huella = `innovarq-${o.destino.entidad}:${o.destino.entidadId}:${o.archivo.name}:${o.archivo.size}:${o.archivo.lastModified}`;
   const previas = await new Upload(archivo, { endpoint: ENDPOINT, fingerprint: async () => huella }).findPreviousUploads().catch(() => []);
@@ -44,7 +45,7 @@ export async function subirArchivoMateriales(o: {
         if (t) req.setHeader("Authorization", `Bearer ${t}`);
       },
       onProgress: (enviados, total) => o.alProgresar?.(total ? enviados / total : 0),
-      onError: (e) => mal(new Error(textoError(e))),
+      onError: (e) => mal(new Error(textoError(e, o.destino.entidad))),
       onSuccess: () => ok(),
     });
     if (previa) subida.resumeFromPreviousUpload(previa);

@@ -135,7 +135,8 @@ test("la Arquitecta prevé al contratista y envía la asignación (RF-2)", async
   const etapas = page.getByRole("complementary", { name: "Etapas" });
   await etapas.getByRole("button", { name: /^Enviar asignaciones/ }).click();
   await expect(etapas.getByText("1 enviada.")).toBeVisible();
-  await expect(etapas.getByText(/Habilitación sin verificar/)).toBeVisible();
+  // 010 (CA-1.5): la habilitación ya se verifica; el aviso viejo no sale.
+  await expect(etapas.getByText(/Habilitación sin verificar/)).toHaveCount(0);
 });
 
 test("el contratista acepta en el celular sin pedir materiales (RF-3)", async ({ browser }) => {
@@ -247,7 +248,9 @@ test("Administración ve la tarea en A pagar, sin fotos (CA-6.2)", async ({ brow
   try {
     await ingresar(adm, administracion!);
     await adm.goto("/administracion/a-pagar");
-    await expect(adm.getByRole("row").filter({ hasText: tarea })).toBeVisible();
+    // 010 (T029): Administración arma el pago por contratista, con las tareas para elegir.
+    const grupo = adm.getByRole("region", { name: contratista!.nombre!, exact: true });
+    await expect(grupo.getByRole("group", { name: "Tareas" }).getByRole("checkbox", { name: new RegExp(tarea) })).toBeVisible();
     await expect(adm.getByRole("main").getByRole("img")).toHaveCount(0);
   } finally {
     await adm.close();

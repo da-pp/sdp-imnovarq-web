@@ -20,6 +20,7 @@ import type {
 } from "@/lib/api/tipos";
 import { diaParaMostrar } from "@/lib/cobros";
 import { desvioTexto } from "@/lib/cronograma";
+import { avisoHabilitacion } from "@/lib/legajos";
 import { claseEstado, motivoNoEnviada, NOMBRE_ESTADO_TAREA, promedioTexto, reasignable } from "@/lib/tareas";
 import { useSesion } from "@/lib/sesion/sesion";
 import { useCarga } from "@/lib/use-carga";
@@ -57,6 +58,12 @@ export function SeccionTarea007({ obraId, gantt, tarea: t, editable, alCambiar, 
         {t.aprobadaEn && desvioTexto(t.desvioRealDias) ? <span>· {desvioTexto(t.desvioRealDias)}</span> : null}
       </div>
       {aviso ? <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso> : null}
+      {t.contratista && avisoHabilitacion(t.contratista) ? (
+        <Aviso>
+          {t.contratista.nombre}: {avisoHabilitacion(t.contratista)}. Puede seguir con lo que ya aceptó, pero no se le envían ni reasignan tareas nuevas hasta que
+          regularice el legajo.
+        </Aviso>
+      ) : null}
 
       <Monto tarea={t} editable={editable && (planificada || t.estado === "RECHAZADA")} alCambiar={alCambiar} />
 
@@ -130,12 +137,7 @@ function EnviarUna({ obraId, tarea, alListo, alAviso }: { obraId: string; tarea:
       alAviso(
         no
           ? { tipo: "error", texto: `No se envió: ${motivoNoEnviada(no.motivo)}.` }
-          : {
-              tipo: "exito",
-              texto: r.habilitacionVerificada
-                ? "Asignación enviada."
-                : "Asignación enviada. Habilitación sin verificar: el ART y el seguro se controlan con los legajos.",
-            },
+          : { tipo: "exito", texto: "Asignación enviada." },
       );
       await alListo();
     } catch (e) {
@@ -212,7 +214,7 @@ function Reasignar({ tarea, alListo, alAviso }: { tarea: TareaGantt; alListo: ()
                       {promedioTexto(c.calificacion)}
                       {c.calificacion ? " ★" : ""} · {c.pctCorrecciones ?? "0"} % correcciones · {c.diasAtraso} días de atraso
                       {c.disponible ? "" : " · Ocupado en esas fechas"}
-                      {c.habilitado ? "" : " · No habilitado"}
+                      {avisoHabilitacion(c) ? ` · ${avisoHabilitacion(c)}` : ""}
                     </span>
                   </span>
                 </label>
@@ -220,8 +222,8 @@ function Reasignar({ tarea, alListo, alAviso }: { tarea: TareaGantt; alListo: ()
             ))}
         </ul>
       )}
-      {candidatos?.some((c) => !c.habilitacionVerificada) ? (
-        <p className="text-xs text-tinta/70">Habilitación sin verificar: el ART y el seguro llegan con los legajos.</p>
+      {candidatos?.some((c) => !c.previsto && !c.habilitado) ? (
+        <Aviso>Los contratistas con el legajo incompleto o la documentación vencida no pueden recibir la tarea.</Aviso>
       ) : null}
       <Campo etiqueta="Motivo" value={motivo} onChange={(e) => setMotivo(e.target.value)} ayuda="Lo ven los dos contratistas" />
       <div className="flex gap-2">
@@ -511,9 +513,6 @@ export function EnviarAsignaciones({ obraId, gantt, alListo }: { obraId: string;
                 </li>
               ))}
             </ul>
-          ) : null}
-          {!resultado.habilitacionVerificada ? (
-            <p className="mt-2">Habilitación sin verificar: el ART y el seguro se controlan con los legajos (spec 010).</p>
           ) : null}
         </Aviso>
       ) : null}

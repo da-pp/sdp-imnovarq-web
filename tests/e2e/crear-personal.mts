@@ -49,8 +49,91 @@ async function cuenta(
     dosfaMetodo: "TOTP",
     totpSecret: cifrador.cifrar(totp),
   };
-  await prisma.usuario.upsert({ where: { email }, create: { email, ...datos }, update: datos });
-  return { email, password, totp };
+  const { id } = await prisma.usuario.upsert({ where: { email }, create: { email, ...datos }, update: datos });
+  return { id, email, password, totp };
+}
+
+// Spec 010 (H24): el contratista nace con el legajo completo y vigente (todos
+// los rubros como gremios, foto y los tres documentos con vencimiento lejano),
+// para que la habilitación real no lo deje afuera del Gantt ni de la asignación.
+// Solo filas en la base: los archivos no tienen bytes en el almacenamiento.
+async function legajoCompleto(usuarioId: string) {
+  const archivo = (entidad: string, entidadId: string, mime: string, nombre: string) =>
+    prisma.archivo.create({
+      data: {
+        entidad,
+        entidadId,
+        storageKey: `pruebas-e2e/${entidad}/${crypto.randomUUID()}`,
+        nombre,
+        mime,
+        bytes: 10,
+        subidoPorId: usuarioId,
+      },
+    });
+  const base = await prisma.legajo.upsert({ where: { usuarioId }, create: { usuarioId }, update: {} });
+  const foto = await archivo("legajo-foto", base.id, "image/jpeg", "foto.jpg");
+  const legajo = await prisma.legajo.update({
+    where: { id: base.id },
+    data: {
+      dni: "12345678",
+      fechaNacimiento: new Date("1985-04-12T00:00:00.000Z"),
+      fotoArchivoId: foto.id,
+      cuit: "20123456786",
+      condicionIva: "MONOTRIBUTO",
+      banco: "Banco de pruebas",
+      cbu: "2850590940090418135201",
+      zona: "Zona de pruebas",
+      cantidadAyudantes: 0,
+    },
+  });
+  let rubros: { id: string }[] = await prisma.rubro.findMany({ select: { id: true } });
+  if (!rubros.length) {
+    rubros = [
+      await prisma.rubro.create({ data: { nombre: "Gremio de pruebas (legajos)", etapaDefecto: "Obra gruesa" } }),
+    ];
+  }
+  await prisma.legajoGremio.createMany({
+    data: rubros.map((r) => ({ legajoId: legajo.id, rubroId: r.id })),
+    skipDuplicates: true,
+  });
+  for (const tipo of ["ART", "SEGURO_RC", "ANTECEDENTES"] as const) {
+    await prisma.documentoLegajo.updateMany({
+      where: { legajoId: legajo.id, ayudanteId: null, tipo, actual: true },
+      data: { actual: false },
+    });
+    const doc = await archivo("legajo-documento", legajo.id, "application/pdf", `${tipo}.pdf`);
+    await prisma.documentoLegajo.create({
+      data: {
+        legajoId: legajo.id,
+        tipo,
+        archivoId: doc.id,
+        vencimiento: new Date("2099-12-31T00:00:00.000Z"),
+        cargadoPor: usuarioId,
+      },
+    });
+  }
+}
+
+// Spec 010 (T031): contratista con el legajo a medio cargar (solo el seguro y
+// los antecedentes), para que Administración lo complete desde la web.
+async function legajoParcial(usuarioId: string) {
+  const legajo = await prisma.legajo.upsert({ where: { usuarioId }, create: { usuarioId }, update: {} });
+  for (const tipo of ["SEGURO_RC", "ANTECEDENTES"] as const) {
+    const doc = await prisma.archivo.create({
+      data: {
+        entidad: "legajo-documento",
+        entidadId: legajo.id,
+        storageKey: `pruebas-e2e/legajo-documento/${crypto.randomUUID()}`,
+        nombre: `${tipo}.pdf`,
+        mime: "application/pdf",
+        bytes: 10,
+        subidoPorId: usuarioId,
+      },
+    });
+    await prisma.documentoLegajo.create({
+      data: { legajoId: legajo.id, tipo, archivoId: doc.id, vencimiento: new Date("2099-12-31T00:00:00.000Z"), cargadoPor: usuarioId },
+    });
+  }
 }
 
 try {
@@ -69,9 +152,16 @@ try {
     ...(await cuenta(`contratista-e2e-${sufijo}@pruebas.innovarq`, "CONTRATISTA", `Contratista ${sufijo}`)),
     nombre: `Contratista ${sufijo} E2E`,
   };
-  // Spec 008: Diseñador, para la pestaña Diseño.
+  await legajoCompleto(contratista.id);
+  // Spec 008: Diseñador, para la pestaña Diseño. Spec 010: legajo vacío.
   const disenador = await cuenta(`disenador-e2e-${sufijo}@pruebas.innovarq`, "DISENADOR", `Diseñador ${sufijo}`);
-  console.log(JSON.stringify({ arquitecta, administracion, contratista, disenador }));
+  await prisma.legajo.upsert({ where: { usuarioId: disenador.id }, create: { usuarioId: disenador.id }, update: {} });
+  const contratistaIncompleto = {
+    ...(await cuenta(`contratista-inc-e2e-${sufijo}@pruebas.innovarq`, "CONTRATISTA", `Incompleto ${sufijo}`)),
+    nombre: `Incompleto ${sufijo} E2E`,
+  };
+  await legajoParcial(contratistaIncompleto.id);
+  console.log(JSON.stringify({ arquitecta, administracion, contratista, disenador, contratistaIncompleto }));
 } finally {
   await prisma.$disconnect();
 }
