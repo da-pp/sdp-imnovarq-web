@@ -13,6 +13,7 @@ import type {
   EncargoDisenador,
   EncargoEstudio,
   EncargoSegunRol,
+  EncargosDeObra,
   EstadoEncargo,
   EstadoPagoProveedor,
   InstalacionEncargo,
@@ -24,6 +25,7 @@ import type {
   ReprogramacionEntrega,
   TipoDocumentoEncargo,
 } from "@/lib/api/tipos";
+import { mensajeDeError } from "@/lib/api/errores";
 import { diaParaMostrar, validarMontoPositivo } from "@/lib/cobros";
 import { aCentavos, montoParaMostrar } from "@/lib/presupuestos";
 
@@ -111,6 +113,24 @@ export const esVistaEstudio = (e: EncargoSegunRol): e is EncargoEstudio => "pued
 export const esVistaCliente = (e: EncargoSegunRol): e is EncargoCliente => !("puedo" in e) && "pagado" in e;
 /** Diseñador: sin montos ni cuotas. */
 export const esVistaDisenador = (e: EncargoSegunRol): e is EncargoDisenador => !("puedo" in e) && !("pagado" in e);
+
+/**
+ * T019 (R8): los encargos del cliente por obra (solo las obras con encargos) y,
+ * si alguna obra no se pudo cargar, un error que la nombra; lo demás se muestra.
+ */
+export function encargosPorObra(
+  obras: readonly { id: string; nombre: string }[],
+  resultados: readonly PromiseSettledResult<EncargosDeObra>[],
+): { obras: { obra: EncargosDeObra["obra"]; encargos: EncargoCliente[] }[]; error: string | null } {
+  const fallidas = obras.flatMap((o, i) => (resultados[i]?.status === "rejected" ? [{ obra: o, motivo: (resultados[i] as PromiseRejectedResult).reason }] : []));
+  const cargadas = resultados.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+  return {
+    obras: cargadas.map((v) => ({ obra: v.obra, encargos: v.encargos.filter(esVistaCliente) })).filter((v) => v.encargos.length > 0),
+    error: fallidas.length
+      ? `No pudimos cargar los encargos de ${fallidas.map((f) => f.obra.nombre).join(", ")}. ${mensajeDeError(fallidas[0].motivo)}`
+      : null,
+  };
+}
 
 /** CA-3.1: cuotas de hito de evento que se pueden marcar desde el encargo (004). */
 export const hitosParaMarcar = (cuotas: readonly CuotaEncargo[]) =>

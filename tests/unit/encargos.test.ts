@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ErrorApi, mensajeDeError } from "@/lib/api/errores";
-import type { CuotaEncargo, DocumentoEncargo, EncargoSegunRol, ProveedorEstudio } from "@/lib/api/tipos";
+import type { CuotaEncargo, DocumentoEncargo, EncargoSegunRol, EncargosDeObra, ProveedorEstudio } from "@/lib/api/tipos";
 import {
   alternarTarea,
   armarAnulacionPago,
@@ -10,6 +10,7 @@ import {
   armarRecepcion,
   armarReprogramacion,
   documentosConVersiones,
+  encargosPorObra,
   esVistaCliente,
   esVistaDisenador,
   esVistaEstudio,
@@ -204,6 +205,32 @@ describe("proyecciones por rol (plan §6.8)", () => {
     expect([esVistaEstudio(estudio), esVistaCliente(estudio), esVistaDisenador(estudio)]).toEqual([true, false, false]);
     expect([esVistaEstudio(cliente), esVistaCliente(cliente), esVistaDisenador(cliente)]).toEqual([false, true, false]);
     expect([esVistaEstudio(disenador), esVistaCliente(disenador), esVistaDisenador(disenador)]).toEqual([false, false, true]);
+  });
+
+  describe("mis encargos por obra (T019, R8)", () => {
+    const obra = (id: string, nombre: string) => ({ id, nombre, estado: "EN_CURSO" });
+    const vista = (o: ReturnType<typeof obra>, encargos: EncargoSegunRol[]) =>
+      ({ status: "fulfilled", value: { obra: o, encargos } }) as PromiseSettledResult<EncargosDeObra>;
+    const casa = obra("o1", "Casa Pérez");
+    const depto = obra("o2", "Depto Belgrano");
+    const local = obra("o3", "Local Palermo");
+
+    it("junta las obras con encargos del cliente y deja afuera las vacías", () => {
+      const r = encargosPorObra([casa, depto], [vista(casa, [cliente, disenador]), vista(depto, [])]);
+      expect(r.obras).toEqual([{ obra: casa, encargos: [cliente] }]);
+      expect(r.error).toBeNull();
+    });
+
+    it("una obra que falla no se calla: el resto se muestra y el error nombra la obra", () => {
+      const r = encargosPorObra(
+        [casa, depto, local],
+        [vista(casa, [cliente]), { status: "rejected", reason: new Error("red") }, { status: "rejected", reason: new Error("red") }],
+      );
+      expect(r.obras.map((x) => x.obra.id)).toEqual(["o1"]);
+      expect(r.error).toContain("Depto Belgrano");
+      expect(r.error).toContain("Local Palermo");
+      expect(r.error).toContain(mensajeDeError(new Error("red")));
+    });
   });
 });
 

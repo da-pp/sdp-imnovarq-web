@@ -15,24 +15,21 @@ import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { pedir } from "@/lib/api/errores";
 import type { EncargoCliente, EncargosDeObra, ObraDeLista } from "@/lib/api/tipos";
 import { admiteComprobante, diaParaMostrar, NOMBRE_ESTADO_CUOTA } from "@/lib/cobros";
-import { esVistaCliente, montosPorMoneda, saldoCubierto, textoEntrega } from "@/lib/encargos";
+import { encargosPorObra, montosPorMoneda, saldoCubierto, textoEntrega } from "@/lib/encargos";
 import { montoParaMostrar } from "@/lib/presupuestos";
 import { useSesion } from "@/lib/sesion/sesion";
 import { useCarga } from "@/lib/use-carga";
 
-type ObraConEncargos = { obra: EncargosDeObra["obra"]; encargos: EncargoCliente[] };
 
 export function MisEncargos() {
   const { api } = useSesion();
-  const cargar = useCallback(async (): Promise<ObraConEncargos[]> => {
+  // T019 (R8): una obra que no carga no se calla; se muestra el resto y el error.
+  const cargar = useCallback(async () => {
     const obras = await pedir<ObraDeLista[]>(api.GET("/obras", { params: { query: {} } }));
-    const vistas = await Promise.all(
-      obras.map((o) => pedir<EncargosDeObra>(api.GET("/obras/{obraId}/encargos", { params: { path: { obraId: o.id } } })).catch(() => null)),
+    const vistas = await Promise.allSettled(
+      obras.map((o) => pedir<EncargosDeObra>(api.GET("/obras/{obraId}/encargos", { params: { path: { obraId: o.id } } }))),
     );
-    return vistas
-      .filter((v): v is EncargosDeObra => !!v)
-      .map((v) => ({ obra: v.obra, encargos: v.encargos.filter(esVistaCliente) }))
-      .filter((v) => v.encargos.length > 0);
+    return encargosPorObra(obras, vistas);
   }, [api]);
   const { datos, error, cargando } = useCarga(cargar);
 
@@ -51,13 +48,15 @@ export function MisEncargos() {
         <p className="text-sm text-tinta/60">Muebles, mesadas y otros trabajos que se fabrican aparte: cuándo llegan, lo que pagaste y lo que falta.</p>
       </header>
 
-      {!datos.length ? (
+      {datos.error ? <Aviso>{datos.error}</Aviso> : null}
+
+      {!datos.obras.length && !datos.error ? (
         <EstadoVacio titulo="Todavía no tenés encargos" pista="Cuando pagues el anticipo de un encargo, acá vas a ver cuándo llega y lo que falta pagar." />
       ) : null}
 
-      {datos.map(({ obra, encargos }) => (
+      {datos.obras.map(({ obra, encargos }) => (
         <section key={obra.id} aria-label={obra.nombre} className="flex flex-col gap-6">
-          {datos.length > 1 ? <h2 className="font-serif text-2xl">{obra.nombre}</h2> : null}
+          {datos.obras.length > 1 ? <h2 className="font-serif text-2xl">{obra.nombre}</h2> : null}
           {encargos.map((e) => (
             <TarjetaEncargo key={e.id} e={e} />
           ))}

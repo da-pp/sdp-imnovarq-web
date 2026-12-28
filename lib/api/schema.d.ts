@@ -10875,7 +10875,7 @@ export interface components {
                 noIncluye: string[];
                 precio: string;
                 /** @description Solo la Arquitecta (CA-1.2) */
-                costo?: string;
+                costo: string;
                 /** @description Plano de referencia de la partida (N-072) */
                 plano: {
                     /** Format: uuid */
@@ -10942,7 +10942,7 @@ export interface components {
                 monto: string;
             }[];
             /** @description Solo la Arquitecta (CA-5.2) */
-            margen?: {
+            margen: {
                 presupuestado: {
                     /** @enum {string} */
                     moneda: "ARS" | "USD";
@@ -10998,6 +10998,165 @@ export interface components {
             };
             version: number;
         };
+        EncargoAdministracion: {
+            /** Format: uuid */
+            id: string;
+            titulo: string;
+            esAdicional: boolean;
+            presupuesto: {
+                /** Format: uuid */
+                id: string;
+                codigo: string;
+            };
+            /** @enum {string} */
+            moneda: "ARS" | "USD";
+            /** @enum {string} */
+            estado: "EN_FABRICACION" | "ENTREGADO";
+            proveedor: {
+                /** Format: uuid */
+                id: string;
+                nombre: string;
+                cuit: string | null;
+                /** @enum {string} */
+                estado: "ACTIVO" | "INACTIVO";
+            } | null;
+            plazo: {
+                dias: number | null;
+                /** Format: date */
+                fecha: string | null;
+            };
+            /** Format: date */
+            fechaAnticipo: string;
+            /**
+             * Format: date
+             * @description null: a confirmar (H3)
+             */
+            fechaEstimada: string | null;
+            entrega: {
+                /** Format: date */
+                fecha: string | null;
+                entregado: boolean;
+                desde: string | null;
+                hasta: string | null;
+                /** Format: date-time */
+                entregadoEn: string | null;
+                /** Format: date */
+                entregadoDia: string | null;
+            };
+            partidas: {
+                /** Format: uuid */
+                id: string;
+                numero: number;
+                titulo: string;
+                vinietas: string[];
+                incluye: string[];
+                noIncluye: string[];
+                precio: string;
+                /** @description Plano de referencia de la partida (N-072) */
+                plano: {
+                    /** Format: uuid */
+                    archivoId: string;
+                    nombre: string;
+                    mime: string;
+                } | null;
+            }[];
+            cuotas: {
+                /** Format: uuid */
+                id: string;
+                numero: number;
+                concepto: string;
+                monto: string;
+                /** @enum {string} */
+                moneda: "ARS" | "USD";
+                /** @enum {string} */
+                estado: "PROGRAMADA" | "HABILITADA" | "EN_VALIDACION" | "PAGADA" | "VENCIDA" | "ANULADA";
+                disparadorTipo: string;
+                disparador: string;
+                hito: string | null;
+                /** Format: date */
+                fechaPrevista: string | null;
+                version: number;
+                /** @description Hito de evento programado y permiso de la 004 (CA-3.1) */
+                puedoMarcarHito: boolean;
+            }[];
+            totales: {
+                /** @description Partidas aceptadas */
+                precio: string;
+                cobrado: {
+                    /** @enum {string} */
+                    moneda: "ARS" | "USD";
+                    monto: string;
+                }[];
+                saldo: {
+                    /** @enum {string} */
+                    moneda: "ARS" | "USD";
+                    monto: string;
+                }[];
+            };
+            pagosProveedor: {
+                /** Format: uuid */
+                id: string;
+                monto: string;
+                /** @enum {string} */
+                moneda: "ARS" | "USD";
+                /** Format: date */
+                fecha: string;
+                /** @enum {string} */
+                medio: "TRANSFERENCIA" | "EFECTIVO";
+                notas: string | null;
+                /** @enum {string} */
+                estado: "REGISTRADO" | "ANULADO";
+                motivoAnulacion: string | null;
+                /** Format: date-time */
+                anuladoEn: string | null;
+                version: number;
+            }[];
+            /** @description Pagado vigente al proveedor */
+            pagado: {
+                /** @enum {string} */
+                moneda: "ARS" | "USD";
+                monto: string;
+            }[];
+            instalaciones: {
+                /** Format: uuid */
+                tareaId: string;
+                titulo: string;
+                /** Format: date */
+                inicio: string | null;
+                /** Format: date */
+                fin: string | null;
+                /** @enum {string} */
+                origen: "PARTIDA" | "MANUAL";
+            }[];
+            documentos: components["schemas"]["DocumentoEncargo"][];
+            historial: {
+                /** @enum {string|null} */
+                de: "EN_FABRICACION" | "ENTREGADO" | null;
+                /** @enum {string} */
+                a: "EN_FABRICACION" | "ENTREGADO";
+                /** Format: date */
+                fechaAnterior: string | null;
+                /** Format: date */
+                fechaNueva: string | null;
+                motivo: string | null;
+                /** Format: uuid */
+                usuarioId: string | null;
+                /** Format: date-time */
+                en: string;
+            }[];
+            puedo: {
+                reprogramar: boolean;
+                recibir: boolean;
+                cambiarProveedor: boolean;
+                vincularInstalacion: boolean;
+                subirDocumento: boolean;
+                registrarPago: boolean;
+                anularPago: boolean;
+                marcarHito: boolean;
+            };
+            version: number;
+        };
+        EncargoDelEstudio: components["schemas"]["EncargoEstudio"] | components["schemas"]["EncargoAdministracion"];
         EncargoCliente: {
             /** Format: uuid */
             id: string;
@@ -11078,7 +11237,7 @@ export interface components {
             }[];
             documentos: components["schemas"]["DocumentoEncargo"][];
         };
-        EncargoSegunRol: components["schemas"]["EncargoEstudio"] | components["schemas"]["EncargoCliente"] | components["schemas"]["EncargoDisenador"];
+        EncargoSegunRol: components["schemas"]["EncargoEstudio"] | components["schemas"]["EncargoAdministracion"] | components["schemas"]["EncargoCliente"] | components["schemas"]["EncargoDisenador"];
         EncargosDeObra: {
             obra: {
                 /** Format: uuid */
@@ -41524,7 +41683,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EncargoEstudio"];
+                    "application/json": components["schemas"]["EncargoDelEstudio"];
                 };
             };
             /** @description `VALIDACION`: Datos inválidos */
@@ -41617,7 +41776,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EncargoEstudio"];
+                    "application/json": components["schemas"]["EncargoDelEstudio"];
                 };
             };
             /** @description `VALIDACION`: Datos inválidos */

@@ -325,7 +325,12 @@ export type ProveedorEstudio = Esquemas["ProveedorEstudio"];
 export type EstadoProveedor = ProveedorEstudio["estado"];
 export type AltaProveedor = NonNullable<paths["/proveedores"]["post"]["requestBody"]>["content"]["application/json"];
 export type EdicionProveedor = NonNullable<paths["/proveedores/{id}"]["patch"]["requestBody"]>["content"]["application/json"];
-export type EncargoEstudio = Esquemas["EncargoEstudio"];
+/** Arquitecta: con costo y margen. */
+export type EncargoArquitecta = Esquemas["EncargoEstudio"];
+/** Administración: sin costo ni margen. */
+export type EncargoAdministracion = Esquemas["EncargoAdministracion"];
+/** La vista del estudio: la Arquitecta o Administración (`margen` solo en la primera). */
+export type EncargoEstudio = EncargoArquitecta | (EncargoAdministracion & { margen?: undefined });
 export type EncargoCliente = Esquemas["EncargoCliente"];
 export type EncargoDisenador = Esquemas["EncargoDisenador"];
 export type EncargoSegunRol = Esquemas["EncargoSegunRol"];
@@ -338,7 +343,7 @@ export type InstalacionEncargo = EncargoEstudio["instalaciones"][number];
 export type OrigenInstalacion = InstalacionEncargo["origen"];
 export type CambioEncargo = EncargoEstudio["historial"][number];
 export type MontoPorMoneda = EncargoEstudio["pagado"][number];
-export type MargenEncargo = NonNullable<EncargoEstudio["margen"]>;
+export type MargenEncargo = EncargoArquitecta["margen"];
 export type DocumentoEncargo = Esquemas["DocumentoEncargo"];
 export type TipoDocumentoEncargo = DocumentoEncargo["tipo"];
 export type PagoProveedorEncargo = Esquemas["PagoProveedorEncargo"];
