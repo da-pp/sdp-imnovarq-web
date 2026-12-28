@@ -20,6 +20,8 @@ import type {
   Perfil,
   PuedoIncidencia,
   ReaperturaIncidencia,
+  ReclamoCliente,
+  ReclamosDeObra,
   ResolucionIncidencia,
   TipoIncidencia,
 } from "@/lib/api/tipos";
@@ -318,4 +320,32 @@ export function mensajeIncidencia(e: unknown): string {
     if (e.codigo === "TRANSICION_INVALIDA" && e.problema.detail) return e.problema.detail;
   }
   return mensajeDeError(e);
+}
+
+// ─── Portal del cliente (CA-6.1 a CA-6.5, H1, H10) ───────────────────────────
+
+/**
+ * Los reclamos de cada obra del cliente y si puede abrir (el contacto Solo
+ * lectura no). Una obra que no cargó no se calla: se nombra en el error y se
+ * muestra el resto (como los encargos de la 014, T019).
+ */
+export function reclamosPorObra(
+  obras: readonly { id: string; nombre: string }[],
+  resultados: readonly PromiseSettledResult<ReclamosDeObra>[],
+): { obras: ReclamosDeObra[]; error: string | null } {
+  const fallidas = obras.flatMap((o, i) => (resultados[i]?.status === "rejected" ? [{ obra: o, motivo: (resultados[i] as PromiseRejectedResult).reason }] : []));
+  return {
+    obras: resultados.flatMap((r) => (r.status === "fulfilled" ? [r.value] : [])),
+    error: fallidas.length
+      ? `No pudimos cargar los reclamos de ${fallidas.map((f) => f.obra.nombre).join(", ")}. ${mensajeDeError(fallidas[0].motivo)}`
+      : null,
+  };
+}
+
+/** CA-6.5: el estado contado al cliente, con la fecha que corresponde. */
+export function estadoParaCliente(r: Pick<ReclamoCliente, "estado" | "resueltaEn" | "cerradaEn">, fecha: (iso: string) => string): string {
+  if (r.estado === "CERRADA") return r.cerradaEn ? `Cerrado el ${fecha(r.cerradaEn)}` : "Cerrado";
+  if (r.estado === "RESUELTA") return r.resueltaEn ? `Resuelto el ${fecha(r.resueltaEn)}` : "Resuelto";
+  if (r.estado === "EN_GESTION") return "El estudio lo está resolviendo";
+  return "Recibido: el estudio lo va a revisar";
 }

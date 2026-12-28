@@ -44,6 +44,7 @@ export function Cabecera() {
           { href: "/mi-obra/entregas", texto: "Entregas", activo: ruta.startsWith("/mi-obra/entregas") },
           { href: "/mi-obra/terminaciones", texto: "Terminaciones", activo: ruta.startsWith("/mi-obra/terminaciones") },
           { href: "/mi-obra/encargos", texto: "Encargos", activo: ruta.startsWith("/mi-obra/encargos") },
+          { href: "/mi-obra/reclamos", texto: "Reclamos", activo: ruta.startsWith("/mi-obra/reclamos") },
         ] : []),
     ...(PERFILES_COBROS.includes(usuario.perfil) ? [{ href: "/administracion/cobros", texto: "Cobros", activo: ruta.startsWith("/administracion/cobros") }] : []),
     ...(PERFILES_A_PAGAR.includes(usuario.perfil) ? [{ href: "/administracion/a-pagar", texto: "A pagar", activo: ruta.startsWith("/administracion/a-pagar") }] : []),

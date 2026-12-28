@@ -11,6 +11,7 @@ import { mensajeDeError, pedir } from "@/lib/api/errores";
 import type { DetalleTarea, FotosDeTarea, PlanosEncargoTarea, PlanoTarea, SugerenciaMaterial } from "@/lib/api/tipos";
 import { diaParaMostrar } from "@/lib/cobros";
 import { useSesion } from "@/lib/sesion/sesion";
+import { tareaReportable } from "@/lib/incidencias";
 import { accionesContratista, claseEstado, NOMBRE_ESTADO_TAREA } from "@/lib/tareas";
 import { useCarga } from "@/lib/use-carga";
 import { subirFoto, ubicacionDispositivo } from "./fotos";
@@ -198,6 +199,21 @@ export function MiTarea() {
       ) : null}
       {acciones.includes("entregar") ? (
         <Entregar tareaId={id} version={t.version} fotos={fotos} correccion={t.estado === "CON_CORRECCIONES"} alCambiar={recargar} />
+      ) : null}
+
+      {/* 015 RF-1 (H4): reemplaza "Avisar un bloqueo"; las asignadas se resuelven desde /incidencias. */}
+      {tareaReportable(t.estado) ? (
+        <section aria-label="Problemas" className="flex flex-col gap-2">
+          <Link
+            href={`/obras/${t.obra.id}/incidencias/nueva?tarea=${id}`}
+            className="etiqueta flex min-h-11 items-center justify-center border border-tinta px-6 py-3 hover:border-salvia hover:text-salvia"
+          >
+            Reportar un problema
+          </Link>
+          <Link href="/incidencias" className="self-start text-sm underline underline-offset-4">
+            Mis incidencias
+          </Link>
+        </section>
       ) : null}
 
       {t.estado !== "PLANIFICADA" && t.estado !== "ASIGNADA" ? (

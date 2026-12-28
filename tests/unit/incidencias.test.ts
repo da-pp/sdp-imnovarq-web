@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ErrorApi, mensajeDeError } from "@/lib/api/errores";
-import type { IncidenciaArquitecta, IncidenciaInterna, IncidenciaResumen, Perfil } from "@/lib/api/tipos";
+import type { IncidenciaArquitecta, IncidenciaInterna, IncidenciaResumen, Perfil, ReclamosDeObra } from "@/lib/api/tipos";
 import {
   abreIncidencias,
   abreSuspension,
@@ -26,6 +26,8 @@ import {
   NOMBRE_TIPO_INCIDENCIA,
   objetoAdicional,
   puedo,
+  estadoParaCliente,
+  reclamosPorObra,
   TEXTO_ACCION,
   tareaReportable,
   tareaVinculable,
@@ -312,5 +314,28 @@ describe("fotos por tus (plan §6.2, H3) y fin del bloqueo manual (regla 4)", ()
 
   it("el contratista ya no bloquea a mano: reporta una incidencia", () => {
     expect(accionesContratista("EN_CURSO")).toEqual(["entregar"]);
+  });
+});
+
+describe("portal del cliente (CA-6.1 a CA-6.5, H1)", () => {
+  const vista = (id: string, abrir: boolean) => ({ obra: { id, nombre: id, estado: "EN_CURSO" }, puedo: { abrir }, reclamos: [] }) as ReclamosDeObra;
+
+  it("junta los reclamos por obra y nombra la que no cargó", () => {
+    const obras = [{ id: "a", nombre: "Casa A" }, { id: "b", nombre: "Casa B" }];
+    const r = reclamosPorObra(obras, [
+      { status: "fulfilled", value: vista("a", false) },
+      { status: "rejected", reason: new ErrorApi({ status: 500 } as never) },
+    ]);
+    expect(r.obras.map((o) => [o.obra.id, o.puedo.abrir])).toEqual([["a", false]]);
+    expect(r.error).toMatch(/Casa B/);
+    expect(reclamosPorObra(obras.slice(0, 1), [{ status: "fulfilled", value: vista("a", true) }]).error).toBeNull();
+  });
+
+  it("el estado en llano con su fecha", () => {
+    const f = (iso: string) => iso.slice(0, 10);
+    expect(estadoParaCliente({ estado: "ABIERTA", resueltaEn: null, cerradaEn: null }, f)).toMatch(/Recibido/);
+    expect(estadoParaCliente({ estado: "EN_GESTION", resueltaEn: null, cerradaEn: null }, f)).toMatch(/resolviendo/);
+    expect(estadoParaCliente({ estado: "RESUELTA", resueltaEn: "2027-02-01T10:00:00Z", cerradaEn: null }, f)).toBe("Resuelto el 2027-02-01");
+    expect(estadoParaCliente({ estado: "CERRADA", resueltaEn: null, cerradaEn: "2027-02-03T10:00:00Z" }, f)).toBe("Cerrado el 2027-02-03");
   });
 });
