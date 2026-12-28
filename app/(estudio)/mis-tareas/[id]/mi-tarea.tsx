@@ -6,19 +6,17 @@ import { useCallback, useEffect, useState } from "react";
 import { abrirArchivo } from "@/components/cobros/abrir-archivo";
 import { Aviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
-import { AreaTexto, Campo } from "@/components/ui/campo";
+import { AreaTexto } from "@/components/ui/campo";
 import { mensajeDeError, pedir } from "@/lib/api/errores";
-import type { DetalleTarea, FotosDeTarea, PlanoTarea } from "@/lib/api/tipos";
-import { diaParaMostrar, hoyIso } from "@/lib/cobros";
+import type { DetalleTarea, FotosDeTarea, PlanoTarea, SugerenciaMaterial } from "@/lib/api/tipos";
+import { diaParaMostrar } from "@/lib/cobros";
 import { useSesion } from "@/lib/sesion/sesion";
 import { accionesContratista, claseEstado, NOMBRE_ESTADO_TAREA } from "@/lib/tareas";
 import { useCarga } from "@/lib/use-carga";
 import { subirFoto, ubicacionDispositivo } from "./fotos";
+import { cuerpoPedidos, FormPedidos, MaterialesDeTarea, type PedidoNuevo, pedidosValidos, pedidoVacio } from "./materiales";
 
 type Datos = { tarea: DetalleTarea; fotos: FotosDeTarea | null; planos: PlanoTarea[] };
-type Pedido = { material: string; cantidad: string; unidad: string; fechaNecesaria: string };
-
-const CANTIDAD = /^\d{1,9}([.,]\d{1,3})?$/;
 
 /** RF-3 a RF-8: la tarea del contratista, pensada para el celular. */
 export function MiTarea() {
@@ -146,7 +144,7 @@ export function MiTarea() {
       ) : null}
 
       {acciones.includes("aceptar") ? (
-        <Aceptar enviando={enviando} alAceptar={(cuerpo) => accion("aceptar", cuerpo, "Aceptaste la tarea.")} />
+        <Aceptar tareaId={id} enviando={enviando} alAceptar={(cuerpo) => accion("aceptar", cuerpo, "Aceptaste la tarea.")} />
       ) : null}
       {acciones.includes("rechazar") ? (
         <ConMotivo
@@ -173,36 +171,33 @@ export function MiTarea() {
         />
       ) : null}
 
+      {t.estado !== "PLANIFICADA" && t.estado !== "ASIGNADA" ? (
+        <MaterialesDeTarea tareaId={id} puedePedir={["ACEPTADA", "EN_CURSO", "BLOQUEADA", "CON_CORRECCIONES"].includes(t.estado)} />
+      ) : null}
+
       {fotos?.rondas.length ? <Rondas fotos={fotos} /> : null}
     </div>
   );
 }
 
 /** CA-3.2: aceptar con los pedidos de material o "No necesito materiales". */
-function Aceptar({ enviando, alAceptar }: { enviando: boolean; alAceptar: (cuerpo: object) => void }) {
-  const [pedidos, setPedidos] = useState<Pedido[]>([]);
-  const vacio = (): Pedido => ({ material: "", cantidad: "", unidad: "", fechaNecesaria: hoyIso() });
-  const validos = pedidos.every((p) => p.material.trim() && CANTIDAD.test(p.cantidad.trim()) && Number(p.cantidad.replace(",", ".")) > 0 && p.fechaNecesaria);
-  const cambiar = (i: number, c: Partial<Pedido>) => setPedidos((ps) => ps.map((p, k) => (k === i ? { ...p, ...c } : p)));
+function Aceptar({ tareaId, enviando, alAceptar }: { tareaId: string; enviando: boolean; alAceptar: (cuerpo: object) => void }) {
+  const { api } = useSesion();
+  const [pedidos, setPedidos] = useState<PedidoNuevo[]>([]);
+  const [sugerencias, setSugerencias] = useState<SugerenciaMaterial[]>([]);
+  const validos = pedidosValidos(pedidos);
+  // CA-1.1: los ítems de la tarea como sugerencia (sin precios).
+  useEffect(() => {
+    void pedir<SugerenciaMaterial[]>(api.GET("/tareas/{id}/sugerencias-material", { params: { path: { id: tareaId } } }))
+      .then(setSugerencias)
+      .catch(() => undefined);
+  }, [api, tareaId]);
 
   return (
     <section aria-label="Aceptar" className="flex flex-col gap-3 border p-4">
       <h2 className="etiqueta">Aceptar la tarea</h2>
-      {pedidos.map((p, i) => (
-        <fieldset key={i} className="flex flex-col gap-2 border-b pb-3">
-          <legend className="etiqueta text-tinta/60">Material {i + 1}</legend>
-          <Campo etiqueta="Qué" value={p.material} onChange={(e) => cambiar(i, { material: e.target.value })} />
-          <div className="grid grid-cols-2 gap-2">
-            <Campo etiqueta="Cantidad" inputMode="decimal" value={p.cantidad} onChange={(e) => cambiar(i, { cantidad: e.target.value })} />
-            <Campo etiqueta="Unidad" value={p.unidad} onChange={(e) => cambiar(i, { unidad: e.target.value })} />
-          </div>
-          <Campo etiqueta="Lo necesito el" type="date" value={p.fechaNecesaria} onChange={(e) => cambiar(i, { fechaNecesaria: e.target.value })} />
-          <Boton variante="texto" className="self-start" onClick={() => setPedidos((ps) => ps.filter((_, k) => k !== i))}>
-            Quitar
-          </Boton>
-        </fieldset>
-      ))}
-      <Boton variante="secundario" onClick={() => setPedidos((ps) => [...ps, vacio()])}>
+      <FormPedidos pedidos={pedidos} setPedidos={setPedidos} sugerencias={sugerencias} />
+      <Boton variante="secundario" onClick={() => setPedidos((ps) => [...ps, pedidoVacio()])}>
         Pedir material
       </Boton>
       {pedidos.length ? (
@@ -210,14 +205,7 @@ function Aceptar({ enviando, alAceptar }: { enviando: boolean; alAceptar: (cuerp
           cargando={enviando}
           disabled={!validos}
           onClick={() =>
-            alAceptar({
-              pedidos: pedidos.map((p) => ({
-                material: p.material.trim(),
-                cantidad: p.cantidad.trim().replace(",", "."),
-                ...(p.unidad.trim() ? { unidad: p.unidad.trim() } : {}),
-                fechaNecesaria: p.fechaNecesaria,
-              })),
-            })
+            alAceptar({ pedidos: cuerpoPedidos(pedidos) })
           }
         >
           Aceptar con {pedidos.length === 1 ? "este pedido" : "estos pedidos"}
