@@ -79,6 +79,7 @@ export function VistaAgenda() {
   const [agenda, setAgenda] = useState<Agenda | null>(null);
   // Spec 013 (N-062): las visitas de compras se piden aparte con el mismo rango.
   const [visitas, setVisitas] = useState<VisitaComprasAgenda[]>([]);
+  const [sinVisitas, setSinVisitas] = useState(false);
   const [google, setGoogle] = useState<ConexionGoogleCalendar | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -104,11 +105,12 @@ export function VistaAgenda() {
     try {
       const [a, vs] = await Promise.all([
         pedir<Agenda>(api.GET("/agenda", { params: { query } })),
-        // Si las visitas no llegan, la agenda sigue funcionando.
-        pedir<VisitaComprasAgenda[]>(api.GET("/visitas-compras", { params: { query } })).catch(() => []),
+        // Si las visitas no llegan, la agenda sigue funcionando (con un aviso discreto).
+        pedir<VisitaComprasAgenda[]>(api.GET("/visitas-compras", { params: { query } })).catch(() => null),
       ]);
       setAgenda(a);
-      setVisitas(vs);
+      setVisitas(vs ?? []);
+      setSinVisitas(vs === null);
     } catch (e) {
       setError(mensajeDeError(e));
     }
@@ -254,6 +256,7 @@ export function VistaAgenda() {
       <Aviso tipo="exito">{aviso}</Aviso>
       <Aviso>{desactualizada}</Aviso>
       <Aviso>{error}</Aviso>
+      {sinVisitas ? <p className="text-xs text-tinta/55">No pudimos cargar las visitas de compras.</p> : null}
 
       {seleccion ? (
         <DetalleCita

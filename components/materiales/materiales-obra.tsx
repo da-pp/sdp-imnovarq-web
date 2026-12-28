@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useCallback, useState } from "react";
 import { abrirArchivo } from "@/components/cobros/abrir-archivo";
 import { SolicitudParaCompra } from "@/components/gastos-cliente/solicitud-compra";
+import { ListaCompras } from "@/components/terminaciones/lista-compras";
 import { Aviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
 import { Campo, Selector } from "@/components/ui/campo";
@@ -56,11 +57,17 @@ export function MaterialesObra({ obraId }: { obraId: string }) {
     };
   }, [api, obraId, esArq]);
   const { datos, error, cargando, recargar } = useCarga(cargar);
+  // La lista consolidada (013) se vuelve a pedir cuando cambia algo acá.
+  const [vuelta, setVuelta] = useState(0);
+  const alCambiar = useCallback(async () => {
+    await recargar();
+    setVuelta((v) => v + 1);
+  }, [recargar]);
 
   if (cargando && !datos) return <p role="status">Cargando…</p>;
   if (error) return <Aviso>{error}</Aviso>;
   if (!datos) return null;
-  const ctx: Ctx = { obraId, horarios: datos.horarios, contactos: datos.contactos, alCambiar: recargar };
+  const ctx: Ctx = { obraId, horarios: datos.horarios, contactos: datos.contactos, alCambiar };
   const porRevisar = datos.pedidos.filter((p) => p.estado === "PEDIDO");
   const vacio = !datos.pedidos.length && !datos.compras.length && !datos.entregas.length;
 
@@ -77,13 +84,21 @@ export function MaterialesObra({ obraId }: { obraId: string }) {
             .filter((e) => e.estado !== "CANCELADA" || esArq)
             .map((e) => (
               <TarjetaEntrega key={e.id} e={e}>
-                <Recibir e={e} alCambiar={recargar} />
+                <Recibir e={e} alCambiar={alCambiar} />
                 {esArq ? <AccionesEntrega e={e} ctx={ctx} /> : null}
               </TarjetaEntrega>
             ))}
         </section>
       ) : null}
       {datos.compras.length ? <Compras compras={datos.compras} ctx={ctx} puedeAdjuntar={esArq} /> : null}
+      {esArq ? (
+        // 013 (regla 5, CA-6.1): la misma lista que en Terminaciones; suma pedidos, elecciones y compras directas.
+        <section aria-label="Lista consolidada de la obra" className="flex flex-col gap-3">
+          <h2 className="text-xl">Lista consolidada de la obra</h2>
+          <p className="text-sm text-tinta/70">Materiales y terminaciones juntos.</p>
+          <ListaCompras key={vuelta} obraId={obraId} />
+        </section>
+      ) : null}
     </div>
   );
 }
