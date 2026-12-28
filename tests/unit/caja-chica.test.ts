@@ -8,6 +8,7 @@ import {
   armarRevision,
   fondoExistente,
   NOMBRE_ESTADO_GASTO,
+  nombreCsv,
   obrasSinFondo,
   saldoNegativo,
   saldoTras,
@@ -166,5 +167,12 @@ describe("destinos tus de la 011 (H4)", () => {
     expect(admitidoEn(entidad, "image/jpeg")).toBe(true);
     expect(admitidoEn(entidad, "application/pdf")).toBe(true);
     expect(admitidoEn(entidad, "text/plain")).toBe(false);
+  });
+});
+
+describe("nombreCsv (CA-5.1)", () => {
+  it("usa el nombre que manda la API o arma uno", () => {
+    expect(nombreCsv('attachment; filename="caja-chica-x-2026-12-28.csv"', "x", HOY)).toBe("caja-chica-x-2026-12-28.csv");
+    expect(nombreCsv(null, "x", HOY)).toBe("caja-chica-x-2026-12-28.csv");
   });
 });

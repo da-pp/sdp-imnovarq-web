@@ -184,3 +184,9 @@ export function armarRevision(
   if (m.length > 2000) return { error: "Hasta 2000 caracteres." };
   return { cuerpo: { version, ...(m ? { motivo: m } : {}) } };
 }
+
+/** Nombre del CSV de la rendición: el de `Content-Disposition` o `caja-chica-<obraId>-<hoy>.csv`. */
+export function nombreCsv(disposicion: string | null, obraId: string, hoy: string): string {
+  const m = disposicion ? /filename="?([^";]+)"?/i.exec(disposicion) : null;
+  return m?.[1] ?? `caja-chica-${obraId}-${hoy}.csv`;
+}

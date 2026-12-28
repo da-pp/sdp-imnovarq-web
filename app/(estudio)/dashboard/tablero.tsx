@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback } from "react";
+import { BloqueCajaChica } from "@/components/caja-chica/bloque-tablero";
 import { BloqueMateriales } from "@/components/materiales/bloque-tablero";
 import { Aviso } from "@/components/ui/aviso";
 import { pedir } from "@/lib/api/errores";
@@ -97,6 +98,8 @@ export function Tablero() {
         </section>
 
         <BloqueMateriales />
+
+        <BloqueCajaChica />
       </div>
     </div>
   );
