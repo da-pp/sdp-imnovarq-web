@@ -86,7 +86,8 @@ export function MiTarea() {
       {t.estado === "BLOQUEADA" && t.bloqueo ? (
         <Aviso>
           Frenada por una incidencia desde el {diaParaMostrar(t.bloqueo.desde.slice(0, 10))}: {t.bloqueo.motivo}. Se destraba cuando se resuelva.
-          {t.bloqueo.incidenciaId ? (
+          {/* Solo si la API dice que puede verla (autor o responsable); si no, la incidencia le da 404. */}
+          {t.bloqueo.incidenciaId && t.bloqueo.incidenciaVisible ? (
             <>
               {" "}
               <Link href={`/obras/${t.obra.id}/incidencias/${t.bloqueo.incidenciaId}`} className="underline underline-offset-4">
