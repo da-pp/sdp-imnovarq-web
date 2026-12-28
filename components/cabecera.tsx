@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { PERFILES_AGENDA, PERFILES_CLIENTES, PERFILES_COBROS, PERFILES_COMPRAS, PERFILES_DASHBOARD, PERFILES_LEGAJOS, PERFILES_MI_AGENDA, PERFILES_MI_CREDENCIAL, PERFILES_MI_LEGAJO, PERFILES_MIS_COBROS, PERFILES_A_PAGAR, PERFILES_PAGOS_CONTRATISTAS, PERFILES_MIS_TAREAS, PERFILES_OBRAS, PERFILES_PORTAL, PERFILES_PRESUPUESTOS, PERFILES_SEMANA, PERFILES_SISTEMA } from "@/lib/perfiles";
+import { PERFILES_AGENDA, PERFILES_CLIENTES, PERFILES_COBROS, PERFILES_COMPRAS, PERFILES_DASHBOARD, PERFILES_LEGAJOS, PERFILES_MI_AGENDA, PERFILES_MI_CREDENCIAL, PERFILES_MI_LEGAJO, PERFILES_MIS_COBROS, PERFILES_A_PAGAR, PERFILES_CAJA_CHICA, PERFILES_PAGOS_CONTRATISTAS, PERFILES_MIS_TAREAS, PERFILES_OBRAS, PERFILES_PORTAL, PERFILES_PRESUPUESTOS, PERFILES_SEMANA, PERFILES_SISTEMA } from "@/lib/perfiles";
 import { useSesion } from "@/lib/sesion/sesion";
 
 /** Barra superior de las áreas con sesión. */
@@ -41,6 +41,7 @@ export function Cabecera() {
     ...(PERFILES_PAGOS_CONTRATISTAS.includes(usuario.perfil)
       ? [{ href: "/administracion/pagos-contratistas", texto: "Pagos a contratistas", activo: ruta.startsWith("/administracion/pagos-contratistas") }]
       : []),
+    ...(PERFILES_CAJA_CHICA.includes(usuario.perfil) ? [{ href: "/caja-chica", texto: "Caja chica", activo: ruta.startsWith("/caja-chica") }] : []),
     ...(PERFILES_LEGAJOS.includes(usuario.perfil) ? [{ href: "/legajos", texto: "Legajos", activo: ruta.startsWith("/legajos") }] : []),
     ...(PERFILES_MI_CREDENCIAL.includes(usuario.perfil) ? [{ href: "/mi-credencial", texto: "Mi credencial", activo: ruta.startsWith("/mi-credencial") }] : []),
     ...(PERFILES_MIS_COBROS.includes(usuario.perfil) ? [{ href: "/mis-cobros", texto: "Mis cobros", activo: ruta.startsWith("/mis-cobros") }] : []),

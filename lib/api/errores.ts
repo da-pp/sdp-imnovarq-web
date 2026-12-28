@@ -101,6 +101,12 @@ const MENSAJES: Record<string, string> = {
   TAREAS_DE_OTRO_CONTRATISTA: "Un pago junta tareas de un solo contratista.",
   DESCUENTO_INVALIDO: "El descuento supera el saldo del anticipo o el total de las tareas.",
   COMPROBANTE_REQUERIDO: "Subí el comprobante de la transferencia o el recibo firmado.",
+  // Spec 011
+  FONDO_EXISTENTE: "Esta obra ya tiene un fondo; podés ampliarlo.",
+  FONDO_MODIFICADO: "Alguien cambió este fondo mientras lo mirabas. Recargá y volvé a intentar.",
+  GASTO_MODIFICADO: "Alguien revisó este gasto mientras lo mirabas. Recargá y volvé a intentar.",
+  RESPONSABLE_INVALIDO: "El responsable tiene que ser Arquitecta, Administración o Diseñador con cuenta activa.",
+  GASTOS_DE_OTRO_FONDO: "Un reintegro junta gastos de un solo fondo.",
 };
 
 export function mensajeDeError(e: unknown): string {

@@ -39,6 +39,10 @@ export const PERFILES_MI_CREDENCIAL: readonly Perfil[] = ["CONTRATISTA"];
 /** Spec 010: historial de pagos y anticipos (la Arquitecta en lectura) y los cobros del contratista. */
 export const PERFILES_PAGOS_CONTRATISTAS: readonly Perfil[] = ["ADMINISTRACION", "ARQUITECTA"];
 export const PERFILES_MIS_COBROS: readonly Perfil[] = ["CONTRATISTA"];
+/** Spec 011: caja chica. El Diseñador ve solo el fondo del que es responsable (lo decide la API). */
+export const PERFILES_CAJA_CHICA: readonly Perfil[] = ["ARQUITECTA", "ADMINISTRACION", "DISENADOR"];
+/** Quién asigna fondos y ve "Por reintegrar" en la lista (plan 011 §6.8); en la rendición manda `puedo`. */
+export const gestionaCajaChica = (perfil: Perfil) => perfil === "ADMINISTRACION";
 
 /** Quién registra pagos y anticipos a contratistas (la Arquitecta solo lee, plan 010 §6.3). */
 export const registraPagosContratistas = (perfil: Perfil) => perfil === "ADMINISTRACION";
