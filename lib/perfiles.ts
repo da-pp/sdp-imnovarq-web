@@ -30,6 +30,8 @@ export const PERFILES_MI_AGENDA: readonly Perfil[] = ["CONTRATISTA"];
 export const PERFILES_MIS_TAREAS: readonly Perfil[] = ["CONTRATISTA"];
 /** Spec 007 (CA-6.2): tareas aprobadas a pagar (pagos-contratistas LEER). */
 export const PERFILES_A_PAGAR: readonly Perfil[] = ["ADMINISTRACION", "ARQUITECTA"];
+/** 009 CA-3.5: compras de materiales en lectura. */
+export const PERFILES_COMPRAS: readonly Perfil[] = ["ADMINISTRACION", "ARQUITECTA"];
 
 export type CampoPerfil = "nombre" | "apellido" | "telefono" | "matricula";
 
