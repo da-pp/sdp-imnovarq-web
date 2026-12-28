@@ -15,7 +15,7 @@ import { Boton } from "@/components/ui/boton";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { pedir } from "@/lib/api/errores";
 import type { Moneda, ObraDeLista, VistaCuentaCliente } from "@/lib/api/tipos";
-import { NOMBRE_MODALIDAD, NOMBRE_MONEDA, paraRevisar, saldoParaCliente, textoPagar } from "@/lib/gastos-cliente";
+import { liquidadoEnCancelacion, NOMBRE_MODALIDAD, NOMBRE_MONEDA, paraRevisar, saldoParaCliente, textoPagar } from "@/lib/gastos-cliente";
 import { montoParaMostrar } from "@/lib/presupuestos";
 import { useSesion } from "@/lib/sesion/sesion";
 import { useCarga } from "@/lib/use-carga";
@@ -77,6 +77,8 @@ function GastosDeObra({ v, conTitulo, alHacer }: { v: VistaCuentaCliente; conTit
   const solicitudesPendientes = v.solicitudes.filter((s) => s.estado === "POR_APROBAR");
   const gastosPendientes = v.gastos.filter((g) => g.estado === "PENDIENTE_ACEPTACION");
   const pendientes = paraRevisar(v);
+  // H16 (T019): con la obra cancelada el saldo ya se liquidó; no se paga desde acá.
+  const cancelada = liquidadoEnCancelacion(v.obra.estado);
 
   async function hecho(texto: string) {
     setPagando(null);
@@ -94,15 +96,15 @@ function GastosDeObra({ v, conTitulo, alHacer }: { v: VistaCuentaCliente; conTit
               {NOMBRE_MONEDA[c.moneda]} · {NOMBRE_MODALIDAD[c.modalidad]}
             </p>
             <p className="font-serif text-2xl" data-testid={`saldo-${c.moneda}`} data-sentido={c.resumen.sentido}>
-              {saldoParaCliente(c.resumen, c.moneda)}
+              {saldoParaCliente(c.resumen, c.moneda, v.obra.estado)}
             </p>
             {c.resumen.porValidar ? <p className="text-sm text-tinta/60">Tenés un comprobante en revisión.</p> : null}
-            {c.bajoMinimo ? (
+            {c.bajoMinimo && !cancelada ? (
               <Aviso>
                 Tu fondo bajó del mínimo de {montoParaMostrar(c.minimoReposicion, c.moneda)}: conviene reponerlo para que podamos seguir comprando.
               </Aviso>
             ) : null}
-            {puedo.pagar ? (
+            {puedo.pagar && !cancelada ? (
               pagando === c.id ? (
                 <PagarCuenta cuenta={c} obraId={v.obra.id} alCancelar={() => setPagando(null)} alPagar={hecho} />
               ) : (

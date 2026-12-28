@@ -14,6 +14,8 @@ import {
   armarValidacion,
   cuentaSinConfigurar,
   deudaSugerida,
+  LIQUIDADO_EN_CANCELACION,
+  liquidadoEnCancelacion,
   NOMBRE_ESTADO_GASTO_CLIENTE,
   NOMBRE_MODALIDAD,
   paraRevisar,
@@ -53,6 +55,16 @@ describe("saldo con su sentido (CA-4.1)", () => {
     ["0.00", "CERO", "ARS", "Estás al día"],
   ] as const)("cliente: %s %s", (saldo, sentido, moneda, texto) => {
     expect(saldoParaCliente(resumen(saldo, sentido), moneda)).toBe(texto);
+  });
+  it("obra cancelada: la leyenda de la liquidación en lugar del saldo, sin acciones de pago (H16, T019)", () => {
+    expect(liquidadoEnCancelacion("CANCELADA")).toBe(true);
+    for (const e of ["PENDIENTE_DE_INICIO", "EN_CURSO", "SUSPENDIDA", "FINALIZADA"]) expect(liquidadoEnCancelacion(e)).toBe(false);
+    const deuda = resumen("-1500.00", "EN_CONTRA");
+    expect(saldoParaCliente(deuda, "ARS", "CANCELADA")).toBe(LIQUIDADO_EN_CANCELACION);
+    expect(saldoParaEstudio(deuda, "ARS", "CANCELADA")).toBe(LIQUIDADO_EN_CANCELACION);
+    expect(LIQUIDADO_EN_CANCELACION).toBe("El saldo se liquidó en la cancelación de la obra.");
+    expect(saldoParaCliente(deuda, "ARS", "EN_CURSO")).toBe("Para pagar: $ 1.500,00");
+    expect(saldoParaEstudio(deuda, "ARS", "EN_CURSO")).toBe("Debe el cliente: $ 1.500,00");
   });
   it("monto sugerido para pagar = deuda; sin deuda, vacío", () => {
     expect(deudaSugerida(resumen("-1500.50", "EN_CONTRA"))).toBe("1500,50");
@@ -123,6 +135,12 @@ describe("errores con detalle", () => {
     const e = new ErrorApi({ status: 409, codigo: "SALDO_NO_CERO", detalle: { saldo: "-10.00", moneda: "ARS" } });
     expect(saldoNoCero(e)).toBe("Para cambiar la modalidad, el saldo tiene que estar en cero. Hoy es de −$ 10,00.");
     expect(saldoNoCero(new ErrorApi({ status: 409, codigo: "OTRO" }))).toBeNull();
+  });
+  it("SALDO_NO_CERO con comprobantes por validar (T019)", () => {
+    const e = new ErrorApi({ status: 409, codigo: "SALDO_NO_CERO", detalle: { saldo: "0.00", moneda: "ARS", porValidar: 1 } });
+    expect(saldoNoCero(e)).toBe("Para cambiar la modalidad, no tiene que haber comprobantes por validar. Hay 1 por validar: validalo o rechazalo antes.");
+    const dos = new ErrorApi({ status: 409, codigo: "SALDO_NO_CERO", detalle: { saldo: "0.00", moneda: "ARS", porValidar: 2 } });
+    expect(saldoNoCero(dos)).toBe("Para cambiar la modalidad, no tiene que haber comprobantes por validar. Hay 2 por validar: validalos o rechazalos antes.");
   });
   it("APROBACION_PREVIA_REQUERIDA trae el umbral", () => {
     const e = new ErrorApi({ status: 409, codigo: "APROBACION_PREVIA_REQUERIDA", detalle: { umbral: "100000.00", moneda: "ARS" } });

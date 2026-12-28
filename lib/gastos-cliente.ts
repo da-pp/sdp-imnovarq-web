@@ -79,16 +79,23 @@ export function saldoAbsoluto(saldo: string): string {
   return deCentavos(c < 0n ? -c : c);
 }
 
-/** Para el estudio: "A favor del cliente" o "Debe el cliente". */
-export function saldoParaEstudio(r: ConSentido, moneda: Moneda): string {
+/** H16 (T019): con la obra cancelada, el saldo ya se liquidó con la 005; no se muestra como deuda ni se paga. */
+export const LIQUIDADO_EN_CANCELACION = "El saldo se liquidó en la cancelación de la obra.";
+
+export const liquidadoEnCancelacion = (estadoObra: string) => estadoObra === "CANCELADA";
+
+/** Para el estudio: "A favor del cliente" o "Debe el cliente" (con la obra cancelada, la leyenda). */
+export function saldoParaEstudio(r: ConSentido, moneda: Moneda, estadoObra?: string): string {
+  if (estadoObra && liquidadoEnCancelacion(estadoObra)) return LIQUIDADO_EN_CANCELACION;
   const monto = montoParaMostrar(saldoAbsoluto(r.saldo), moneda);
   if (r.sentido === "A_FAVOR") return `A favor del cliente: ${monto}`;
   if (r.sentido === "EN_CONTRA") return `Debe el cliente: ${monto}`;
   return "Saldo en cero";
 }
 
-/** Para el cliente, en lenguaje llano. */
-export function saldoParaCliente(r: ConSentido, moneda: Moneda): string {
+/** Para el cliente, en lenguaje llano (con la obra cancelada, la leyenda). */
+export function saldoParaCliente(r: ConSentido, moneda: Moneda, estadoObra?: string): string {
+  if (estadoObra && liquidadoEnCancelacion(estadoObra)) return LIQUIDADO_EN_CANCELACION;
   const monto = montoParaMostrar(saldoAbsoluto(r.saldo), moneda);
   if (r.sentido === "A_FAVOR") return `Tenés ${monto} a tu favor`;
   if (r.sentido === "EN_CONTRA") return `Para pagar: ${monto}`;
@@ -161,10 +168,13 @@ const detalle = (e: unknown, codigo: string) =>
 
 const monedaDe = (v: unknown): Moneda => (v === "USD" ? "USD" : "ARS");
 
-/** CA-1.2: el 409 SALDO_NO_CERO indica el saldo. */
+/** CA-1.2: el 409 SALDO_NO_CERO indica el saldo y, con saldo cero, los comprobantes por validar (T019). */
 export function saldoNoCero(e: unknown): string | null {
   const d = detalle(e, "SALDO_NO_CERO");
   if (!d) return null;
+  const porValidar = typeof d.porValidar === "number" ? d.porValidar : 0;
+  if (porValidar > 0 && (d.saldo === undefined || aCentavos(String(d.saldo)) === 0n))
+    return `Para cambiar la modalidad, no tiene que haber comprobantes por validar. Hay ${porValidar} por validar: ${porValidar === 1 ? "validalo o rechazalo" : "validalos o rechazalos"} antes.`;
   const saldo = typeof d.saldo === "string" ? ` Hoy es de ${montoParaMostrar(d.saldo, monedaDe(d.moneda))}.` : "";
   return `Para cambiar la modalidad, el saldo tiene que estar en cero.${saldo}`;
 }

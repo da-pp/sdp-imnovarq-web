@@ -108,7 +108,7 @@ const MENSAJES: Record<string, string> = {
   RESPONSABLE_INVALIDO: "El responsable tiene que ser Arquitecta, Administración o Diseñador con cuenta activa.",
   GASTOS_DE_OTRO_FONDO: "Un reintegro junta gastos de un solo fondo.",
   // Spec 012
-  SALDO_NO_CERO: "Para cambiar la modalidad, el saldo tiene que estar en cero.",
+  SALDO_NO_CERO: "Para cambiar la modalidad, el saldo tiene que estar en cero y sin comprobantes por validar.",
   CUENTA_CLIENTE_SIN_CONFIGURAR: "Configurá la cuenta del cliente en esa moneda antes de cargar gastos o compras que paga el cliente.",
   APROBACION_PREVIA_REQUERIDA: "Supera el umbral: hace falta la aprobación previa del cliente.",
   SOLICITUD_GASTO_INVALIDA: "La solicitud tiene que ser de esta cuenta, estar aprobada y sin usar.",

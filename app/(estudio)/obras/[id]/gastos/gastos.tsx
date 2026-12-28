@@ -17,7 +17,7 @@ import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { pedir } from "@/lib/api/errores";
 import type { CuentaCliente, EstadoObra, Moneda, VistaCuentaCliente } from "@/lib/api/tipos";
 import { fechaHora } from "@/lib/textos";
-import { deudaSugerida, NOMBRE_MODALIDAD, NOMBRE_MONEDA, saldoParaEstudio, textoCambio } from "@/lib/gastos-cliente";
+import { deudaSugerida, liquidadoEnCancelacion, NOMBRE_MODALIDAD, NOMBRE_MONEDA, saldoParaEstudio, textoCambio } from "@/lib/gastos-cliente";
 import { NOMBRE_ESTADO_OBRA } from "@/lib/obras";
 import { montoParaMostrar } from "@/lib/presupuestos";
 import { useSesion } from "@/lib/sesion/sesion";
@@ -58,6 +58,8 @@ export function GastosObra() {
   const sinConfigurar = MONEDAS.filter((m) => !cuentas.some((c) => c.moneda === m));
   const porValidar = v.movimientos.filter((m) => m.estado === "SUBIDO");
   const cerrar = () => setAccion(null);
+  // H16 (T019): con la obra cancelada el saldo ya se liquidó en la 005; sin deuda ni acciones de pago.
+  const cancelada = liquidadoEnCancelacion(v.obra.estado);
 
   return (
     <div className="flex flex-col gap-8">
@@ -93,7 +95,7 @@ export function GastosObra() {
                 <span className="etiqueta text-tinta/60">{NOMBRE_MODALIDAD[c.modalidad]}</span>
               </div>
               <p className="font-serif text-2xl" data-testid={`saldo-${c.moneda}`} data-sentido={c.resumen.sentido}>
-                {saldoParaEstudio(c.resumen, c.moneda)}
+                {saldoParaEstudio(c.resumen, c.moneda, v.obra.estado)}
               </p>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
                 <dt className="text-tinta/60">Gastado</dt>
@@ -124,19 +126,19 @@ export function GastosObra() {
               <p className="text-sm text-tinta/70">
                 {c.resumen.porAprobar} por aprobar · {c.resumen.porAceptar} por aceptar · {c.resumen.porValidar} por validar
               </p>
-              {c.bajoMinimo ? <Aviso>El fondo bajó del mínimo: avisamos al cliente que lo reponga.</Aviso> : null}
+              {c.bajoMinimo && !cancelada ? <Aviso>El fondo bajó del mínimo: avisamos al cliente que lo reponga.</Aviso> : null}
               <div className="flex flex-wrap gap-3">
                 {puedo.configurar ? (
                   <Boton variante="texto" onClick={() => setAccion({ tipo: "configurar", moneda: c.moneda })}>
                     Cambiar configuración
                   </Boton>
                 ) : null}
-                {puedo.registrarPago ? (
+                {puedo.registrarPago && !cancelada ? (
                   <Boton variante="secundario" onClick={() => setAccion({ tipo: "pago", cuenta: c })}>
                     Registrar pago
                   </Boton>
                 ) : null}
-                {puedo.devolver && c.resumen.sentido === "A_FAVOR" ? (
+                {puedo.devolver && !cancelada && c.resumen.sentido === "A_FAVOR" ? (
                   <Boton variante="secundario" onClick={() => setAccion({ tipo: "devolucion", cuenta: c })}>
                     Devolver saldo a favor
                   </Boton>

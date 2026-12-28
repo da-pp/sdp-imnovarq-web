@@ -5158,7 +5158,7 @@ export interface paths {
          * La Arquitecta configura la cuenta del cliente de la obra en una moneda: modalidad, umbral y mínimo (201 al crearla; 200 al actualizarla con la versión). Cambiar la modalidad exige saldo cero (CA-1.1, CA-1.2)
          * @description Requiere el permiso `gastos-cliente` · `EDITAR` de la matriz (RF-9).
          */
-        put: operations["CuentasController_configurar"];
+        put: operations["CuentasClienteController_configurar"];
         post?: never;
         delete?: never;
         options?: never;
@@ -5177,7 +5177,7 @@ export interface paths {
          * Cuentas del cliente de la obra por moneda, con saldo, solicitudes, gastos, movimientos, historial y acciones permitidas (CA-4.1)
          * @description Requiere el permiso `gastos-cliente` · `LEER` de la matriz (RF-9).
          */
-        get: operations["CuentasController_vista"];
+        get: operations["CuentasClienteController_vista"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5197,7 +5197,7 @@ export interface paths {
          * Cuentas del cliente de todas las obras con su saldo, para la Arquitecta y Administración (plan §6.1)
          * @description Requiere el permiso `gastos-cliente` · `LEER` de la matriz (RF-9).
          */
-        get: operations["CuentasController_lista"];
+        get: operations["CuentasClienteController_lista"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5219,7 +5219,7 @@ export interface paths {
          * La Arquitecta pide la aprobación previa del cliente para un gasto; queda Por aprobar y se avisa al titular (CA-3.1)
          * @description Requiere el permiso `gastos-cliente` · `EDITAR` de la matriz (RF-9).
          */
-        post: operations["SolicitudesController_enviar"];
+        post: operations["SolicitudesClienteController_enviar"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5239,7 +5239,7 @@ export interface paths {
          * El titular o un contacto Completo aprueba una solicitud Por aprobar (CA-4.2)
          * @description Requiere el permiso `gastos-cliente` · `APROBAR` de la matriz (RF-9).
          */
-        post: operations["SolicitudesController_aprobar"];
+        post: operations["SolicitudesClienteController_aprobar"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5259,7 +5259,7 @@ export interface paths {
          * El titular o un contacto Completo rechaza una solicitud Por aprobar, con motivo; es final (H3)
          * @description Requiere el permiso `gastos-cliente` · `APROBAR` de la matriz (RF-9).
          */
-        post: operations["SolicitudesController_rechazar"];
+        post: operations["SolicitudesClienteController_rechazar"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5279,7 +5279,7 @@ export interface paths {
          * La Arquitecta carga un gasto del cliente: con ticket queda Cargado y suma al saldo; sin ticket, Pendiente de aceptación. Sobre el umbral exige una solicitud aprobada (CA-2.1–CA-2.3, CA-3.1)
          * @description Requiere el permiso `gastos-cliente` · `EDITAR` de la matriz (RF-9).
          */
-        post: operations["GastosController_cargar_cuentas_cliente_cuentaId_gastos"];
+        post: operations["GastosDelClienteController_cargar"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5299,7 +5299,7 @@ export interface paths {
          * El titular o un contacto Completo acepta un gasto sin ticket; empieza a sumar al saldo (CA-2.3, CA-4.2)
          * @description Requiere el permiso `gastos-cliente` · `APROBAR` de la matriz (RF-9).
          */
-        post: operations["GastosController_aceptar"];
+        post: operations["GastosDelClienteController_aceptar"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5319,7 +5319,7 @@ export interface paths {
          * El titular o un contacto Completo rechaza un gasto sin ticket, con motivo; es final y no suma (CA-2.5)
          * @description Requiere el permiso `gastos-cliente` · `APROBAR` de la matriz (RF-9).
          */
-        post: operations["GastosController_rechazar_gastos_cliente_id_rechazar"];
+        post: operations["GastosDelClienteController_rechazar"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5337,7 +5337,7 @@ export interface paths {
          * Ticket del gasto o, si es de una compra, el comprobante vigente de la compra (o su miniatura WebP con ?miniatura=true), con el alcance de la obra
          * @description Requiere el permiso `gastos-cliente` · `LEER` de la matriz (RF-9).
          */
-        get: operations["GastosController_ticket"];
+        get: operations["GastosDelClienteController_ticket"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5359,7 +5359,7 @@ export interface paths {
          * El titular o un contacto Completo sube el comprobante de un pago (cuenta corriente) o de un depósito (fondo anticipado) de cualquier monto; queda Subido hasta que Administración lo revise (CA-4.3, CA-5.1)
          * @description Requiere el permiso `comprobantes-recibos` · `EDITAR` de la matriz (RF-9).
          */
-        post: operations["MovimientosController_pagar"];
+        post: operations["MovimientosClienteController_pagar"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5377,7 +5377,7 @@ export interface paths {
          * Comprobantes de pagos y depósitos de la cuenta del cliente por estado (por defecto, los subidos), con la cuenta, la obra y el saldo, para Administración (plan §6.5)
          * @description Requiere el permiso `comprobantes-recibos` · `APROBAR` de la matriz (RF-9).
          */
-        get: operations["MovimientosController_comprobantes"];
+        get: operations["MovimientosClienteController_comprobantes"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5399,7 +5399,7 @@ export interface paths {
          * Administración valida el comprobante con el monto y la fecha de acreditación: emite el recibo REC (serie de la 004) y paga los gastos cubiertos, del más viejo al más nuevo (CA-4.3)
          * @description Requiere el permiso `comprobantes-recibos` · `APROBAR` de la matriz (RF-9).
          */
-        post: operations["MovimientosController_validar"];
+        post: operations["MovimientosClienteController_validar"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5419,7 +5419,7 @@ export interface paths {
          * Administración rechaza el comprobante con motivo; no mueve el saldo (CA-4.3)
          * @description Requiere el permiso `comprobantes-recibos` · `APROBAR` de la matriz (RF-9).
          */
-        post: operations["MovimientosController_rechazar"];
+        post: operations["MovimientosClienteController_rechazar"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5439,7 +5439,7 @@ export interface paths {
          * Administración registra un pago en efectivo con recibo firmado o una transferencia sin comprobante del cliente: nace Validado con recibo REC (H13)
          * @description Requiere el permiso `comprobantes-recibos` · `APROBAR` de la matriz (RF-9).
          */
-        post: operations["MovimientosController_pagoManual"];
+        post: operations["MovimientosClienteController_pagoManual"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5459,7 +5459,7 @@ export interface paths {
          * Administración devuelve un saldo a favor del cliente, hasta ese saldo, con comprobante y sin recibo (H8, CA-7.1)
          * @description Requiere el permiso `comprobantes-recibos` · `APROBAR` de la matriz (RF-9).
          */
-        post: operations["MovimientosController_devolver"];
+        post: operations["MovimientosClienteController_devolver"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5477,7 +5477,7 @@ export interface paths {
          * Comprobante del pago, depósito, pago manual o devolución, con el alcance de la obra
          * @description Requiere el permiso `gastos-cliente` · `LEER` de la matriz (RF-9).
          */
-        get: operations["MovimientosController_comprobante"];
+        get: operations["MovimientosClienteController_comprobante"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5497,7 +5497,7 @@ export interface paths {
          * Recibo interno REC del pago o depósito validado, en PDF (archivado o armado en el momento), con el alcance de la obra
          * @description Requiere el permiso `gastos-cliente` · `LEER` de la matriz (RF-9).
          */
-        get: operations["MovimientosController_recibo"];
+        get: operations["MovimientosClienteController_recibo"];
         put?: never;
         post?: never;
         delete?: never;
@@ -34438,7 +34438,7 @@ export interface operations {
             };
         };
     };
-    CuentasController_configurar: {
+    CuentasClienteController_configurar: {
         parameters: {
             query?: never;
             header?: never;
@@ -34546,7 +34546,7 @@ export interface operations {
             };
         };
     };
-    CuentasController_vista: {
+    CuentasClienteController_vista: {
         parameters: {
             query?: never;
             header?: never;
@@ -34622,7 +34622,7 @@ export interface operations {
             };
         };
     };
-    CuentasController_lista: {
+    CuentasClienteController_lista: {
         parameters: {
             query?: never;
             header?: never;
@@ -34678,7 +34678,7 @@ export interface operations {
             };
         };
     };
-    SolicitudesController_enviar: {
+    SolicitudesClienteController_enviar: {
         parameters: {
             query?: never;
             header?: never;
@@ -34786,7 +34786,7 @@ export interface operations {
             };
         };
     };
-    SolicitudesController_aprobar: {
+    SolicitudesClienteController_aprobar: {
         parameters: {
             query?: never;
             header?: never;
@@ -34877,7 +34877,7 @@ export interface operations {
             };
         };
     };
-    SolicitudesController_rechazar: {
+    SolicitudesClienteController_rechazar: {
         parameters: {
             query?: never;
             header?: never;
@@ -34969,7 +34969,7 @@ export interface operations {
             };
         };
     };
-    GastosController_cargar_cuentas_cliente_cuentaId_gastos: {
+    GastosDelClienteController_cargar: {
         parameters: {
             query?: never;
             header?: never;
@@ -35099,7 +35099,7 @@ export interface operations {
             };
         };
     };
-    GastosController_aceptar: {
+    GastosDelClienteController_aceptar: {
         parameters: {
             query?: never;
             header?: never;
@@ -35190,7 +35190,7 @@ export interface operations {
             };
         };
     };
-    GastosController_rechazar_gastos_cliente_id_rechazar: {
+    GastosDelClienteController_rechazar: {
         parameters: {
             query?: never;
             header?: never;
@@ -35282,7 +35282,7 @@ export interface operations {
             };
         };
     };
-    GastosController_ticket: {
+    GastosDelClienteController_ticket: {
         parameters: {
             query?: {
                 /** @description La miniatura WebP de la foto (404 mientras se genera o si es PDF) */
@@ -35361,7 +35361,7 @@ export interface operations {
             };
         };
     };
-    MovimientosController_pagar: {
+    MovimientosClienteController_pagar: {
         parameters: {
             query?: never;
             header?: never;
@@ -35486,7 +35486,7 @@ export interface operations {
             };
         };
     };
-    MovimientosController_comprobantes: {
+    MovimientosClienteController_comprobantes: {
         parameters: {
             query?: {
                 /** @description Estado de los movimientos; por defecto, los subidos */
@@ -35554,7 +35554,7 @@ export interface operations {
             };
         };
     };
-    MovimientosController_validar: {
+    MovimientosClienteController_validar: {
         parameters: {
             query?: never;
             header?: never;
@@ -35648,7 +35648,7 @@ export interface operations {
             };
         };
     };
-    MovimientosController_rechazar: {
+    MovimientosClienteController_rechazar: {
         parameters: {
             query?: never;
             header?: never;
@@ -35740,7 +35740,7 @@ export interface operations {
             };
         };
     };
-    MovimientosController_pagoManual: {
+    MovimientosClienteController_pagoManual: {
         parameters: {
             query?: never;
             header?: never;
@@ -35863,7 +35863,7 @@ export interface operations {
             };
         };
     };
-    MovimientosController_devolver: {
+    MovimientosClienteController_devolver: {
         parameters: {
             query?: never;
             header?: never;
@@ -35987,7 +35987,7 @@ export interface operations {
             };
         };
     };
-    MovimientosController_comprobante: {
+    MovimientosClienteController_comprobante: {
         parameters: {
             query?: never;
             header?: never;
@@ -36063,7 +36063,7 @@ export interface operations {
             };
         };
     };
-    MovimientosController_recibo: {
+    MovimientosClienteController_recibo: {
         parameters: {
             query?: never;
             header?: never;
