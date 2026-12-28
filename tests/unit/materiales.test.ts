@@ -65,6 +65,15 @@ describe("recepción (CA-4.1 a 4.3)", () => {
     });
   });
 
+  it("en una compra directa el faltante es texto libre", () => {
+    expect(armarRecepcion({ version: 3, fotoIds: ["f"], faltantes: {}, libre: " Llegó roto " })).toEqual({
+      version: 3,
+      resultado: "CON_FALTANTES",
+      fotoIds: ["f"],
+      faltantes: [{ detalle: "Llegó roto" }],
+    });
+  });
+
   it("quién puede recibir", () => {
     const e = { estado: "EN_TRANSITO" as const, recibe: "CONTRATISTA" as const, receptorUsuarioId: "c1", tipo: "COMPRA" as const };
     expect(puedeRecibir(e, { perfil: "ARQUITECTA", id: "a" })).toBe(true);

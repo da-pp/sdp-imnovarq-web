@@ -6939,6 +6939,7 @@ export interface components {
             descripcion: string;
             /** Format: date-time */
             recibidaEn: string | null;
+            faltantesDetalle: string | null;
             version: number;
         } & {
             [key: string]: unknown;
@@ -27328,7 +27329,7 @@ export interface operations {
                     fotoIds: string[];
                     faltantes: {
                         /** Format: uuid */
-                        pedidoId: string;
+                        pedidoId?: string;
                         detalle: string;
                         devolver?: boolean;
                     }[];

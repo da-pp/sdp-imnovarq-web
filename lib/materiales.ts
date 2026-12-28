@@ -97,15 +97,22 @@ export function dentroDelReglamento(
   return franjasDelDia(fecha, horarios).some((v) => v.desde <= desde && hasta <= v.hasta);
 }
 
-/** Cuerpo de la recepción: Recibido si no hay faltantes; si hay, Con faltantes (CA-4.2, 4.3). */
+/**
+ * Cuerpo de la recepción: Recibido si no hay faltantes; si hay, Con faltantes
+ * (CA-4.2, 4.3). En una compra directa, que no tiene pedidos, el faltante es
+ * texto libre (`libre`, CA-7.1).
+ */
 export function armarRecepcion(o: {
   version: number;
   fotoIds: string[];
   faltantes: Record<string, { detalle: string; devolver?: boolean } | undefined>;
+  libre?: string;
 }) {
-  const faltantes = Object.entries(o.faltantes)
-    .filter(([, f]) => f && f.detalle.trim())
-    .map(([pedidoId, f]) => ({ pedidoId, detalle: f!.detalle.trim(), devolver: f!.devolver ?? false }));
+  const faltantes: { pedidoId?: string; detalle: string; devolver?: boolean }[] = o.libre?.trim()
+    ? [{ detalle: o.libre.trim() }]
+    : Object.entries(o.faltantes)
+        .filter(([, f]) => f && f.detalle.trim())
+        .map(([pedidoId, f]) => ({ pedidoId, detalle: f!.detalle.trim(), devolver: f!.devolver ?? false }));
   return faltantes.length
     ? { version: o.version, resultado: "CON_FALTANTES" as const, fotoIds: o.fotoIds, faltantes }
     : { version: o.version, resultado: "RECIBIDO" as const, fotoIds: o.fotoIds };

@@ -48,6 +48,7 @@ export function TarjetaEntrega({ e, children }: { e: Entrega; children?: React.R
       </p>
       {e.fueraReglamento ? <p className="text-tinta/70">Fuera del horario permitido: {e.motivoFueraReglamento}</p> : null}
       {e.motivoCancelacion ? <p className="text-tinta/70">Cancelada: {e.motivoCancelacion}</p> : null}
+      {e.faltantesDetalle ? <p className="text-tinta/70">Faltó: {e.faltantesDetalle}</p> : null}
       {e.pedidos?.some((l) => l.faltante) ? (
         <ul className="text-tinta/70">
           {e.pedidos
@@ -74,6 +75,7 @@ export function Recibir({ e, alCambiar }: { e: Entrega; alCambiar: () => Promise
   const [fotos, setFotos] = useState<string[]>([]);
   const [subidas, setSubidas] = useState<Subida[]>([]);
   const [faltantes, setFaltantes] = useState<Record<string, { detalle: string; devolver?: boolean }>>({});
+  const [libre, setLibre] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   if (!usuario || !puedeRecibir(e, usuario)) return null;
@@ -101,7 +103,7 @@ export function Recibir({ e, alCambiar }: { e: Entrega; alCambiar: () => Promise
     }
   }
 
-  const cuerpo = armarRecepcion({ version: e.version, fotoIds: fotos, faltantes });
+  const cuerpo = armarRecepcion({ version: e.version, fotoIds: fotos, faltantes, libre: e.tipo === "DIRECTA" ? libre : undefined });
   const falta = faltaParaRecibir(cuerpo);
 
   async function enviar() {
@@ -178,6 +180,9 @@ export function Recibir({ e, alCambiar }: { e: Entrega; alCambiar: () => Promise
               </div>
             ))}
         </fieldset>
+      ) : null}
+      {e.tipo === "DIRECTA" ? (
+        <Campo etiqueta="¿Faltó algo o llegó mal?" placeholder="Llegó todo bien" value={libre} onChange={(ev) => setLibre(ev.target.value)} />
       ) : null}
       {error ? <Aviso>{error}</Aviso> : null}
       {falta ? <p className="text-sm text-tinta/70">{falta}</p> : null}
