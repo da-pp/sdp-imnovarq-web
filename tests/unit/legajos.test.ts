@@ -4,8 +4,10 @@ import type { LegajoCompleto } from "@/lib/api/tipos";
 import {
   aliasValido,
   armarCambioCbu,
+  avisoHabilitacion,
   cambiosDeLegajo,
   cbuValido,
+  contratistasNoHabilitados,
   errorCbu,
   esLegajoCompleto,
   formDeLegajo,
@@ -263,5 +265,22 @@ describe("pago a contratista (RF-8, RF-9)", () => {
   it("pide tareas y una fecha que no sea futura", () => {
     expect(armarPago({ ...base, tareas: [], descuentos: {} })).toHaveProperty("errores.tareas");
     expect(armarPago({ ...base, fecha: "2027-01-11", descuentos: {} })).toHaveProperty("errores.fecha");
+  });
+});
+
+describe("aviso de habilitación (CA-1.5)", () => {
+  it("el motivo en lenguaje llano; nada si está habilitado o no hay contratista", () => {
+    expect(avisoHabilitacion({ habilitado: false, motivo: "LEGAJO_INCOMPLETO" })).toBe("Legajo incompleto");
+    expect(avisoHabilitacion({ habilitado: false, motivo: "ART_VENCIDA" })).toBe("ART vencida");
+    expect(avisoHabilitacion({ habilitado: false, motivo: null })).toBe("No habilitado");
+    expect(avisoHabilitacion({ habilitado: true, motivo: null })).toBeNull();
+    expect(avisoHabilitacion(null)).toBeNull();
+  });
+  it("los contratistas no habilitados del Gantt, una vez cada uno", () => {
+    const juan = { id: "j", nombre: "Juan", habilitado: false, motivo: "SEGURO_VENCIDO" as const };
+    const ana = { id: "a", nombre: "Ana", habilitado: true, motivo: null };
+    expect(contratistasNoHabilitados([{ contratista: juan }, { contratista: ana }, { contratista: juan }, { contratista: null }])).toEqual([
+      { id: "j", nombre: "Juan", aviso: "Seguro de responsabilidad civil vencido" },
+    ]);
   });
 });

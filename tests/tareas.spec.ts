@@ -135,7 +135,8 @@ test("la Arquitecta prevé al contratista y envía la asignación (RF-2)", async
   const etapas = page.getByRole("complementary", { name: "Etapas" });
   await etapas.getByRole("button", { name: /^Enviar asignaciones/ }).click();
   await expect(etapas.getByText("1 enviada.")).toBeVisible();
-  await expect(etapas.getByText(/Habilitación sin verificar/)).toBeVisible();
+  // 010 (CA-1.5): la habilitación ya se verifica; el aviso viejo no sale.
+  await expect(etapas.getByText(/Habilitación sin verificar/)).toHaveCount(0);
 });
 
 test("el contratista acepta en el celular sin pedir materiales (RF-3)", async ({ browser }) => {

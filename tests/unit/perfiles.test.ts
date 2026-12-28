@@ -7,6 +7,12 @@ import {
   PERFILES_COBROS,
   inicioPorPerfil,
   puedeRecibirRolArquitecta,
+  PERFILES_LEGAJOS,
+  PERFILES_MI_CREDENCIAL,
+  PERFILES_MI_LEGAJO,
+  PERFILES_MIS_COBROS,
+  PERFILES_PAGOS_CONTRATISTAS,
+  registraPagosContratistas,
 } from "@/lib/perfiles";
 import { cambiosPendientes, clavePermiso } from "@/lib/permisos";
 import type { FilaPermiso } from "@/lib/api/tipos";
@@ -94,5 +100,19 @@ describe("panel de cobros (spec 004 §3, T038)", () => {
     expect(PERFILES_COBROS).toEqual(expect.arrayContaining(["ADMINISTRACION", "ARQUITECTA"]));
     expect(gestionaCobros("ADMINISTRACION")).toBe(true);
     expect(gestionaCobros("ARQUITECTA")).toBe(false);
+  });
+});
+
+describe("navegación de la 010", () => {
+  it("legajos y pagos a contratistas para Administración y la Arquitecta; lo propio para contratista y diseñador", () => {
+    expect(PERFILES_LEGAJOS).toEqual(["ADMINISTRACION", "ARQUITECTA"]);
+    expect(PERFILES_PAGOS_CONTRATISTAS).toEqual(["ADMINISTRACION", "ARQUITECTA"]);
+    expect(PERFILES_MI_CREDENCIAL).toEqual(["CONTRATISTA"]);
+    expect(PERFILES_MIS_COBROS).toEqual(["CONTRATISTA"]);
+    expect(PERFILES_MI_LEGAJO).toEqual(["CONTRATISTA", "DISENADOR"]);
+  });
+  it("solo Administración registra pagos y anticipos", () => {
+    expect(registraPagosContratistas("ADMINISTRACION")).toBe(true);
+    expect(registraPagosContratistas("ARQUITECTA")).toBe(false);
   });
 });

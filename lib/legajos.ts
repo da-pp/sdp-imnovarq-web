@@ -273,3 +273,23 @@ export function iniciales(nombre: string): string {
     .map((p) => p[0]!.toUpperCase())
     .join("");
 }
+
+// ─── Aviso de habilitación en el Gantt y en candidatos (CA-1.5) ─────────────
+
+/** "Legajo incompleto", "ART vencida"…; null si está habilitado o no hay contratista. */
+export function avisoHabilitacion(c: { habilitado: boolean; motivo?: MotivoNoHabilitado | null } | null | undefined): string | null {
+  if (!c || c.habilitado) return null;
+  return c.motivo ? NOMBRE_MOTIVO[c.motivo] : "No habilitado";
+}
+
+/** Contratistas del Gantt que hoy no están habilitados, una vez cada uno, con su aviso. */
+export function contratistasNoHabilitados(
+  tareas: readonly { contratista: { id: string; nombre: string; habilitado: boolean; motivo: MotivoNoHabilitado | null } | null }[],
+): { id: string; nombre: string; aviso: string }[] {
+  const vistos = new Map<string, { id: string; nombre: string; aviso: string }>();
+  for (const { contratista: c } of tareas) {
+    const aviso = avisoHabilitacion(c);
+    if (c && aviso && !vistos.has(c.id)) vistos.set(c.id, { id: c.id, nombre: c.nombre, aviso });
+  }
+  return [...vistos.values()];
+}

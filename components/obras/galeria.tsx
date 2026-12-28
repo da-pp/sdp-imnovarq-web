@@ -96,7 +96,7 @@ function Fotos({ obraId, etapaId }: { obraId: string; etapaId?: string }) {
             <button type="button" onClick={() => setAbierta(i)} aria-label={`Ver la foto del ${diaParaMostrar(f.fecha.slice(0, 10))}`}>
               <Imagen obraId={obraId} foto={f} miniatura />
             </button>
-            <Pie foto={f} />
+            <Pie obraId={obraId} foto={f} />
           </li>
         ))}
       </ul>
@@ -113,20 +113,55 @@ function Fotos({ obraId, etapaId }: { obraId: string; etapaId?: string }) {
   );
 }
 
-function Pie({ foto: f }: { foto: FotoGaleria }) {
+function Pie({ obraId, foto: f }: { obraId: string; foto: FotoGaleria }) {
   return (
     <p className="flex items-center gap-2 text-xs text-tinta/70">
-      {f.contratista ? (
-        <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-salvia text-[0.6rem] text-blanco">
-          {`${f.contratista.nombre[0] ?? ""}${f.contratista.apellido[0] ?? ""}`.toUpperCase()}
-        </span>
-      ) : null}
+      {f.contratista ? <FotoContratista obraId={obraId} contratista={f.contratista} /> : null}
       <span>
         {diaParaMostrar(f.fecha.slice(0, 10))}
         {f.etapa ? ` · ${f.etapa.nombre}` : ""}
         {f.contratista ? ` · ${f.contratista.nombre} ${f.contratista.apellido}` : ""}
       </span>
     </p>
+  );
+}
+
+/**
+ * Fotos de contratistas ya pedidas, por obra y contratista: muchas fotos de la
+ * galería son del mismo, y la foto se pide una sola vez por página.
+ */
+const fotosDeContratistas = new Map<string, Promise<string | null>>();
+
+/** 010 CA-5.3: la foto del legajo si la tiene; si no, o mientras carga, las iniciales. */
+function FotoContratista({ obraId, contratista: c }: { obraId: string; contratista: NonNullable<FotoGaleria["contratista"]> }) {
+  const { api } = useSesion();
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!c.tieneFoto) return;
+    let vivo = true;
+    const clave = `${obraId}:${c.id}`;
+    let pedido = fotosDeContratistas.get(clave);
+    if (!pedido) {
+      pedido = api
+        .GET("/obras/{id}/galeria/contratistas/{usuarioId}/foto", { params: { path: { id: obraId, usuarioId: c.id } }, parseAs: "blob" })
+        .then((r) => (r.response.ok && r.data ? URL.createObjectURL(r.data as Blob) : null))
+        .catch(() => null);
+      fotosDeContratistas.set(clave, pedido);
+    }
+    void pedido.then((u) => {
+      if (vivo) setUrl(u);
+    });
+    return () => {
+      vivo = false;
+    };
+  }, [api, obraId, c.id, c.tieneFoto]);
+  return url ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={url} alt="" aria-hidden className="h-6 w-6 shrink-0 rounded-full object-cover" />
+  ) : (
+    <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-salvia text-[0.6rem] text-blanco">
+      {`${c.nombre[0] ?? ""}${c.apellido[0] ?? ""}`.toUpperCase()}
+    </span>
   );
 }
 
@@ -151,7 +186,7 @@ function Visor(p: { obraId: string; fotos: FotoGaleria[]; indice: number; alMove
       className="fixed inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-tinta/90 p-4 text-marfil"
     >
       <Imagen obraId={p.obraId} foto={f} />
-      <Pie foto={f} />
+      <Pie obraId={p.obraId} foto={f} />
       <div className="flex gap-3">
         <Boton variante="secundario" aria-label="Anterior" onClick={() => p.alMover((p.indice - 1 + n) % n)}>
           ←
