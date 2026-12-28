@@ -90,8 +90,17 @@ const MENSAJES: Record<string, string> = {
   ENTREGA_MODIFICADA: "Alguien cambió esta entrega mientras la mirabas. Recargá y volvé a intentar.",
   PEDIDOS_DE_OTRA_OBRA: "Una compra es de una sola obra.",
   FRANJA_FUERA_DE_REGLAMENTO: "La franja queda fuera de los horarios permitidos de la obra: contá el motivo.",
-  COMPROBANTE_INVALIDO: "El comprobante no corresponde a esta obra.",
+  // 009 y 010: el archivo subido es de otra obra, otro legajo u otro contratista.
+  COMPROBANTE_INVALIDO: "El archivo no corresponde a esta carga. Subilo de nuevo.",
   FOTO_REQUERIDA: "Sacá al menos una foto de lo que llegó.",
+  // Spec 010
+  CONTRATISTA_NO_HABILITADO: "El contratista no está habilitado: tiene el legajo incompleto o documentación vencida.",
+  LEGAJO_MODIFICADO: "Alguien cambió este legajo mientras lo mirabas. Recargá y volvé a intentar.",
+  AYUDANTE_MODIFICADO: "Alguien cambió este ayudante mientras lo mirabas. Recargá y volvé a intentar.",
+  CAMBIO_CBU_PENDIENTE: "Ya hay un cambio de CBU esperando la confirmación de Administración.",
+  TAREAS_DE_OTRO_CONTRATISTA: "Un pago junta tareas de un solo contratista.",
+  DESCUENTO_INVALIDO: "El descuento supera el saldo del anticipo o el total de las tareas.",
+  COMPROBANTE_REQUERIDO: "Subí el comprobante de la transferencia o el recibo firmado.",
 };
 
 export function mensajeDeError(e: unknown): string {

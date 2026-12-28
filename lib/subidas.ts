@@ -104,9 +104,25 @@ export type DestinoMateriales =
   | { entidad: "compra-comprobante"; entidadId: string }
   | { entidad: "compra-directa-factura"; entidadId: string };
 
+/**
+ * Destinos de la 010 (plan §6.1 y §6.3): foto del legajo o de un ayudante y
+ * documentos (`entidadId` = legajo), y comprobantes de pagos y anticipos
+ * (`entidadId` = contratista).
+ */
+export type DestinoLegajos =
+  | { entidad: "legajo-foto"; entidadId: string }
+  | { entidad: "legajo-documento"; entidadId: string }
+  | { entidad: "pago-contratista-comprobante"; entidadId: string };
+
+/** Destinos con el id del archivo generado en el cliente (009 y 010). */
+export type DestinoConId = DestinoMateriales | DestinoLegajos;
+
+/** Entidades que solo admiten fotos (JPEG, PNG o WebP). */
+export const soloImagenes = (entidad: DestinoConId["entidad"]) => entidad === "entrega-foto" || entidad === "legajo-foto";
+
 /** Metadatos tus con el id generado en el cliente (idempotente). Sin ubicación. */
 export function metadatosMateriales(
-  m: DestinoMateriales & { archivoId: string; nombre: string; tipo: string },
+  m: DestinoConId & { archivoId: string; nombre: string; tipo: string },
 ): Record<string, string> {
   return {
     entidad: m.entidad,
@@ -118,8 +134,8 @@ export function metadatosMateriales(
   };
 }
 
-/** Las fotos de recepción son solo imágenes; comprobantes y facturas admiten PDF. */
-export function admitidoEn(entidad: DestinoMateriales["entidad"], tipo: string): boolean {
+/** Las fotos (recepción, legajo) son solo imágenes; comprobantes, facturas y documentos admiten PDF. */
+export function admitidoEn(entidad: DestinoConId["entidad"], tipo: string): boolean {
   const imagen = ["image/jpeg", "image/png", "image/webp"].includes(tipo);
-  return entidad === "entrega-foto" ? imagen : imagen || tipo === "application/pdf";
+  return soloImagenes(entidad) ? imagen : imagen || tipo === "application/pdf";
 }

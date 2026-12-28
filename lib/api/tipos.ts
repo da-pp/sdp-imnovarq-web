@@ -173,3 +173,27 @@ export type ReceptorEntrega = EntregaMaterialApi["recibe"];
 export type CompraMaterial = Esquemas["ComprasMaterial"][number];
 export type CompraConEntrega = Esquemas["CompraMaterialConEntrega"];
 export type ContactoEntrega = Esquemas["ContactosEntrega"][number];
+
+// Spec 010: legajos, credenciales y pagos a contratistas.
+export type ResumenLegajo = Esquemas["ResumenesLegajo"][number];
+export type Legajo = Esquemas["Legajo"];
+export type LegajoCompleto = Esquemas["LegajoCompleto"];
+export type LegajoParaArquitecta = Esquemas["LegajoParaArquitecta"];
+export type MotivoNoHabilitado = ResumenLegajo["motivos"][number];
+export type TipoDocumentoLegajo = ResumenLegajo["documentos"][number]["tipo"];
+export type CondicionIvaLegajo = NonNullable<LegajoCompleto["condicionIva"]>;
+export type AyudanteLegajo = Esquemas["Ayudante"];
+export type CambioCbu = Esquemas["CambioCbu"];
+export type CambioCbuConTitular = Esquemas["CambiosCbu"][number];
+export type Credencial = Esquemas["Credencial"];
+export type MiCredencial = Esquemas["MiCredencial"];
+export type CredencialPublica = Esquemas["CredencialPublica"];
+export type EdicionLegajo = NonNullable<paths["/legajos/{id}"]["patch"]["requestBody"]>["content"]["application/json"];
+export type AltaDocumentoLegajo = NonNullable<
+  paths["/legajos/{id}/documentos"]["post"]["requestBody"]
+>["content"]["application/json"];
+export type APagarContratista = Esquemas["APagarPorContratista"][number];
+export type PropuestaPagoContratista = Esquemas["PropuestaPagoContratista"];
+export type PagoContratista = Esquemas["PagoContratista"];
+export type AltaPagoContratista = NonNullable<paths["/pagos-contratistas"]["post"]["requestBody"]>["content"]["application/json"];
+export type MedioPagoContratista = AltaPagoContratista["medio"];

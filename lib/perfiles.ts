@@ -32,6 +32,10 @@ export const PERFILES_MIS_TAREAS: readonly Perfil[] = ["CONTRATISTA"];
 export const PERFILES_A_PAGAR: readonly Perfil[] = ["ADMINISTRACION", "ARQUITECTA"];
 /** 009 CA-3.5: compras de materiales en lectura. */
 export const PERFILES_COMPRAS: readonly Perfil[] = ["ADMINISTRACION", "ARQUITECTA"];
+/** Spec 010: legajos (la Arquitecta en lectura, sin datos sensibles), mi legajo y mi credencial. */
+export const PERFILES_LEGAJOS: readonly Perfil[] = ["ADMINISTRACION", "ARQUITECTA"];
+export const PERFILES_MI_LEGAJO: readonly Perfil[] = ["CONTRATISTA", "DISENADOR"];
+export const PERFILES_MI_CREDENCIAL: readonly Perfil[] = ["CONTRATISTA"];
 
 export type CampoPerfil = "nombre" | "apellido" | "telefono" | "matricula";
 
