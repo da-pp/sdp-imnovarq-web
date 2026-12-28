@@ -6,7 +6,7 @@ import { HistorialEstados } from "@/components/obras/historial-estados";
 import { Aviso } from "@/components/ui/aviso";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { pedir } from "@/lib/api/errores";
-import type { CarpetaObra, ObraDeLista, TerminacionesObra, VistaCuentaCliente } from "@/lib/api/tipos";
+import type { CarpetaObra, EncargosDeObra, ObraDeLista, TerminacionesObra, VistaCuentaCliente } from "@/lib/api/tipos";
 import { diaParaMostrar } from "@/lib/cobros";
 import { paraRevisar } from "@/lib/gastos-cliente";
 import { avanceParaCliente, estadoParaCliente } from "@/lib/obras";
@@ -62,6 +62,7 @@ export function MiObra() {
           </Link>
           <EnlaceGastos obraId={obra.id} />
           <EnlaceTerminaciones obraId={obra.id} />
+          <EnlaceEncargos obraId={obra.id} />
           {obra.tieneDiseno ? (
             <Link href="/mi-obra/diseno" className="text-sm underline underline-offset-4">
               Ver y comentar el diseño
@@ -136,6 +137,19 @@ function EnlaceTerminaciones({ obraId }: { obraId: string }) {
   return (
     <Link href="/mi-obra/terminaciones" className="text-sm underline underline-offset-4">
       Terminaciones{n ? ` (${n} para elegir)` : ""}
+    </Link>
+  );
+}
+
+/** Spec 014: "Encargos", solo si la obra tiene encargos a terceros. */
+function EnlaceEncargos({ obraId }: { obraId: string }) {
+  const { api } = useSesion();
+  const cargar = useCallback(() => pedir<EncargosDeObra>(api.GET("/obras/{obraId}/encargos", { params: { path: { obraId } } })), [api, obraId]);
+  const { datos } = useCarga(cargar);
+  if (!datos?.encargos.length) return null;
+  return (
+    <Link href="/mi-obra/encargos" className="text-sm underline underline-offset-4">
+      Encargos ({datos.encargos.length})
     </Link>
   );
 }

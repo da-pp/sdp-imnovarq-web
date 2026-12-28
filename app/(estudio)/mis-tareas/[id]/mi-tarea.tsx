@@ -8,7 +8,7 @@ import { Aviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
 import { AreaTexto } from "@/components/ui/campo";
 import { mensajeDeError, pedir } from "@/lib/api/errores";
-import type { DetalleTarea, FotosDeTarea, PlanoTarea, SugerenciaMaterial } from "@/lib/api/tipos";
+import type { DetalleTarea, FotosDeTarea, PlanosEncargoTarea, PlanoTarea, SugerenciaMaterial } from "@/lib/api/tipos";
 import { diaParaMostrar } from "@/lib/cobros";
 import { useSesion } from "@/lib/sesion/sesion";
 import { accionesContratista, claseEstado, NOMBRE_ESTADO_TAREA } from "@/lib/tareas";
@@ -16,7 +16,7 @@ import { useCarga } from "@/lib/use-carga";
 import { subirFoto, ubicacionDispositivo } from "./fotos";
 import { cuerpoPedidos, FormPedidos, MaterialesDeTarea, type PedidoNuevo, pedidosValidos, pedidoVacio } from "./materiales";
 
-type Datos = { tarea: DetalleTarea; fotos: FotosDeTarea | null; planos: PlanoTarea[] };
+type Datos = { tarea: DetalleTarea; fotos: FotosDeTarea | null; planos: PlanoTarea[]; planosEncargo: PlanosEncargoTarea };
 
 /** RF-3 a RF-8: la tarea del contratista, pensada para el celular. */
 export function MiTarea() {
@@ -26,11 +26,13 @@ export function MiTarea() {
 
   const cargar = useCallback(async (): Promise<Datos> => {
     const tarea = await pedir<DetalleTarea>(api.GET("/tareas/{id}", path));
-    const [fotos, planos] = await Promise.all([
+    const [fotos, planos, planosEncargo] = await Promise.all([
       pedir<FotosDeTarea>(api.GET("/tareas/{id}/fotos", path)).catch(() => null),
       pedir<PlanoTarea[]>(api.GET("/tareas/{id}/planos", path)).catch(() => []),
+      // 014 CA-4.2: solo si la tarea es la instalación de un encargo (si no, 404).
+      pedir<PlanosEncargoTarea>(api.GET("/tareas/{tareaId}/planos-encargo", { params: { path: { tareaId: id } } })).catch(() => []),
     ]);
-    return { tarea, fotos, planos };
+    return { tarea, fotos, planos, planosEncargo };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api, id]);
   const { datos, error, cargando, recargar } = useCarga(cargar);
@@ -40,7 +42,7 @@ export function MiTarea() {
   if (cargando && !datos) return <p role="status">Cargando…</p>;
   if (error) return <Aviso>{error}</Aviso>;
   if (!datos) return null;
-  const { tarea: t, fotos, planos } = datos;
+  const { tarea: t, fotos, planos, planosEncargo } = datos;
   const acciones = accionesContratista(t.estado);
 
   /** Acción con la versión leída; TAREA_MODIFICADA recarga para ver el estado nuevo. */
@@ -139,6 +141,31 @@ export function MiTarea() {
             >
               {p.nombre}
             </Boton>
+          ))}
+        </section>
+      ) : null}
+
+      {planosEncargo.some((e) => e.planos.length) ? (
+        <section aria-label="Planos del encargo" className="flex flex-col gap-2" data-testid="planos-encargo">
+          <h2 className="etiqueta text-tinta/60">Planos del encargo</h2>
+          {planosEncargo.map((e) => (
+            <div key={e.encargoId} className="flex flex-col gap-1">
+              <p className="text-sm">{e.titulo}</p>
+              {e.planos.map((p) => (
+                <Boton
+                  key={p.archivoId}
+                  variante="texto"
+                  className="self-start"
+                  onClick={() =>
+                    void abrirArchivo(() =>
+                      api.GET("/tareas/{tareaId}/planos-encargo/{archivoId}", { params: { path: { tareaId: id, archivoId: p.archivoId } }, parseAs: "blob" }),
+                    ).catch((err) => setAviso({ tipo: "error", texto: mensajeDeError(err) }))
+                  }
+                >
+                  {p.titulo}
+                </Boton>
+              ))}
+            </div>
           ))}
         </section>
       ) : null}
