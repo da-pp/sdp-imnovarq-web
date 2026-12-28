@@ -13,7 +13,11 @@ function textoError(e: Error, entidad: DestinoConId["entidad"]): string {
   if (status === 415) return "Ese tipo de archivo no se admite.";
   if (status === 403 || status === 401) return "No podés subir archivos acá ahora.";
   if (status === 409 || status === 422)
-    return entidad === "entrega-foto" ? "Llegaste al límite de fotos de esta entrega." : "No se pudo registrar el archivo. Probá de nuevo.";
+    return entidad === "entrega-foto"
+      ? "Llegaste al límite de fotos de esta entrega."
+      : entidad === "catalogo-producto-foto"
+        ? "El producto ya tiene 8 fotos: quitá una para subir otra."
+        : "No se pudo registrar el archivo. Probá de nuevo.";
   return "Se cortó la conexión. Reintentá cuando tengas señal.";
 }
 

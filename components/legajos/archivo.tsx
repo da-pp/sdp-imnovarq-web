@@ -4,7 +4,7 @@
 // 007 (comprimido si es imagen, con subida que se retoma).
 import { useState } from "react";
 import { subirArchivoMateriales } from "@/components/materiales/subir";
-import type { DestinoCajaChica, DestinoGastosCliente, DestinoLegajos } from "@/lib/subidas";
+import { type DestinoCajaChica, type DestinoGastosCliente, type DestinoLegajos, type DestinoTerminaciones, soloImagenes } from "@/lib/subidas";
 import { useSesion } from "@/lib/sesion/sesion";
 
 const IMAGENES = "image/jpeg,image/png,image/webp";
@@ -21,7 +21,7 @@ export function SubirArchivo({
   variante = "secundario",
 }: {
   etiqueta: string;
-  destino: DestinoLegajos | DestinoCajaChica | DestinoGastosCliente;
+  destino: DestinoLegajos | DestinoCajaChica | DestinoGastosCliente | DestinoTerminaciones;
   alSubir: (archivoId: string, nombre: string) => void;
   variante?: "principal" | "secundario";
 }) {
@@ -51,7 +51,7 @@ export function SubirArchivo({
         {progreso != null ? `Subiendo… ${Math.round(progreso * 100)}%` : etiqueta}
         <input
           type="file"
-          accept={destino.entidad === "legajo-foto" ? IMAGENES : CON_PDF}
+          accept={soloImagenes(destino.entidad) ? IMAGENES : CON_PDF}
           className="sr-only"
           disabled={progreso != null}
           onChange={(ev) => {

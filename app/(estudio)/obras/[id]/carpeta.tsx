@@ -45,6 +45,12 @@ export function Carpeta() {
       Gastos del cliente
     </Link>
   );
+  // Spec 013 (H19): las terminaciones son una página aparte, enlazada desde el resumen (Arquitecta) y Diseño (Diseñador).
+  const enlaceTerminaciones = (
+    <Link href={`/obras/${id}/terminaciones`} className="underline underline-offset-4">
+      Terminaciones
+    </Link>
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -122,6 +128,7 @@ export function Carpeta() {
                 </Link>
               </li>
               {veGastosCliente ? <li>{enlaceGastos}</li> : null}
+              {esArquitecta ? <li>{enlaceTerminaciones}</li> : null}
               {resumen.pendientes.checklist !== null ? (
                 <li>
                   <Link href={`/obras/${id}/checklist`} className="underline underline-offset-4">
@@ -153,7 +160,10 @@ export function Carpeta() {
           {esArquitecta || usuario?.perfil === "ADMINISTRACION" ? <HitosDeCobro obraId={obra.id} /> : null}
         </div>
       ) : pestana === "DISENO" && (esArquitecta || usuario?.perfil === "DISENADOR") ? (
-        <Diseno obraId={obra.id} clienteId={obra.clienteId} />
+        <div className="flex flex-col gap-6">
+          <p>{enlaceTerminaciones}</p>
+          <Diseno obraId={obra.id} clienteId={obra.clienteId} />
+        </div>
       ) : pestana === "FOTOS" && (esArquitecta || usuario?.perfil === "DISENADOR") ? (
         <GaleriaObra obraId={obra.id} />
       ) : pestana === "TAREAS" && esArquitecta ? (

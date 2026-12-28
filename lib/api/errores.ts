@@ -116,6 +116,15 @@ const MENSAJES: Record<string, string> = {
   SOLICITUD_MODIFICADA: "Alguien respondió esta solicitud mientras la mirabas. Recargá y volvé a intentar.",
   MOVIMIENTO_MODIFICADO: "Alguien revisó este movimiento mientras lo mirabas. Recargá y volvé a intentar.",
   DEVOLUCION_SUPERA_SALDO: "La devolución no puede superar el saldo a favor del cliente.",
+  // Spec 013
+  SELECCION_MODIFICADA: "Alguien cambió esta selección mientras la mirabas. Recargá y volvé a intentar.",
+  PRODUCTO_MODIFICADO: "Alguien cambió este producto mientras lo mirabas. Recargá y volvé a intentar.",
+  PAGO_VENTA_MODIFICADO: "Alguien revisó este pago mientras lo mirabas. Recargá y volvé a intentar.",
+  VISITA_MODIFICADA: "Alguien cambió esta visita mientras la mirabas. Recargá y volvé a intentar.",
+  OPCION_INVALIDA: "La opción no es de esta selección.",
+  PRODUCTO_INACTIVO: "Ese producto no está disponible en el catálogo: activalo o elegí otro.",
+  PAGO_VENTA_EN_CURSO: "Ya hay un pago de esta compra en revisión o validado.",
+  VENTA_CON_COBRO: "No se puede reabrir: la compra del catálogo ya tiene un pago.",
 };
 
 export function mensajeDeError(e: unknown): string {

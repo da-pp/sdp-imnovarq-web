@@ -6,12 +6,13 @@ import { HistorialEstados } from "@/components/obras/historial-estados";
 import { Aviso } from "@/components/ui/aviso";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { pedir } from "@/lib/api/errores";
-import type { CarpetaObra, ObraDeLista, VistaCuentaCliente } from "@/lib/api/tipos";
+import type { CarpetaObra, ObraDeLista, TerminacionesObra, VistaCuentaCliente } from "@/lib/api/tipos";
 import { diaParaMostrar } from "@/lib/cobros";
 import { paraRevisar } from "@/lib/gastos-cliente";
 import { avanceParaCliente, estadoParaCliente } from "@/lib/obras";
 import { montoParaMostrar } from "@/lib/presupuestos";
 import { useSesion } from "@/lib/sesion/sesion";
+import { paraElegir } from "@/lib/terminaciones";
 import { useCarga } from "@/lib/use-carga";
 
 /** T027 (RF-8): el resumen de la obra contado al cliente, sin jerga. */
@@ -60,6 +61,7 @@ export function MiObra() {
             Ver las fotos de la obra
           </Link>
           <EnlaceGastos obraId={obra.id} />
+          <EnlaceTerminaciones obraId={obra.id} />
           {obra.tieneDiseno ? (
             <Link href="/mi-obra/diseno" className="text-sm underline underline-offset-4">
               Ver y comentar el diseño
@@ -117,6 +119,23 @@ function EnlaceGastos({ obraId }: { obraId: string }) {
   return (
     <Link href="/mi-obra/gastos" className="text-sm underline underline-offset-4">
       Gastos{n ? ` (${n} para revisar)` : ""}
+    </Link>
+  );
+}
+
+/** Spec 013: "Terminaciones (N para elegir)", solo si la obra tiene selecciones o visitas de compras. */
+function EnlaceTerminaciones({ obraId }: { obraId: string }) {
+  const { api } = useSesion();
+  const cargar = useCallback(
+    () => pedir<TerminacionesObra>(api.GET("/obras/{obraId}/terminaciones", { params: { path: { obraId } } })),
+    [api, obraId],
+  );
+  const { datos } = useCarga(cargar);
+  if (!datos || (!datos.selecciones.length && !("visitas" in datos && datos.visitas.length))) return null;
+  const n = paraElegir(datos.selecciones);
+  return (
+    <Link href="/mi-obra/terminaciones" className="text-sm underline underline-offset-4">
+      Terminaciones{n ? ` (${n} para elegir)` : ""}
     </Link>
   );
 }
