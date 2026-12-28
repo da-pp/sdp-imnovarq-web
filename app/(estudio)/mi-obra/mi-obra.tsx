@@ -6,8 +6,9 @@ import { HistorialEstados } from "@/components/obras/historial-estados";
 import { Aviso } from "@/components/ui/aviso";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { pedir } from "@/lib/api/errores";
-import type { CarpetaObra, ObraDeLista } from "@/lib/api/tipos";
+import type { CarpetaObra, ObraDeLista, VistaCuentaCliente } from "@/lib/api/tipos";
 import { diaParaMostrar } from "@/lib/cobros";
+import { paraRevisar } from "@/lib/gastos-cliente";
 import { avanceParaCliente, estadoParaCliente } from "@/lib/obras";
 import { montoParaMostrar } from "@/lib/presupuestos";
 import { useSesion } from "@/lib/sesion/sesion";
@@ -58,6 +59,7 @@ export function MiObra() {
           <Link href="/mi-obra/galeria" className="text-sm underline underline-offset-4">
             Ver las fotos de la obra
           </Link>
+          <EnlaceGastos obraId={obra.id} />
           {obra.tieneDiseno ? (
             <Link href="/mi-obra/diseno" className="text-sm underline underline-offset-4">
               Ver y comentar el diseño
@@ -99,5 +101,22 @@ export function MiObra() {
         </section>
       ))}
     </div>
+  );
+}
+
+/** Spec 012: "Gastos (N para revisar)", solo si la obra tiene cuenta de gastos del cliente. */
+function EnlaceGastos({ obraId }: { obraId: string }) {
+  const { api } = useSesion();
+  const cargar = useCallback(
+    () => pedir<VistaCuentaCliente>(api.GET("/obras/{obraId}/cuenta-cliente", { params: { path: { obraId } } })),
+    [api, obraId],
+  );
+  const { datos } = useCarga(cargar);
+  if (!datos?.cuentas.length) return null;
+  const n = paraRevisar(datos);
+  return (
+    <Link href="/mi-obra/gastos" className="text-sm underline underline-offset-4">
+      Gastos{n ? ` (${n} para revisar)` : ""}
+    </Link>
   );
 }
