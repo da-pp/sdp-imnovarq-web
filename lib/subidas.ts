@@ -120,8 +120,14 @@ export type DestinoLegajos =
  */
 export type DestinoCajaChica = { entidad: "caja-chica-recibo" | "caja-chica-comprobante"; entidadId: string };
 
-/** Destinos con el id del archivo generado en el cliente (009, 010 y 011). */
-export type DestinoConId = DestinoMateriales | DestinoLegajos | DestinoCajaChica;
+/**
+ * Destinos de la 012 (plan §6.2), con `entidadId` = obra: ticket del gasto
+ * (foto o PDF, H12) y comprobante del pago, depósito, pago manual o devolución.
+ */
+export type DestinoGastosCliente = { entidad: "gastos-cliente-ticket" | "gastos-cliente-comprobante"; entidadId: string };
+
+/** Destinos con el id del archivo generado en el cliente (009, 010, 011 y 012). */
+export type DestinoConId = DestinoMateriales | DestinoLegajos | DestinoCajaChica | DestinoGastosCliente;
 
 /** Entidades que solo admiten fotos (JPEG, PNG o WebP). */
 export const soloImagenes = (entidad: DestinoConId["entidad"]) => entidad === "entrega-foto" || entidad === "legajo-foto";

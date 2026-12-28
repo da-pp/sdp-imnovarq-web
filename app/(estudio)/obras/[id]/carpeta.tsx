@@ -38,6 +38,13 @@ export function Carpeta() {
   const { obra, pestanas, resumen } = datos;
   const pestana: Pestana = pedida && pestanas.includes(pedida) ? pedida : "RESUMEN";
   const esArquitecta = usuario?.perfil === "ARQUITECTA";
+  // Spec 012 (H15): la cuenta del cliente es una página aparte, enlazada desde el resumen y Pagos.
+  const veGastosCliente = esArquitecta || usuario?.perfil === "ADMINISTRACION";
+  const enlaceGastos = (
+    <Link href={`/obras/${id}/gastos`} className="underline underline-offset-4">
+      Gastos del cliente
+    </Link>
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -114,6 +121,7 @@ export function Carpeta() {
                   Ficha técnica
                 </Link>
               </li>
+              {veGastosCliente ? <li>{enlaceGastos}</li> : null}
               {resumen.pendientes.checklist !== null ? (
                 <li>
                   <Link href={`/obras/${id}/checklist`} className="underline underline-offset-4">
@@ -154,12 +162,17 @@ export function Carpeta() {
             Ver y revisar las tareas de la obra
           </Link>
         </p>
-      ) : pestana === "PAGOS" && obra.presupuestoId && esArquitecta ? (
-        <p>
-          <Link href={`/presupuestos/${obra.presupuestoId}/pagos`} className="underline underline-offset-4">
-            Ver el plan de pagos de la obra
-          </Link>
-        </p>
+      ) : pestana === "PAGOS" && veGastosCliente ? (
+        <ul className="flex flex-col gap-3">
+          {obra.presupuestoId && esArquitecta ? (
+            <li>
+              <Link href={`/presupuestos/${obra.presupuestoId}/pagos`} className="underline underline-offset-4">
+                Ver el plan de pagos de la obra
+              </Link>
+            </li>
+          ) : null}
+          <li>{enlaceGastos}</li>
+        </ul>
       ) : pestana === "MATERIALES" && ["ARQUITECTA", "ADMINISTRACION", "CONTRATISTA"].includes(usuario?.perfil ?? "") ? (
         <MaterialesObra obraId={obra.id} />
       ) : (

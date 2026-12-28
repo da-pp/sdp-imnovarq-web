@@ -224,3 +224,42 @@ export type AltaReintegroCajaChica = NonNullable<
   paths["/caja-chica/fondos/{id}/reintegros"]["post"]["requestBody"]
 >["content"]["application/json"];
 export type MedioReintegroCajaChica = AltaReintegroCajaChica["medio"];
+
+// Spec 012: gastos del cliente.
+export type ResumenCuentaCliente = Esquemas["ResumenCuentaCliente"];
+export type CuentaCliente = Esquemas["CuentaCliente"];
+export type VistaCuentaCliente = Esquemas["VistaCuentaCliente"];
+export type ModalidadCuentaCliente = CuentaCliente["modalidad"];
+export type SolicitudGastoCliente = VistaCuentaCliente["solicitudes"][number];
+export type EstadoSolicitudGastoCliente = SolicitudGastoCliente["estado"];
+export type GastoCliente = VistaCuentaCliente["gastos"][number];
+export type EstadoGastoCliente = GastoCliente["estado"];
+export type ANombreDeGasto = NonNullable<GastoCliente["aNombreDe"]>;
+export type MovimientoCuentaCliente = VistaCuentaCliente["movimientos"][number];
+export type TipoMovimientoCuenta = MovimientoCuentaCliente["tipo"];
+export type EstadoMovimientoCuenta = MovimientoCuentaCliente["estado"];
+export type MedioMovimientoCuenta = MovimientoCuentaCliente["medio"];
+export type CambioCuentaCliente = VistaCuentaCliente["historial"][number];
+export type PuedoCuentaCliente = VistaCuentaCliente["puedo"];
+export type CuentaClienteEstudio = Esquemas["CuentasClienteEstudio"][number];
+export type ComprobanteCuentaCliente = Esquemas["ComprobantesCuentaCliente"][number];
+export type GastoClienteConResumen = Esquemas["GastoClienteConResumen"];
+export type SolicitudGastoClienteConResumen = Esquemas["SolicitudGastoClienteConResumen"];
+export type MovimientoCuentaClienteConResumen = Esquemas["MovimientoCuentaClienteConResumen"];
+export type ConfiguracionCuentaCliente = NonNullable<
+  paths["/obras/{obraId}/cuenta-cliente/{moneda}"]["put"]["requestBody"]
+>["content"]["application/json"];
+export type AltaGastoCliente = NonNullable<paths["/cuentas-cliente/{cuentaId}/gastos"]["post"]["requestBody"]>["content"]["application/json"];
+export type AltaSolicitudGastoCliente = NonNullable<
+  paths["/cuentas-cliente/{cuentaId}/solicitudes"]["post"]["requestBody"]
+>["content"]["application/json"];
+export type AltaPagoCuentaCliente = NonNullable<paths["/cuentas-cliente/{cuentaId}/pagos"]["post"]["requestBody"]>["content"]["application/json"];
+export type AltaPagoManualCuentaCliente = NonNullable<
+  paths["/cuentas-cliente/{cuentaId}/pagos-manuales"]["post"]["requestBody"]
+>["content"]["application/json"];
+export type AltaDevolucionCuentaCliente = NonNullable<
+  paths["/cuentas-cliente/{cuentaId}/devoluciones"]["post"]["requestBody"]
+>["content"]["application/json"];
+export type ValidacionMovimientoCuenta = NonNullable<
+  paths["/movimientos-cuenta/{id}/validar"]["post"]["requestBody"]
+>["content"]["application/json"];

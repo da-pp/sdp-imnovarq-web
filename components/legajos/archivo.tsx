@@ -4,7 +4,7 @@
 // 007 (comprimido si es imagen, con subida que se retoma).
 import { useState } from "react";
 import { subirArchivoMateriales } from "@/components/materiales/subir";
-import type { DestinoCajaChica, DestinoLegajos } from "@/lib/subidas";
+import type { DestinoCajaChica, DestinoGastosCliente, DestinoLegajos } from "@/lib/subidas";
 import { useSesion } from "@/lib/sesion/sesion";
 
 const IMAGENES = "image/jpeg,image/png,image/webp";
@@ -21,7 +21,7 @@ export function SubirArchivo({
   variante = "secundario",
 }: {
   etiqueta: string;
-  destino: DestinoLegajos | DestinoCajaChica;
+  destino: DestinoLegajos | DestinoCajaChica | DestinoGastosCliente;
   alSubir: (archivoId: string, nombre: string) => void;
   variante?: "principal" | "secundario";
 }) {
