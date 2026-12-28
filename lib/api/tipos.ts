@@ -263,3 +263,56 @@ export type AltaDevolucionCuentaCliente = NonNullable<
 export type ValidacionMovimientoCuenta = NonNullable<
   paths["/movimientos-cuenta/{id}/validar"]["post"]["requestBody"]
 >["content"]["application/json"];
+
+// Spec 013: catálogo del estudio y ventas.
+export type ProductoCatalogoEstudio = Esquemas["ProductoCatalogoEstudio"];
+export type CategoriaProducto = ProductoCatalogoEstudio["categoria"];
+export type EstadoProducto = ProductoCatalogoEstudio["estado"];
+export type MargenProducto = ProductoCatalogoEstudio["margen"];
+export type AltaProductoCatalogo = NonNullable<paths["/catalogo-estudio/productos"]["post"]["requestBody"]>["content"]["application/json"];
+export type EdicionProductoCatalogo = NonNullable<
+  paths["/catalogo-estudio/productos/{id}"]["patch"]["requestBody"]
+>["content"]["application/json"];
+export type VentasCatalogoEstudio = Esquemas["VentasCatalogoEstudio"];
+export type VentaCatalogoDeLista = VentasCatalogoEstudio["ventas"][number];
+export type VentaCatalogoEstudio = Esquemas["VentaCatalogoEstudio"];
+export type VentaCatalogoCliente = Esquemas["VentaCatalogoCliente"];
+export type EstadoVenta = VentaCatalogoDeLista["estado"];
+export type PagoVentaCatalogo = Esquemas["PagoVentaCatalogo"];
+export type PagoVenta = PagoVentaCatalogo["pago"];
+export type EstadoPagoVenta = PagoVenta["estado"];
+export type MedioPagoVenta = PagoVenta["medio"];
+export type PagoVentaParaRevisar = Esquemas["PagosVentaCatalogo"][number];
+export type AltaPagoVenta = NonNullable<paths["/catalogo-estudio/ventas/{id}/pagos"]["post"]["requestBody"]>["content"]["application/json"];
+export type AltaPagoManualVenta = NonNullable<
+  paths["/catalogo-estudio/ventas/{id}/pagos-manuales"]["post"]["requestBody"]
+>["content"]["application/json"];
+export type ValidacionPagoVenta = NonNullable<
+  paths["/catalogo-estudio/pagos/{id}/validar"]["post"]["requestBody"]
+>["content"]["application/json"];
+
+// Spec 013: selecciones de terminaciones, visitas de compras y lista de compras.
+export type TerminacionesObra = Esquemas["TerminacionesObra"];
+export type SeleccionArquitecta = Esquemas["SeleccionArquitecta"];
+export type SeleccionCliente = Esquemas["SeleccionCliente"];
+export type SeleccionDisenador = Esquemas["SeleccionDisenador"];
+export type Seleccion = SeleccionArquitecta | SeleccionCliente | SeleccionDisenador;
+export type OpcionSeleccionArquitecta = SeleccionArquitecta["opciones"][number];
+export type OpcionSeleccionCliente = SeleccionCliente["opciones"][number];
+export type OpcionSeleccion = SeleccionDisenador["opciones"][number] & Partial<Omit<OpcionSeleccionArquitecta, keyof SeleccionDisenador["opciones"][number]>>;
+export type EstadoSeleccion = SeleccionArquitecta["estado"];
+export type EstadoCompraEleccion = NonNullable<SeleccionArquitecta["estadoCompra"]>;
+export type ViaCompraEleccion = NonNullable<SeleccionArquitecta["via"]>;
+export type PuedoSeleccion = SeleccionArquitecta["puedo"];
+export type VentaDeSeleccion = NonNullable<SeleccionArquitecta["venta"]>;
+export type ComentarioSeleccion = Esquemas["ComentarioSeleccion"];
+export type AltaSeleccion = NonNullable<paths["/obras/{obraId}/selecciones"]["post"]["requestBody"]>["content"]["application/json"];
+export type AltaOpcionSeleccion = AltaSeleccion["opciones"][number];
+export type CompraEleccion = NonNullable<paths["/selecciones/{id}/compra"]["post"]["requestBody"]>["content"]["application/json"];
+export type VisitaCompras = Esquemas["VisitaCompras"];
+export type VisitaComprasAgenda = Esquemas["VisitasComprasAgenda"][number];
+export type AltaVisitaCompras = NonNullable<paths["/obras/{obraId}/visitas-compras"]["post"]["requestBody"]>["content"]["application/json"];
+export type EdicionVisitaCompras = NonNullable<paths["/visitas-compras/{id}"]["patch"]["requestBody"]>["content"]["application/json"];
+export type ListaComprasObra = Esquemas["ListaComprasObra"];
+export type ItemListaCompras = ListaComprasObra["items"][number];
+export type OrigenListaCompras = ItemListaCompras["origen"];

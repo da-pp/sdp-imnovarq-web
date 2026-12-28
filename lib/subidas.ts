@@ -126,11 +126,23 @@ export type DestinoCajaChica = { entidad: "caja-chica-recibo" | "caja-chica-comp
  */
 export type DestinoGastosCliente = { entidad: "gastos-cliente-ticket" | "gastos-cliente-comprobante"; entidadId: string };
 
-/** Destinos con el id del archivo generado en el cliente (009, 010, 011 y 012). */
-export type DestinoConId = DestinoMateriales | DestinoLegajos | DestinoCajaChica | DestinoGastosCliente;
+/**
+ * Destinos de la 013 (plan §6.2): foto de producto del catálogo (`entidadId` =
+ * producto) y foto de una opción libre y comprobante de una venta (`entidadId` =
+ * obra). Las dos fotos son solo imágenes.
+ */
+export type DestinoTerminaciones = {
+  entidad: "catalogo-producto-foto" | "terminaciones-opcion-foto" | "catalogo-venta-comprobante";
+  entidadId: string;
+};
+
+/** Destinos con el id del archivo generado en el cliente (009 a 013). */
+export type DestinoConId = DestinoMateriales | DestinoLegajos | DestinoCajaChica | DestinoGastosCliente | DestinoTerminaciones;
+
+const SOLO_IMAGENES: readonly DestinoConId["entidad"][] = ["entrega-foto", "legajo-foto", "catalogo-producto-foto", "terminaciones-opcion-foto"];
 
 /** Entidades que solo admiten fotos (JPEG, PNG o WebP). */
-export const soloImagenes = (entidad: DestinoConId["entidad"]) => entidad === "entrega-foto" || entidad === "legajo-foto";
+export const soloImagenes = (entidad: DestinoConId["entidad"]) => SOLO_IMAGENES.includes(entidad);
 
 /** Metadatos tus con el id generado en el cliente (idempotente). Sin ubicación. */
 export function metadatosMateriales(

@@ -47,6 +47,11 @@ export const gestionaCajaChica = (perfil: Perfil) => perfil === "ADMINISTRACION"
 /** Spec 012: la cuenta del cliente de cada obra en el estudio (H6: carga la Arquitecta, valida Administración; manda `puedo`). */
 export const PERFILES_GASTOS_CLIENTE: readonly Perfil[] = ["ARQUITECTA", "ADMINISTRACION"];
 
+/** Spec 013: el catálogo del estudio (productos con costo y margen), distinto del catálogo de trabajos de la 003. */
+export const PERFILES_CATALOGO_ESTUDIO: readonly Perfil[] = ["ARQUITECTA"];
+/** Spec 013: terminaciones de la obra en el estudio; el Diseñador, en lectura y sin precios (CA-2.5; manda `puedo`). */
+export const PERFILES_TERMINACIONES: readonly Perfil[] = ["ARQUITECTA", "DISENADOR"];
+
 /** Quién registra pagos y anticipos a contratistas (la Arquitecta solo lee, plan 010 §6.3). */
 export const registraPagosContratistas = (perfil: Perfil) => perfil === "ADMINISTRACION";
 
