@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { PERFILES_AGENDA, PERFILES_CLIENTES, PERFILES_COBROS, PERFILES_COMPRAS, PERFILES_DASHBOARD, PERFILES_LEGAJOS, PERFILES_MI_AGENDA, PERFILES_MI_CREDENCIAL, PERFILES_MI_LEGAJO, PERFILES_MIS_COBROS, PERFILES_A_PAGAR, PERFILES_CAJA_CHICA, PERFILES_PAGOS_CONTRATISTAS, PERFILES_MIS_TAREAS, PERFILES_OBRAS, PERFILES_PORTAL, PERFILES_PRESUPUESTOS, PERFILES_SEMANA, PERFILES_SISTEMA } from "@/lib/perfiles";
+import { PERFILES_AGENDA, PERFILES_CLIENTES, PERFILES_COBROS, PERFILES_COMPRAS, PERFILES_DASHBOARD, PERFILES_LEGAJOS, PERFILES_MI_AGENDA, PERFILES_MI_CREDENCIAL, PERFILES_MI_LEGAJO, PERFILES_MIS_COBROS, PERFILES_A_PAGAR, PERFILES_CAJA_CHICA, PERFILES_CATALOGO_ESTUDIO, PERFILES_PAGOS_CONTRATISTAS, PERFILES_MIS_TAREAS, PERFILES_OBRAS, PERFILES_PORTAL, PERFILES_PRESUPUESTOS, PERFILES_SEMANA, PERFILES_SISTEMA } from "@/lib/perfiles";
 import { useSesion } from "@/lib/sesion/sesion";
 
 /** Barra superior de las áreas con sesión. */
@@ -20,8 +20,12 @@ export function Cabecera() {
     ...(PERFILES_PRESUPUESTOS.includes(usuario.perfil)
       ? [
           { href: "/presupuestos", texto: "Presupuestos", activo: ruta.startsWith("/presupuestos") },
-          { href: "/catalogo", texto: "Catálogo", activo: ruta.startsWith("/catalogo") },
+          { href: "/catalogo", texto: "Catálogo", activo: ruta === "/catalogo" || ruta.startsWith("/catalogo/") },
         ]
+      : []),
+    // Spec 013: el catálogo del estudio (reventa), distinto del de trabajos.
+    ...(PERFILES_CATALOGO_ESTUDIO.includes(usuario.perfil)
+      ? [{ href: "/catalogo-estudio", texto: "Catálogo del estudio", activo: ruta.startsWith("/catalogo-estudio") }]
       : []),
     ...(PERFILES_DASHBOARD.includes(usuario.perfil) ? [{ href: "/dashboard", texto: "Tablero", activo: ruta.startsWith("/dashboard") }] : []),
     ...(PERFILES_OBRAS.includes(usuario.perfil) ? [{ href: "/obras", texto: "Obras", activo: ruta.startsWith("/obras") }] : []),
