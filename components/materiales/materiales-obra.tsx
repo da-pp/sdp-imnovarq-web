@@ -3,8 +3,10 @@
 // Spec 009: pestaña Materiales de la obra. La Arquitecta revisa pedidos,
 // registra compras y maneja entregas (RF-2 a RF-5); Administración lee las
 // compras (CA-3.5); el contratista ve lo de sus tareas, sin dinero.
+import Link from "next/link";
 import { useCallback, useState } from "react";
 import { abrirArchivo } from "@/components/cobros/abrir-archivo";
+import { SolicitudParaCompra } from "@/components/gastos-cliente/solicitud-compra";
 import { Aviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
 import { Campo, Selector } from "@/components/ui/campo";
@@ -13,6 +15,7 @@ import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { mensajeDeError, pedir } from "@/lib/api/errores";
 import type { CompraMaterial, ContactoEntrega, FichaTecnica, MaterialesDeObraApi, PedidoMaterial } from "@/lib/api/tipos";
 import { diaParaMostrar } from "@/lib/cobros";
+import { aprobacionPrevia, cuentaSinConfigurar } from "@/lib/gastos-cliente";
 import { compraValida, type Entrega, type HorarioPermitido, NOMBRE_ESTADO_PEDIDO, textoMonto, totalesPorMoneda } from "@/lib/materiales";
 import { useSesion } from "@/lib/sesion/sesion";
 import { useCarga } from "@/lib/use-carga";
@@ -191,7 +194,9 @@ function ListaDeCompras({ pedidos, ctx }: { pedidos: PedidoMaterial[]; ctx: Ctx 
   const [elegidos, setElegidos] = useState<string[]>([]);
   const [abierto, setAbierto] = useState(false);
   const [compraId, setCompraId] = useState(() => crypto.randomUUID());
-  const [datos, setDatos] = useState({ proveedor: "", monto: "", moneda: "ARS", paga: "ESTUDIO" });
+  const [datos, setDatos] = useState({ proveedor: "", monto: "", moneda: "ARS", paga: "ESTUDIO", solicitudId: "" });
+  // 012 CA-2.4: los errores de la cuenta del cliente llevan a sus gastos.
+  const [errorCuenta, setErrorCuenta] = useState(false);
   const [comprobante, setComprobante] = useState<{ id: string; nombre: string } | null>(null);
   const [subiendo, setSubiendo] = useState(false);
   const seleccion = pedidos.filter((p) => elegidos.includes(p.id));
@@ -231,6 +236,7 @@ function ListaDeCompras({ pedidos, ctx }: { pedidos: PedidoMaterial[]; ctx: Ctx 
   async function registrar() {
     setEnviando(true);
     setError(null);
+    setErrorCuenta(false);
     try {
       await pedir(
         api.POST("/obras/{id}/compras", {
@@ -242,6 +248,7 @@ function ListaDeCompras({ pedidos, ctx }: { pedidos: PedidoMaterial[]; ctx: Ctx 
             monto,
             moneda: datos.moneda as "ARS" | "USD",
             paga: datos.paga as "ESTUDIO" | "CLIENTE",
+            ...(datos.paga === "CLIENTE" && datos.solicitudId ? { solicitudId: datos.solicitudId } : {}),
             ...(comprobante ? { comprobanteId: comprobante.id } : {}),
             entrega: cuerpoProgramacion(prog),
           },
@@ -250,10 +257,17 @@ function ListaDeCompras({ pedidos, ctx }: { pedidos: PedidoMaterial[]; ctx: Ctx 
       setAbierto(false);
       setElegidos([]);
       setComprobante(null);
+      setDatos((d) => ({ ...d, solicitudId: "" }));
       setCompraId(crypto.randomUUID());
       await ctx.alCambiar();
     } catch (e) {
-      setError(mensajeDeError(e));
+      const sinCuenta = cuentaSinConfigurar(e);
+      setErrorCuenta(sinCuenta || !!aprobacionPrevia(e));
+      setError(
+        sinCuenta
+          ? `La cuenta del cliente en ${datos.moneda === "USD" ? "dólares" : "pesos"} no está configurada: configurala antes de registrar una compra que paga el cliente.`
+          : (aprobacionPrevia(e) ?? mensajeDeError(e)),
+      );
     } finally {
       setEnviando(false);
     }
@@ -287,7 +301,7 @@ function ListaDeCompras({ pedidos, ctx }: { pedidos: PedidoMaterial[]; ctx: Ctx 
             <Selector
               etiqueta="Moneda"
               value={datos.moneda}
-              onChange={(e) => setDatos({ ...datos, moneda: e.target.value })}
+              onChange={(e) => setDatos({ ...datos, moneda: e.target.value, solicitudId: "" })}
               opciones={[
                 { valor: "ARS", texto: "Pesos" },
                 { valor: "USD", texto: "Dólares" },
@@ -297,12 +311,20 @@ function ListaDeCompras({ pedidos, ctx }: { pedidos: PedidoMaterial[]; ctx: Ctx 
           <Selector
             etiqueta="Paga"
             value={datos.paga}
-            onChange={(e) => setDatos({ ...datos, paga: e.target.value })}
+            onChange={(e) => setDatos({ ...datos, paga: e.target.value, solicitudId: "" })}
             opciones={[
               { valor: "ESTUDIO", texto: "El estudio" },
               { valor: "CLIENTE", texto: "El cliente (va a su cuenta)" },
             ]}
           />
+          {datos.paga === "CLIENTE" ? (
+            <SolicitudParaCompra
+              obraId={ctx.obraId}
+              moneda={datos.moneda as "ARS" | "USD"}
+              valor={datos.solicitudId}
+              alCambiar={(solicitudId) => setDatos({ ...datos, solicitudId })}
+            />
+          ) : null}
           <label className="etiqueta flex min-h-11 cursor-pointer items-center justify-center border border-tinta px-6 py-3">
             {subiendo ? "Subiendo…" : comprobante ? `Comprobante: ${comprobante.nombre}` : "Adjuntar comprobante (opcional)"}
             <input
@@ -317,7 +339,19 @@ function ListaDeCompras({ pedidos, ctx }: { pedidos: PedidoMaterial[]; ctx: Ctx 
             />
           </label>
           <CamposProgramacion p={prog} setP={setProg} horarios={ctx.horarios} contactos={ctx.contactos} />
-          {error ? <Aviso>{error}</Aviso> : null}
+          {error ? (
+            <Aviso>
+              {error}
+              {errorCuenta ? (
+                <>
+                  {" "}
+                  <Link href={`/obras/${ctx.obraId}/gastos`} className="underline underline-offset-4">
+                    Ir a los gastos del cliente
+                  </Link>
+                </>
+              ) : null}
+            </Aviso>
+          ) : null}
           {falta ? <p className="text-sm text-tinta/70">{falta}</p> : null}
           <div className="flex gap-2">
             <Boton cargando={enviando} disabled={!!falta || subiendo} onClick={registrar}>

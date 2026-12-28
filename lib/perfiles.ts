@@ -44,6 +44,9 @@ export const PERFILES_CAJA_CHICA: readonly Perfil[] = ["ARQUITECTA", "ADMINISTRA
 /** Quién asigna fondos y ve "Por reintegrar" en la lista (plan 011 §6.8); en la rendición manda `puedo`. */
 export const gestionaCajaChica = (perfil: Perfil) => perfil === "ADMINISTRACION";
 
+/** Spec 012: la cuenta del cliente de cada obra en el estudio (H6: carga la Arquitecta, valida Administración; manda `puedo`). */
+export const PERFILES_GASTOS_CLIENTE: readonly Perfil[] = ["ARQUITECTA", "ADMINISTRACION"];
+
 /** Quién registra pagos y anticipos a contratistas (la Arquitecta solo lee, plan 010 §6.3). */
 export const registraPagosContratistas = (perfil: Perfil) => perfil === "ADMINISTRACION";
 
