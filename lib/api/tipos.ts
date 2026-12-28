@@ -316,3 +316,6 @@ export type EdicionVisitaCompras = NonNullable<paths["/visitas-compras/{id}"]["p
 export type ListaComprasObra = Esquemas["ListaComprasObra"];
 export type ItemListaCompras = ListaComprasObra["items"][number];
 export type OrigenListaCompras = ItemListaCompras["origen"];
+/** Selección con las claves comunes a los tres roles; lo demás (precios, venta, comentarios) puede faltar (Diseñador). */
+export type SeleccionVista = Omit<SeleccionDisenador, "opciones"> &
+  Partial<Pick<SeleccionArquitecta, "via" | "venta" | "comentarios">> & { opciones: OpcionSeleccion[] };

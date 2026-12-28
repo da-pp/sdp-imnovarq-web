@@ -18,7 +18,7 @@ import {
   type Vista,
 } from "@/lib/agenda";
 import { mensajeDeError, pedir } from "@/lib/api/errores";
-import type { Agenda, Bloque, Cita, ConexionGoogleCalendar, FichaCliente } from "@/lib/api/tipos";
+import type { Agenda, Bloque, Cita, ConexionGoogleCalendar, FichaCliente, VisitaComprasAgenda } from "@/lib/api/tipos";
 import { nombreCliente } from "@/lib/clientes";
 import { useSesion } from "@/lib/sesion/sesion";
 import { vacioAgenda } from "@/lib/vacios";
@@ -77,6 +77,8 @@ export function VistaAgenda() {
   const { desde, hasta } = useMemo(() => rangoDeVista(vista, fecha), [vista, fecha]);
 
   const [agenda, setAgenda] = useState<Agenda | null>(null);
+  // Spec 013 (N-062): las visitas de compras se piden aparte con el mismo rango.
+  const [visitas, setVisitas] = useState<VisitaComprasAgenda[]>([]);
   const [google, setGoogle] = useState<ConexionGoogleCalendar | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -98,10 +100,15 @@ export function VistaAgenda() {
 
   const cargar = useCallback(async () => {
     setError(null);
+    const query = { desde: desde.toISOString(), hasta: hasta.toISOString() };
     try {
-      setAgenda(
-        await pedir<Agenda>(api.GET("/agenda", { params: { query: { desde: desde.toISOString(), hasta: hasta.toISOString() } } })),
-      );
+      const [a, vs] = await Promise.all([
+        pedir<Agenda>(api.GET("/agenda", { params: { query } })),
+        // Si las visitas no llegan, la agenda sigue funcionando.
+        pedir<VisitaComprasAgenda[]>(api.GET("/visitas-compras", { params: { query } })).catch(() => []),
+      ]);
+      setAgenda(a);
+      setVisitas(vs);
     } catch (e) {
       setError(mensajeDeError(e));
     }
@@ -150,6 +157,20 @@ export function VistaAgenda() {
       </span>
       <span className="block truncate">{nombres[c.clienteId] ?? "…"}</span>
     </button>
+  );
+  const visita = (v: VisitaComprasAgenda) => (
+    <Link
+      key={`v${v.id}`}
+      href={`/obras/${v.obra.id}/terminaciones`}
+      className="block w-full border-l-2 border-salvia px-2 py-1.5 text-left text-sm hover:bg-tinta/5"
+    >
+      <span className="block text-xs">
+        {hora(v.inicio)} · Visita de compras
+      </span>
+      <span className="block truncate">
+        {v.obra.nombre} · {v.lugar}
+      </span>
+    </Link>
   );
   const ocupado = (b: Bloque, i: number) => (
     <div key={`o${i}`} className="border-l-2 border-salvia bg-salvia/10 px-2 py-1.5 text-xs text-tinta/70">
@@ -255,7 +276,7 @@ export function VistaAgenda() {
         />
       ) : null}
 
-      {agenda && citas.length === 0 && agenda.ocupados.length === 0 && nueva === undefined ? (
+      {agenda && citas.length === 0 && agenda.ocupados.length === 0 && visitas.length === 0 && nueva === undefined ? (
         <EstadoVacio compacto titulo={vacioVista.titulo} pista={vacioVista.pista}>
           <Boton variante="secundario" onClick={() => setNueva(null)}>
             Nueva cita
@@ -276,13 +297,14 @@ export function VistaAgenda() {
           ))}
           {dias.map((d) => {
             const delDia = deDia(citas, d).filter((c) => c.estado === "AGENDADA" || c.estado === "REALIZADA");
+            const visitasDelDia = deDia(visitas, d);
             const otroMes = d.getMonth() !== fecha.getMonth();
             return (
               <button
                 key={claveDia(d)}
                 type="button"
                 role="gridcell"
-                aria-label={`${d.getDate()}: ${delDia.length} citas`}
+                aria-label={`${d.getDate()}: ${delDia.length} citas${visitasDelDia.length ? `, ${visitasDelDia.length} visitas de compras` : ""}`}
                 onClick={() => ir({ vista: "dia", fecha: claveDia(d) })}
                 className={`flex min-h-20 flex-col items-start gap-1 border-b border-r p-1.5 text-left hover:bg-tinta/5 ${otroMes ? "text-tinta/30" : ""}`}
               >
@@ -293,6 +315,11 @@ export function VistaAgenda() {
                   </span>
                 ))}
                 {delDia.length > 3 ? <span className="text-tinta/55">+{delDia.length - 3}</span> : null}
+                {visitasDelDia.map((v) => (
+                  <span key={v.id} className="w-full truncate text-tinta/70">
+                    {hora(v.inicio)} Visita de compras
+                  </span>
+                ))}
               </button>
             );
           })}
@@ -305,6 +332,7 @@ export function VistaAgenda() {
             const items = [
               ...delDia.map((c) => ({ inicio: c.inicio, nodo: evento(c) })),
               ...ocupados.map((b, i) => ({ inicio: b.inicio, nodo: ocupado(b, i) })),
+              ...deDia(visitas, d).map((v) => ({ inicio: v.inicio, nodo: visita(v) })),
             ].sort((a, b) => a.inicio.localeCompare(b.inicio));
             return (
               <section key={claveDia(d)} aria-label={new Intl.DateTimeFormat("es-AR", { weekday: "long", day: "numeric" }).format(d)} className="flex flex-col gap-1.5">
